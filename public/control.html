@@ -45,7 +45,7 @@ body{font-size:17px;background-attachment:fixed}
 .prow .face{width:40px;height:40px;border-width:2px}
 .prow .nmx{flex:1;font-size:15px;line-height:1.15}
 .prow .sbtn{padding:6px 10px;font-size:13px}
-select.in{appearance:auto}
+select.in{appearance:auto;font-size:16px;padding:10px 12px;color:#fff;background:#0a1270}
 .kpi{display:flex;gap:10px;flex-wrap:wrap}
 .kpi .pill{font-size:14px}
 .login{max-width:420px;margin:20vh auto;text-align:center}
@@ -211,7 +211,7 @@ function ctx() {
     case 'r3m': {
       const M = d.match, A = d.teams[M.a], B = d.teams[M.b];
       const R = M.reps || {};
-      const fo = M.control == null && M.winner == null ? `<h3>🔴 Cara a cara</h3>${[M.a, M.b].map(k => `<div class="ansrow">${R[k] ? face(R[k], 'mini-face') : ''}<span style="flex:1"><b>${R[k] ? esc(P(R[k]).name) : '—'}</b> · ${esc(d.teams[k].name)}${M.buzz && M.buzz.team === k ? ' · 🔔 <b style="color:var(--gold)">¡PRIMERO!</b>' : ''}</span><button class="sbtn" style="--c:var(--orange);flex:0 0 auto;padding:10px 12px" data-a='${esc(JSON.stringify({ t: 'r3', v: 'rep', team: k }))}'>🔄 Cambiar</button></div>`).join('')}
+      const fo = M.control == null && M.winner == null ? `<h3>🔴 Cara a cara</h3>${[M.a, M.b].map(k => `<div class="ansrow">${R[k] ? face(R[k], 'mini-face') : ''}<span style="flex:1"><b>${R[k] ? esc(P(R[k]).name) : '—'}</b> · ${esc(d.teams[k].name)}${M.buzz && M.buzz.team === k ? ' · 🔔 <b style="color:var(--gold)">¡PRIMERO!</b>' : ''}</span><button class="sbtn" style="--c:var(--orange);flex:0 0 auto;padding:10px 12px" data-a='${esc(JSON.stringify({ t: 'r3', v: 'rep', team: k }))}'>🔄 Al azar</button></div><select class="in repsel" data-team="${k}" style="margin:0 0 10px"><option value="">Elegir quién pasa de ${esc(d.teams[k].name)}…</option>${d.teams[k].ids.map(id => `<option value="${esc(id)}" ${R[k] === id ? 'selected' : ''}>${esc(P(id).name)}</option>`).join('')}</select>`).join('')}
         <div class="g2 mt">${b('📢 Mostrar pregunta', { t: 'r3', v: 'showq' }, 'var(--pink)', M.qShown)}${b('↩️ Repetir botón', { t: 'r3', v: 'rebuzz' }, 'var(--cyan)')}</div><div class="mt"></div>` : '';
       return fo + `<h3>Control</h3><div class="g2">${b(esc(A.name), { t: 'r3', v: 'control', team: M.a }, A.color, M.control === M.a)}${b(esc(B.name), { t: 'r3', v: 'control', team: M.b }, B.color, M.control === M.b)}</div>
         <h3 class="mt">Respuestas (toca para revelar)</h3>${d.answers.map((x, k) => `<div class="ansrow"><button class="sbtn ${M.rev[k] ? 'on' : ''}" style="--c:var(--yellow)" data-a='${esc(JSON.stringify({ t: 'r3', v: 'reveal', k }))}'>${k + 1}. ${esc(x.a)} <b style="float:right">${x.n}</b></button></div>`).join('')}
@@ -290,6 +290,7 @@ function bind() {
   const pz = $('#prize'); if (pz) pz.oninput = () => prize = pz.value;
   const mt = $('#mtrack'); if (mt) mt.onchange = () => mt.value !== '' && send({ t: 'music', v: 'track', i: +mt.value });
   const mv = $('#mvol'); if (mv) mv.onchange = () => send({ t: 'music', v: 'vol', vol: mv.value / 100 });
+  app.querySelectorAll('.repsel').forEach(sel => sel.onchange = () => sel.value && send({ t: 'r3', v: 'rep', team: +sel.dataset.team, pid: sel.value }));
   const j = $('#jump'); if (j) j.onchange = () => send({ t: 'goto', v: +j.value });
   const pq = $('#pq'); if (pq) pq.oninput = () => { window._pq = pq.value; lastKey = ''; render(); };
   const r1 = $('#regen1'); if (r1) r1.onclick = () => confirm('¿Regenerar las preguntas de la Ronda 1 al azar con las anécdotas?') && send({ t: 'regen', v: 'r1' });

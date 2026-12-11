@@ -690,7 +690,7 @@ module.exports = function attachGame(io, ctx) {
             else if (a.v === 'reteams') { g.r3.teams = makeTeams(4, C().teamNames3); g.r3.m = []; }
             else if (a.v === 'showq') { M.qShown = true; fx = { n: 'revelar', at: Date.now() }; }
             else if (a.v === 'rebuzz') { M.buzz = null; }
-            else if (a.v === 'rep' && [M.a, M.b].includes(a.team)) { M.reps[a.team] = r3rep(M, a.team, M.reps[a.team]); if (M.buzz && M.buzz.team === a.team) M.buzz = null; }
+            else if (a.v === 'rep' && [M.a, M.b].includes(a.team)) { const T = g.r3.teams[a.team]; M.reps[a.team] = a.pid && T.ids.includes(a.pid) ? a.pid : r3rep(M, a.team, M.reps[a.team]); if (M.buzz && M.buzz.team === a.team) M.buzz = null; }
             return done();
           }
           case 'r5reteams': g.r5.teams = null; g.r5.votes = {}; g.r5.done = false; enter({ type: 'r5teams' }); return done();

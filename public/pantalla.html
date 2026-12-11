@@ -43,7 +43,7 @@ html,body{height:100%;overflow:hidden}
 .wcol .faces{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .wcol .face{width:66px;height:66px;animation:pop .5s}
 .chip .face.f110{width:110px;height:110px}.chip .face.f80{width:80px;height:80px}
-.qtext{font-family:var(--display);font-size:50px;line-height:1.12;color:#fff;text-shadow:0 3px 0 #5468ff,0 6px 0 #2a3ac0,0 10px 14px rgba(0,0,0,.4);max-width:1350px}
+.qtext{font-family:var(--display);font-size:48px;line-height:1.12;color:#fff;text-shadow:0 3px 0 #2a3ac0,0 6px 10px rgba(0,0,0,.5);max-width:1300px;padding:18px 34px 16px;border-radius:28px;background:linear-gradient(180deg,rgba(20,40,190,.96),rgba(8,16,100,.96));border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9),0 14px 26px rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.25)}
 .qr{width:340px;height:340px;padding:18px;border-radius:30px;background:#fff;border:6px solid var(--gold);box-shadow:0 0 0 6px #0a1270,0 16px 30px rgba(0,0,0,.45)}
 .lb{width:1250px}
 .lbrow{display:flex;align-items:center;gap:20px;padding:5px 22px;margin:6px 0;border-radius:22px;background:linear-gradient(180deg,#2547ff,#1630c9 55%,#0c1d8c);border:3px solid rgba(255,196,0,.5);box-shadow:0 5px 0 rgba(5,7,46,.85),inset 0 2px 0 rgba(255,255,255,.25);opacity:0;animation:slidein .5s forwards}
@@ -155,6 +155,8 @@ body.idle{cursor:none}
 .fo .first,.team .first{display:inline-block;margin-top:10px;font-family:var(--display);font-size:32px;color:#3a1a00;background:linear-gradient(180deg,#fff08a,#ffc400);padding:8px 22px 6px;border-radius:99px;animation:pop .5s}
 .vs{font-family:var(--display);font-size:120px;color:#fff;text-shadow:0 8px 0 #a3001a,0 0 40px rgba(255,48,71,.7)}
 .row>.ching,.row>img,.row>.tbanner{flex:0 0 auto}
+.neontxt{filter:drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 0 .07em rgba(5,7,46,1)) drop-shadow(0 0 .28em rgba(5,7,46,.95)) drop-shadow(0 .1em .1em rgba(0,0,0,.5))}
+.subbox{margin-top:18px;padding:12px 30px;border-radius:22px;background:rgba(5,7,46,.78);border:3px solid rgba(255,196,0,.5)}
 </style>
 </head>
 <body>
@@ -256,7 +258,7 @@ function render() {
       break;
     }
     case 'title':
-      h = `<div class="slam"><span class="bwrap"><span class="burst" style="--bs:1100px"></span>${logoR(r, 600)}</span></div><div class="t-title neontxt" style="margin-top:10px">Ronda ${st.rounds[r].n}</div><div class="sub">${RULES[r]}</div>`; break;
+      h = `<div class="slam"><span class="bwrap"><span class="burst" style="--bs:1100px"></span>${logoR(r, 600)}</span></div><div class="tbanner yellow" style="font-size:72px;margin-top:4px;padding:12px 50px 10px">RONDA ${st.rounds[r].n}</div><div class="sub subbox">${RULES[r]}</div>`; break;
     case 'r1q': case 'r1res': case 'r1rev': {
       if (d.missing) { h = `<div class="t-title neontxt">Pregunta en preparación</div>`; break; }
       const tot = Object.values(d.counts || {}).reduce((a, b) => a + b, 0) || 1;
