@@ -242,7 +242,7 @@ const ctx = { db, save, publicPerson, byToken, ADMIN_KEY, HOST_KEY };
 game = require('./game')(io, ctx);
 // música incluida (jingles y fondos de Yshai): se copia una vez al volumen con su uso asignado
 (function seedMusic() {
-  const SEED = path.join(__dirname, 'seed', 'music'), V = 2;
+  const SEED = path.join(__dirname, 'seed', 'music'), V = 3;
   if ((db.settings.seedMusic || 0) >= V || !fs.existsSync(SEED)) return;
   const role = f => /^Jingle R(\d)/.test(f) ? 'r' + f.match(/^Jingle R(\d)/)[1] : /^La Gran Peda/.test(f) ? 'tema' : /^Suspenso/.test(f) ? 'suspenso' : 'fondo';
   const M = db.settings.media;

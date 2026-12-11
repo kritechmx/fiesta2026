@@ -455,7 +455,7 @@ function rollNums() { S.sfx('suspenso'); const el = () => $('#roll'); const iv =
 function sounds() {
   const t = st.step.type, id = st.step.id;
   if (id !== lastStep) {
-    lastStep = id;
+    lastStep = id; S.sfxStop(4);
     const SND = { title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'entrada', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
     if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
     const hasJ = t === 'title' && roleFiles(st.step.round).length;
@@ -491,9 +491,10 @@ function director() {
   if (document.querySelector('#unlock')) return;
   S.mvol(M.vol ?? .5);
   if (S.muted || !list.length) { oneOn = false; return S.mstop(); }
+  S.mwarm(list.filter(f => /^(r\d|tema)$/.test(roles[f] || '')));
   // jingles y tema suenan SIEMPRE (aunque la música de fondo esté en pausa), más fuerte que el fondo
-  const one = (f) => { oneOn = true; S.mplay(f, { restart: true, vol: Math.min(1, Math.max(.85, (M.vol ?? .5) + .35)), onend: () => { oneOn = false; director(); } }); };
-  if (M.oneshot && M.oneshot.at !== lastOne) { lastOne = M.oneshot.at; if (S.now() - M.oneshot.at < 10000 && list.includes(M.oneshot.file)) return one(M.oneshot.file); }
+  const one = (f) => { oneOn = true; S.sfxStop(); S.mplay(f, { restart: true, noduck: true, vol: Math.min(1, Math.max(.85, (M.vol ?? .5) + .35)), onend: () => { oneOn = false; director(); } }); };
+  if (M.oneshot && M.oneshot.at !== lastOne) { lastOne = M.oneshot.at; if (S.now() - M.oneshot.at < 10000) { const f = list.includes(M.oneshot.file) ? M.oneshot.file : M.oneshot.role ? pickRole(M.oneshot.role) : null; if (f) return one(f); } }
   { const t = st.step.type, sid = st.step.id;
     if (t === 'title' && !jDone[sid]) { jDone[sid] = 1; const j = pickRole(st.step.round); if (j) return one(j); }
     if ((t === 'podio' || t === 'end') && !jDone[sid]) { jDone[sid] = 1; const j = pickRole('tema'); if (j) return one(j); } }

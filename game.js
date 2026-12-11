@@ -27,6 +27,8 @@ module.exports = function attachGame(io, ctx) {
   db.content = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), db.content || {});
   // migraciones de contenido ya guardado
   if ((db.content.awards || []).some(x => x.id === 'dupla' || x.id === 'impro')) db.content.awards = JSON.parse(JSON.stringify(DEFAULTS.awards));
+  // productos de Atínale: nombres/precios finales (v3) — solo si el contenido es el de fábrica
+  if ((db.content._v || 0) < 3) { const D = {}; DEFAULTS.r4.forEach(p => D[p.id] = p); (db.content.r4 || []).forEach(p => { if (D[p.id]) Object.assign(p, { name: D[p.id].name, desc: D[p.id].desc, price: D[p.id].price }); }); db.content._v = 3; }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;
@@ -638,7 +640,7 @@ module.exports = function attachGame(io, ctx) {
             else if (a.v === 'prev' && n) { M.idx = (M.idx - 1 + n) % n; M.on = true; M.skip = Date.now(); }
             else if (a.v === 'track' && n) { M.idx = Math.max(0, Math.min(n - 1, +a.i || 0)); M.on = true; M.mode = 'manual'; }
             else if (a.v === 'auto') { M.mode = 'auto'; M.on = true; }
-            else if (a.v === 'oneshot') { M.oneshot = { file: String(a.file || ''), at: Date.now() }; M.on = true; }
+            else if (a.v === 'oneshot') { M.oneshot = { file: String(a.file || ''), role: String(a.role || ''), at: Date.now() }; }
             else if (a.v === 'vol') M.vol = Math.max(0, Math.min(1, +a.vol || 0));
             M.at = Date.now(); return done();
           }

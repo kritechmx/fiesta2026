@@ -17,18 +17,18 @@ module.exports = {
 
   // Ronda 4 · productos (precio en MXN)
   r4: [
-    { id: 'huevos', name: 'Cartón de 30 huevos', desc: 'Huevo blanco, el de todos los días', price: 88, emoji: '🥚' },
-    { id: 'birkin', name: 'Bolsa Hermès Birkin 30', desc: 'Piel Togo · precio de reventa', price: 420000, emoji: '👜' },
-    { id: 'arroz', name: 'Arroz Verde Valle 1 kg', desc: 'Súper extra', price: 37, emoji: '🍚' },
-    { id: 'iphone', name: 'iPhone 18 Pro Max', desc: '256 GB · precio oficial Apple México', price: 31999, emoji: '📱' },
-    { id: 'kipa', name: 'Kipá', desc: 'Tejida, de las buenas', price: 300, emoji: '🧢' },
-    { id: 'rolex', name: 'Rolex Submariner Date', desc: 'Acero, 41 mm · precio oficial', price: 230000, emoji: '⌚' },
-    { id: 'fedex', name: 'Guía de envío FedEx', desc: 'Nacional, con Shipsei', price: 120, emoji: '📦' },
-    { id: 'af1', name: "Nike Air Force 1 '07", desc: 'Los blancos de toda la vida', price: 2599, emoji: '👟' },
+    { id: 'huevos', name: 'Cartón de 30 huevos blancos', desc: 'Marca San Juan', price: 88, emoji: '🥚' },
+    { id: 'birkin', name: 'Bolsa Hermès Birkin 30', desc: 'Naranja · precio de reventa', price: 420000, emoji: '👜' },
+    { id: 'arroz', name: 'Bolsa de arroz blanco 1 kg', desc: 'Verde Valle súper extra', price: 37, emoji: '🍚' },
+    { id: 'iphone', name: 'iPhone 18 Pro Max', desc: 'Burgundy · 256 GB · precio oficial Apple México', price: 31999, emoji: '📱' },
+    { id: 'kipa', name: 'Kipá', desc: 'De terciopelo, la clásica', price: 300, emoji: '🧢' },
+    { id: 'rolex', name: 'Rolex Submariner', desc: 'Bisel negro · acero · precio oficial', price: 230000, emoji: '⌚' },
+    { id: 'fedex', name: 'Sobre FedEx con guía', desc: 'Envío nacional con Shipsei', price: 120, emoji: '📦' },
+    { id: 'af1', name: 'Tenis Nike Air Force 1', desc: 'Blancos, los de toda la vida', price: 2599, emoji: '👟' },
     { id: 'dobel', name: 'Tequila Maestro Dobel Diamante', desc: 'Botella de 750 ml', price: 725, emoji: '🥃' },
-    { id: 'lavadora', name: 'Lavadora Whirlpool 20 kg', desc: 'Carga superior', price: 8999, emoji: '🫧' },
-    { id: 'pizza', name: 'Pizza kosher', desc: 'De Fratelli’s', price: 240, emoji: '🍕' },
-    { id: 'difusor', name: 'Difusor de aromas', desc: 'Para espacios pequeños · Studio Aroma', price: 1869, emoji: '🌸' },
+    { id: 'lavadora', name: 'Lavadora Whirlpool 22 kg', desc: 'Carga superior · tapa metálica', price: 10099, emoji: '🫧' },
+    { id: 'pizza', name: 'Pizza kosher', desc: 'De Fratelli’s · caja completa', price: 240, emoji: '🍕' },
+    { id: 'difusor', name: 'Difusor de aromas de vapor', desc: 'Pequeño · Studio Aroma', price: 1869, emoji: '🌸' },
   ],
 
   // Ronda 5 · productos absurdos (los 5 primeros se usan; el resto es respaldo)

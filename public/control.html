@@ -72,13 +72,19 @@ else { $('#go').onclick = () => { key = $('#key').value.trim(); if (key) { app.i
 
 const SFXB = [['aplausos', '👏 Aplausos'], ['aplauso', '👏 Aplauso corto'], ['atino', '✅ ¡Atinó!'], ['correcto', '🔔 Correcto'], ['tache', '❌ Tache'], ['incorrecto', '🚫 Chicharra'], ['trombon', '🎷 Trombón triste'], ['redoble', '🥁 Redoble'], ['ganador', '🏆 Ganador'], ['celebra', '🎉 Celebración'], ['fanfarria', '🎺 Fanfarria'], ['anuncio', '📣 Trompetas de anuncio'], ['intro', '⚡ Intro emocionante'], ['noticias', '📰 Noticiero'], ['entrada', '🚪 Entrada'], ['corneta', '📯 Corneta'], ['risas', '😂 Risas'], ['ohhh', '😮 ¡Uuuh!'], ['abucheo', '👎 Abucheo'], ['grillos', '🦗 Grillos'], ['suspenso', '😰 Suspenso'], ['revelar', '✨ Revelar'], ['boom', '💥 Boom'], ['caja', '💰 Caja'], ['campana', '🔔 Campana'], ['cuenta', '⏱ 3, 2, 1'], ['confeti', '🎊 Confeti'], ['fuegos', '🎆 Fuegos']];
 const RLAB = { fondo: 'fondo', suspenso: 'suspenso', tema: 'tema', r1: 'jingle R1', r2: 'jingle R2', r3: 'jingle R3', r4: 'jingle R4', r5: 'jingle R5', r6: 'jingle R6' };
+function jingleBtn(r, big) {
+  const m = st.media || {}, has = (m.music || []).some(f => (m.roles || {})[f] === r);
+  if (!has) return big ? '<p class="small muted">Esta ronda todavía no tiene jingle (suena la fanfarria).</p>' : '';
+  return `<button class="sbtn" style="--c:var(--gold);width:100%;${big ? 'padding:16px;font-size:20px' : ''}" data-a='${esc(JSON.stringify({ t: 'music', v: 'oneshot', role: r }))}'>🎺 Tocar el jingle de ${r === 'tema' ? 'la fiesta' : 'esta ronda'}</button>`;
+}
 function soundPanel() {
   const M = st.music || {}, media = st.media || {}, ml = media.music || [], sl = media.sfx || [], roles = media.roles || {};
   const nmF = f => f.replace(/\.[^.]+$/, '');
   const custom = new Set(SFXB.map(x => x[0]));
   const extra = sl.filter(f => !custom.has(nmF(f).toLowerCase()));
   const temas = ml.filter(f => roles[f] === 'tema');
-  return `<div class="sec"><h3>🎵 Música</h3>
+  const rj = /^r\d$/.test(st.step.round || '') ? jingleBtn(st.step.round) : '';
+  return `<div class="sec"><h3>🎵 Música</h3>${rj ? `<div style="margin-bottom:10px">${rj}</div>` : ''}
     ${ml.length ? `<div class="g3"><button class="sbtn ${M.on ? 'on' : ''}" style="--c:var(--lime)" data-a='{"t":"music","v":"toggle"}'>${M.on ? '⏸ Pausar' : '▶️ Tocar'}</button><button class="sbtn ${M.mode !== 'manual' ? 'on' : ''}" style="--c:var(--cyan)" data-a='{"t":"music","v":"auto"}'>🤖 DJ automático</button><button class="sbtn" data-a='{"t":"music","v":"next"}'>⏭ Otra canción</button></div>
       ${temas.length ? `<div class="mt">${temas.map(f => `<button class="sbtn" style="--c:var(--yellow);width:100%;margin-top:6px" data-a='${esc(JSON.stringify({ t: 'music', v: 'oneshot', file: f }))}'>🎤 Tocar tema: ${esc(nmF(f))}</button>`).join('')}</div>` : ''}
       <select class="in mt" id="mtrack"><option value="">— Elegir canción a mano —</option>${ml.map((f, i) => `<option value="${i}" ${M.mode === 'manual' && i === (M.idx || 0) % ml.length ? 'selected' : ''}>${esc(nmF(f))}${roles[f] ? ' · ' + RLAB[roles[f]] : ''}</option>`).join('')}</select>
@@ -196,6 +202,7 @@ function ctx() {
   const t = st.step.type, d = st.d;
   const b = (txt, a, c = '', on = false) => `<button class="sbtn ${on ? 'on' : ''}" style="${c ? '--c:' + c : ''}" data-a='${esc(JSON.stringify(a))}'>${txt}</button>`;
   switch (t) {
+    case 'title': return jingleBtn(st.step.round, true);
     case 'retos': return `<div class="g2">${b('🎯 Girar ruleta', { t: 'spin' }, 'var(--pink)')}${b('🔁 Cambiar reto' + (d.respins ? ' (usado)' : ''), { t: 'spin', re: true }, 'var(--yellow)')}</div>`;
     case 'r2pair': return role === 'admin' ? `<div class="g2">${b('Rehacer parejas', { t: 'r2repair' }, 'var(--orange)')}</div>` : '';
     case 'r2spot': { const s = d.spot; return `<div class="g3">${b('✅ Atinó', { t: 'r2ok', v: true }, 'var(--lime)', s && s.ok === true)}${b('❌ Falló', { t: 'r2ok', v: false }, 'var(--red)', s && s.ok === false)}${b('🔀 Otra pareja', { t: 'r2reroll' }, 'var(--cyan)')}</div>`; }

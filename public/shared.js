@@ -82,8 +82,12 @@
     if (ac.state === 'suspended') ac.resume();
     return ac;
   };
+  let noDuck = false; const ACT = new Set();
+  S.unduck = () => { if (!musBus) return; const t = ac.currentTime; duckUntil = 0; musBus.gain.cancelScheduledValues(t); musBus.gain.setTargetAtTime(1, t, .05); };
+  // corta efectos largos que siguen sonando (p. ej. el noticiero del paso anterior)
+  S.sfxStop = (minDur = 2.5) => { if (!ac) return; const t = ac.currentTime; ACT.forEach(x => { if (x.d >= minDur) { try { x.g.gain.setTargetAtTime(0, t, .12); x.s.stop(t + .6); } catch (e) { } ACT.delete(x); } }); S.unduck(); };
   const duck = (secs) => {
-    if (!musBus) return; const t = ac.currentTime; duckUntil = Math.max(duckUntil, t + secs);
+    if (!musBus || noDuck) return; const t = ac.currentTime; duckUntil = Math.max(duckUntil, t + secs);
     musBus.gain.cancelScheduledValues(t); musBus.gain.setTargetAtTime(.22, t, .08);
     musBus.gain.setTargetAtTime(1, duckUntil, .5);
   };
@@ -91,7 +95,7 @@
     if (!ac || S.muted || !name) return;
     name = ALIAS[name] || name;
     if (!name.startsWith('u:') && S.custom[name]) name = 'u:' + S.custom[name]; else if (!name.startsWith('u:')) name = pickVar(name);
-    const play = b => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); if (b.duration > .4) duck(b.duration); };
+    const play = b => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); const x = { s, g, d: b.duration }; ACT.add(x); s.onended = () => ACT.delete(x); if (b.duration > .4) duck(b.duration); };
     if (BUF[name]) play(BUF[name]); else { const p = load(name); p && p.then(b => b && play(b)); }
   };
   // música: un <audio> conectado al bus de música (para bajarle cuando suena un efecto)
@@ -101,7 +105,7 @@
     if (mus || !ac) return mus;
     mus = new Audio(); mus.preload = 'auto';
     try { ac.createMediaElementSource(mus).connect(musBus); } catch (e) { }
-    mus.addEventListener('ended', () => { const f = onEnd; onEnd = null; f && f(); });
+    mus.addEventListener('ended', () => { noDuck = false; const f = onEnd; onEnd = null; f && f(); });
     return mus;
   };
   const fadeTo = (v, ms, cb) => {
@@ -112,18 +116,19 @@
   S.mplay = (file, opts = {}) => {
     if (!ensure()) return;
     if (file === musFile && !opts.restart) { mus.loop = !!opts.loop; onEnd = opts.onend || null; if (mus.paused) mus.play().catch(() => { }); return; }
-    curVol = null;
+    curVol = null; noDuck = false;
     const go = () => {
       if (musFile && !mus.paused) POS[musFile] = mus.currentTime;
       musFile = file; mus.loop = !!opts.loop; onEnd = opts.onend || null;
       mus.src = '/media/music/' + encodeURIComponent(file);
       if (opts.resume && POS[file]) mus.currentTime = POS[file];
-      curVol = opts.vol ?? null; mus.volume = 0; mus.play().catch(() => { }); fadeTo(curVol ?? musVol, 700);
+      curVol = opts.vol ?? null; noDuck = !!opts.noduck; if (noDuck) S.unduck(); mus.volume = 0; mus.play().catch(() => { }); fadeTo(curVol ?? musVol, opts.noduck ? 150 : 700);
     };
-    if (musFile && !mus.paused) fadeTo(0, 350, go); else go();
+    if (musFile && !mus.paused) fadeTo(0, opts.noduck ? 150 : 350, go); else go();
   };
   S.mstop = () => { if (!mus || mus.paused) return; fadeTo(0, 500, () => { if (musFile) POS[musFile] = mus.currentTime; mus.pause(); }); };
   S.mvol = v => { const nv = Math.max(0, Math.min(1, v)); if (nv === musVol) return; musVol = nv; if (mus && !mus.paused && !fadeT && curVol == null) fadeTo(musVol, 300); };
+  S.mwarm = files => files.forEach(f => { if (!POS['w:' + f]) { POS['w:' + f] = 1; fetch('/media/music/' + encodeURIComponent(f)).catch(() => { }); } });
   S.mnow = () => mus && !mus.paused ? musFile : null;
   S.custom = {};   // efectos subidos que reemplazan a los integrados (mismo nombre)
   S.vibe = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
