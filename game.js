@@ -675,6 +675,7 @@ module.exports = function attachGame(io, ctx) {
           case 'next': {
             // en "¡A tomar!" primero van las rondas: 1) los que toman, 2) los del vaso de agua
             if (st.type === 'toma') { const T = g.tomas[st.i]; const nx = T && tomaNext(T); if (nx) { tomaPhase(T, nx); return done(); } }
+            if (st.type === 'dato') { const D = g.datos[st.i]; if (D && !D.rev) { datoReveal(D); return done(); } }
             return go(g.stepIdx + 1), done();
           }
           case 'prev': {
