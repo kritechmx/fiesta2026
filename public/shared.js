@@ -60,7 +60,11 @@
   // ---------- audio: efectos (archivos en /sfx) + música de fondo con "ducking" ----------
   let ac = null, master = null, sfxBus = null, musBus = null, duckUntil = 0;
   const BUF = {}, LOADING = {};
-  S.SFX = ['aplausos', 'aplauso', 'fanfarria', 'ganador', 'correcto', 'incorrecto', 'tache', 'redoble', 'suspenso', 'revelar', 'whoosh', 'pop', 'ruleta', 'salud', 'confeti', 'fuegos', 'caja', 'tictac', 'tick', 'tiempo', 'cuenta', 'boom', 'campana', 'corneta', 'trombon', 'grillos', 'entrada'];
+  // nombre: cuántas versiones hay (se turnan: nombre, nombre2, nombre3…)
+  S.VAR = { aplausos: 1, aplauso: 1, fanfarria: 1, ganador: 2, atino: 1, celebra: 1, correcto: 2, incorrecto: 1, tache: 1, redoble: 2, suspenso: 1, revelar: 1, whoosh: 1, pop: 1, ruleta: 1, salud: 1, confeti: 1, fuegos: 1, caja: 2, tictac: 1, tick: 1, tiempo: 1, cuenta: 1, boom: 1, campana: 1, corneta: 2, trombon: 2, grillos: 2, entrada: 2, intro: 1, noticias: 1, anuncio: 1, risas: 2, abucheo: 1, ohhh: 2 };
+  S.SFX = [].concat(...Object.entries(S.VAR).map(([k, n]) => Array.from({ length: n }, (_, i) => i ? k + (i + 1) : k)));
+  const TURN = {};
+  const pickVar = n => { const c = S.VAR[n]; if (!c || c < 2) return n; TURN[n] = ((TURN[n] || 0) + 1) % c; return TURN[n] ? n + (TURN[n] + 1) : n; };
   const ALIAS = { ding: 'correcto', x: 'tache', tock: 'tick', reveal: 'revelar', fanfare: 'fanfarria', drum: 'redoble', applause: 'aplausos', buzz: 'corneta', win: 'ganador', spin: 'ruleta' };
   const urlOf = n => n.startsWith('u:') ? '/media/sfx/' + encodeURIComponent(n.slice(2)) : '/sfx/' + n + '.mp3';
   const load = n => {
@@ -86,7 +90,7 @@
   S.sfx = (name, vol = 1) => {
     if (!ac || S.muted || !name) return;
     name = ALIAS[name] || name;
-    if (!name.startsWith('u:') && S.custom[name]) name = 'u:' + S.custom[name];
+    if (!name.startsWith('u:') && S.custom[name]) name = 'u:' + S.custom[name]; else if (!name.startsWith('u:')) name = pickVar(name);
     const play = b => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); if (b.duration > .4) duck(b.duration); };
     if (BUF[name]) play(BUF[name]); else { const p = load(name); p && p.then(b => b && play(b)); }
   };
@@ -102,7 +106,7 @@
   };
   const fadeTo = (v, ms, cb) => {
     clearInterval(fadeT); const a = mus.volume, t0 = performance.now();
-    fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); mus.volume = Math.max(0, Math.min(1, a + (v - a) * k)); if (k >= 1) { clearInterval(fadeT); cb && cb(); } }, 30);
+    fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); mus.volume = Math.max(0, Math.min(1, a + (v - a) * k)); if (k >= 1) { clearInterval(fadeT); fadeT = null; cb && cb(); } }, 30);
   };
   // file: nombre en /media/music; opts: { loop, resume, onend }
   S.mplay = (file, opts = {}) => {
@@ -118,7 +122,7 @@
     if (musFile && !mus.paused) fadeTo(0, 350, go); else go();
   };
   S.mstop = () => { if (!mus || mus.paused) return; fadeTo(0, 500, () => { if (musFile) POS[musFile] = mus.currentTime; mus.pause(); }); };
-  S.mvol = v => { musVol = Math.max(0, Math.min(1, v)); if (mus && !mus.paused && !fadeT) mus.volume = musVol; else if (mus && !mus.paused) fadeTo(musVol, 300); };
+  S.mvol = v => { const nv = Math.max(0, Math.min(1, v)); if (nv === musVol) return; musVol = nv; if (mus && !mus.paused && !fadeT) fadeTo(musVol, 300); };
   S.mnow = () => mus && !mus.paused ? musFile : null;
   S.custom = {};   // efectos subidos que reemplazan a los integrados (mismo nombre)
   S.vibe = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };

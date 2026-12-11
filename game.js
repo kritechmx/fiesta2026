@@ -649,7 +649,7 @@ module.exports = function attachGame(io, ctx) {
             let idx = Math.floor(Math.random() * C().retos.length); if (R.spin && idx === R.spin.idx) idx = (idx + 1) % C().retos.length;
             R.spin = { idx, at: Date.now() }; return done();
           }
-          case 'r2ok': { const s = g.r2.spot[st.i]; if (st.type === 'r2spot' && s) { fx = { n: a.v === true ? 'ganador' : 'trombon', at: Date.now() }; if (s.ok === true && a.v !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, -3)); if (a.v === true && s.ok !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, 3)); s.ok = a.v; } return done(); }
+          case 'r2ok': { const s = g.r2.spot[st.i]; if (st.type === 'r2spot' && s) { fx = { n: a.v === true ? 'atino' : 'trombon', at: Date.now() }; if (s.ok === true && a.v !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, -3)); if (a.v === true && s.ok !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, 3)); s.ok = a.v; } return done(); }
           case 'r2reroll': if (st.type === 'r2spot') pickSpot(st.i, true); return done();
           case 'r2repair': makePairs(); return done();
           case 'r3': {

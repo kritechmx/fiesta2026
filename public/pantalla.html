@@ -263,7 +263,7 @@ function render() {
         // texto del gajo que va pasando bajo la flecha
         const live = () => { const w = $('#wheel'), e = $('#wlive'); if (!w || !e || st.step.type !== 'retos') return; const m = getComputedStyle(w).transform; let a = 0; if (m && m !== 'none') { const v = m.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number); a = Math.atan2(v[1], v[0]) * 180 / Math.PI; } const i = ((Math.round(-a / (360 / n)) % n) + n) % n; if (e.dataset.i != i) { e.dataset.i = i; e.textContent = short(i); } requestAnimationFrame(live); };
         requestAnimationFrame(live);
-        setTimeout(() => { lastKey = ''; render(); S.sfx('revelar'); extra.insertAdjacentHTML('beforeend', '<div class="confetti" data-k="small"></div>'); }, Math.max(0, 5200 - (S.now() - sp.at)));
+        setTimeout(() => { lastKey = ''; render(); S.sfx('revelar'); setTimeout(() => S.sfx('risas'), 700); extra.insertAdjacentHTML('beforeend', '<div class="confetti" data-k="small"></div>'); }, Math.max(0, 5200 - (S.now() - sp.at)));
       }
       break;
     }
@@ -359,7 +359,7 @@ function render() {
       const w = d.top && d.top[0];
       h = `<div style="font-family:var(--display);color:var(--yellow);font-size:40px;letter-spacing:.1em">🏆 PREMIO A</div><div class="row" style="gap:20px;justify-content:center;flex:0 0 auto">${S.awImg(d.award, 'height:120px;font-size:90px')}<div class="t-title neontxt t-yellow" style="margin:0;flex:0 1 auto">${esc(d.award.name)}</div></div>
         <div id="awbox"><div class="env">✉️</div><div class="sub">Y el premio es para…</div></div>`;
-      setTimeout(() => { const b = $('#awbox'); if (!b || st.step.type !== 'aw') return; S.sfx('ganador'); b.innerHTML = w ? `<div class="pop center"><span class="bwrap"><span class="burst" style="--bs:800px"></span>${F(w.id, 'f300')}</span><div class="t-title neontxt t-yellow" style="margin-top:14px">${esc(P(w.id).name)}</div><div class="sub">${w.n} votos</div></div>` : '<div class="sub">Nadie votó 😅</div>'; extra.innerHTML = '<div class="confetti"></div>'; }, 2650);
+      setTimeout(() => { const b = $('#awbox'); if (!b || st.step.type !== 'aw') return; S.sfx('celebra'); b.innerHTML = w ? `<div class="pop center"><span class="bwrap"><span class="burst" style="--bs:800px"></span>${F(w.id, 'f300')}</span><div class="t-title neontxt t-yellow" style="margin-top:14px">${esc(P(w.id).name)}</div><div class="sub">${w.n} votos</div></div>` : '<div class="sub">Nadie votó 😅</div>'; extra.innerHTML = '<div class="confetti"></div>'; }, 3000);
       break;
     }
     case 'raffle': {
@@ -369,7 +369,7 @@ function render() {
         ${sp ? (done ? `<div class="pop center"><span class="bwrap"><span class="burst" style="--bs:1000px"></span><div class="ticket" style="width:640px;font-size:110px">${String(sp.num).padStart(3, '0')}</div></span>${F(sp.pid, 'f220')}<div class="t-title neontxt t-lime" style="margin-top:10px">¡${esc(P(sp.pid).name)}!</div></div>` : `<div class="roll" id="roll">000</div><div class="sub">Sacando boleto…</div>`)
           : `<div class="sub">${d.total} boletos en la tómbola · revisa tus números en el cel</div><img src="/assets/ic-boleto.webp" style="height:260px" class="float mt">`}
         ${wins.length ? `<div class="grid-faces mt" style="gap:14px">${wins.slice(-8).map(x => `<div class="chip" style="width:120px;font-size:20px">${F(x.pid, 'f80')}${String(x.num).padStart(3, '0')}</div>`).join('')}</div>` : ''}`;
-      if (sp && !done) { rollNums(); setTimeout(() => { lastKey = ''; render(); S.sfx('win'); extra.innerHTML = '<div class="confetti"></div>'; }, Math.max(0, 4200 - (S.now() - sp.at))); }
+      if (sp && !done) { rollNums(); setTimeout(() => { lastKey = ''; render(); S.sfx('celebra'); extra.innerHTML = '<div class="confetti"></div>'; }, Math.max(0, 4200 - (S.now() - sp.at))); }
       break;
     }
     case 'end': h = `<span class="bwrap"><span class="burst" style="--bs:1200px"></span><img src="/assets/logo.webp" style="width:720px" class="float"></span><div class="t-title neontxt">¡Gracias por jugar!</div>`; ex = '<div class="confetti"></div>'; break;
@@ -420,7 +420,7 @@ let CU = null;
 function countUp(el, to) {
   if (!el) return; const sid = st.step.id;
   if (!CU || CU.sid !== sid) { CU = { sid, t0: performance.now(), done: false }; S.sfx('redoble'); }
-  const run = n => { const e = $('#pc'); if (!e || CU.sid !== sid) return; const k = Math.min(1, (n - CU.t0) / 2600); e.textContent = S.money(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(run); else if (!CU.done) { CU.done = true; S.sfx('caja'); e.classList.add('pop'); } };
+  const run = n => { const e = $('#pc'); if (!e || CU.sid !== sid) return; const k = Math.min(1, (n - CU.t0) / 3000); e.textContent = S.money(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(run); else if (!CU.done) { CU.done = true; S.sfx('caja'); e.classList.add('pop'); } };
   requestAnimationFrame(run);
 }
 function rollNums() { S.sfx('suspenso'); const el = () => $('#roll'); const iv = setInterval(() => { const e = el(); if (!e) return clearInterval(iv); e.textContent = String(1 + Math.floor(Math.random() * Math.max(9, st.d.total))).padStart(3, '0'); }, 70); }
@@ -429,8 +429,10 @@ function sounds() {
   const t = st.step.type, id = st.step.id;
   if (id !== lastStep) {
     lastStep = id;
-    const SND = { title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'whoosh', rank: 'whoosh', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'whoosh', r3m: 'entrada', r4q: 'whoosh', r5teams: 'whoosh', r5pitch: 'entrada', r5res: 'ganador', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'fanfarria', end: 'fuegos', r1q: 'whoosh' };
-    if (SND[t]) S.sfx(SND[t]);
+    const SND = { title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'entrada', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
+    if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
+    const hasJ = t === 'title' && st.music && st.music.on && roleFiles(st.step.round).length;
+    if (SND[t] && !hasJ) S.sfx(SND[t]);
     if (t === 'title' && !(st.music && st.music.on && roleFiles(st.step.round).length)) setTimeout(() => S.sfx('fanfarria'), 700);
     if (t === 'podio') setTimeout(() => S.sfx('fuegos'), 900);
   }
@@ -453,6 +455,7 @@ function remote() {
 const SUSP = new Set(['r1q', 'r4q', 'r5vote', 'r6bet', 'awvote', 'toma', 'r2pair']);
 let jDone = {}, lastOne = 0, oneOn = false, fIdx = 0, mIdx = null, lastSkip = 0;
 const roleFiles = r => { const m = (st && st.media) || {}; return (m.music || []).filter(f => (m.roles || {})[f] === r); };
+const RTURN = {}; const pickRole = r => { const L = roleFiles(r); if (!L.length) return null; RTURN[r] = ((RTURN[r] ?? -1) + 1) % L.length; return L[RTURN[r]]; };
 function director() {
   if (!st) return;
   const M = st.music || {}, media = st.media || {}, list = media.music || [], roles = media.roles || {};
@@ -469,8 +472,8 @@ function director() {
     return S.mplay(list[mIdx % list.length], { resume: true, onend: () => { mIdx++; director(); } });
   }
   const t = st.step.type, r = st.step.round, sid = st.step.id;
-  if (t === 'title' && !jDone[sid]) { jDone[sid] = 1; const j = roleFiles(r)[0]; if (j) return one(j); }
-  if ((t === 'podio' || t === 'end' || t === 'lobby') && !jDone[sid] && t !== 'lobby') { jDone[sid] = 1; const j = roleFiles('tema')[0]; if (j) return one(j); }
+  if (t === 'title' && !jDone[sid]) { jDone[sid] = 1; const j = pickRole(r); if (j) return one(j); }
+  if ((t === 'podio' || t === 'end' || t === 'lobby') && !jDone[sid] && t !== 'lobby') { jDone[sid] = 1; const j = pickRole('tema'); if (j) return one(j); }
   const left = S.left(st.endsAt), susp = roleFiles('suspenso');
   if (susp.length && left > 0 && SUSP.has(t) && !(t === 'toma' && st.d.phase)) return S.mplay(susp[0], { loop: true });
   let fondo = roleFiles('fondo'); if (!fondo.length) fondo = list.filter(f => !roles[f]);

@@ -47,7 +47,7 @@ function ownPerson(p) {
 function isComplete(p) {
   return !!(p.name && p.company && p.photoV && p.anecdotes && p.anecdotes.length && p.survey && p.survey.filter(Boolean).length === 4);
 }
-const RESERVED = new Set(['admin','api','assets','fonts','photos','p','pantalla','host','presentador','index','neon','play','control','elias','qr','socket','juego','shared','sfx','media','tap','show','game','vendor']);
+const RESERVED = new Set(['admin','api','assets','fonts','photos','p','pantalla','host','presentador','index','neon','play','control','elias','qr','socket','juego','shared','sfx','media','tap','show','game','vendor','seed','fx']);
 function slugify(x) {
   return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20);
 }
@@ -240,5 +240,19 @@ const { Server } = require('socket.io');
 const io = new Server(server, { pingInterval: 10000, pingTimeout: 20000, perMessageDeflate: { threshold: 2048 } });
 const ctx = { db, save, publicPerson, byToken, ADMIN_KEY, HOST_KEY };
 game = require('./game')(io, ctx);
+// música incluida (jingles y fondos de Yshai): se copia una vez al volumen con su uso asignado
+(function seedMusic() {
+  const SEED = path.join(__dirname, 'seed', 'music'), V = 2;
+  if ((db.settings.seedMusic || 0) >= V || !fs.existsSync(SEED)) return;
+  const role = f => /^Jingle R(\d)/.test(f) ? 'r' + f.match(/^Jingle R(\d)/)[1] : /^La Gran Peda/.test(f) ? 'tema' : /^Suspenso/.test(f) ? 'suspenso' : 'fondo';
+  const M = db.settings.media;
+  fs.readdirSync(SEED).forEach(f => {
+    const dst = path.join(MEDIA, 'music', f);
+    if (!fs.existsSync(dst)) fs.copyFileSync(path.join(SEED, f), dst);
+    if (!M.music.includes(f)) M.music.push(f);
+    if (!M.roles[f]) M.roles[f] = role(f);
+  });
+  db.settings.seedMusic = V; db.settings.music.on = true; save();
+})();
 function changed() { if (ctx.onPeopleChange) ctx.onPeopleChange(); }
 server.listen(PORT, () => console.log('La Gran Peda en puerto ' + PORT));
