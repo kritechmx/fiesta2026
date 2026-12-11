@@ -6,23 +6,23 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07040f">
 <title>Control · La Gran Peda</title>
-<link rel="stylesheet" href="/neon.css">
+<link rel="stylesheet" href="/show.css">
 <link rel="stylesheet" href="/game.css">
 <style>
 body{font-size:17px;background-attachment:fixed}
 .wrap{max-width:720px;padding:10px 12px 120px}
-.sec{background:rgba(10,4,24,.86);border:2px solid rgba(176,107,255,.35);border-radius:20px;padding:14px 16px;margin:12px 0}
-.sec h3{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--yellow);margin:0 0 10px}
+.sec{background:rgba(8,14,80,.9);border:3px solid rgba(255,196,0,.4);border-radius:20px;padding:14px 16px;margin:12px 0}
+.sec h3{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.02em;color:var(--gold);margin:0 0 10px}
 .stepname{font-family:var(--display);font-size:26px;line-height:1.1}
-.script{font-size:21px;line-height:1.35;background:rgba(255,255,255,.04);border-left:4px solid var(--pink);padding:10px 14px;border-radius:10px}
-.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#05030b 70%,transparent)}
+.script{font-size:21px;line-height:1.35;background:rgba(255,255,255,.04);border-left:5px solid var(--gold);padding:10px 14px;border-radius:10px}
+.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#05072e 70%,transparent)}
 .nextbar .btn{min-height:70px;font-size:24px}
 .nextbar .prev{flex:0 0 90px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.sbtn{font:inherit;font-family:var(--display);font-size:16px;color:#fff;padding:12px 8px 10px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.06);border:2px solid var(--c,rgba(176,107,255,.5));box-shadow:0 0 10px color-mix(in srgb,var(--c,#b06bff) 35%,transparent)}
-.sbtn:active{transform:scale(.96)}
-.sbtn.on{background:color-mix(in srgb,var(--c,#b06bff) 30%,transparent)}
+.sbtn{font:inherit;font-family:var(--display);font-size:17px;color:#fff;padding:12px 8px 10px;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#2547ff,#0c1d8c);border:3px solid var(--c,rgba(140,165,255,.55));box-shadow:0 4px 0 rgba(5,7,46,.85)}
+.sbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(5,7,46,.85)}
+.sbtn.on{background:color-mix(in srgb,var(--c,#ffc400) 45%,#0c1d8c)}
 .ansrow{display:flex;align-items:center;gap:10px;margin:6px 0}
 .ansrow .sbtn{flex:1;text-align:left;font-family:var(--body);font-size:18px}
 .mini-face{width:40px;height:40px}

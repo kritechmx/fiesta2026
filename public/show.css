@@ -1,0 +1,138 @@
+@font-face{font-family:'Lilita One';src:url(/fonts/lilita.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Rubik';src:url(/fonts/rubik-500.woff2) format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:'Rubik';src:url(/fonts/rubik-700.woff2) format('woff2');font-weight:600 700;font-display:swap}
+@font-face{font-family:'Rubik';src:url(/fonts/rubik-800.woff2) format('woff2');font-weight:800 900;font-display:swap}
+
+/* =====================================================================
+   LA GRAN PEDA CORPORATIVA 2026 · estilo "programa de concursos de TV"
+   Texto: Lilita One con color plano + brillo suave + 3D abajo (opción D).
+   Las piezas gráficas (marcos, botones, íconos, fondos) son de GPT en /assets.
+   ===================================================================== */
+:root{
+  --gold:#ffc400; --pink:#ff2bb0; --cyan:#2fd4ff; --yellow:#ffc400; --lime:#38d633; --orange:#ff8a00; --violet:#a35cff; --red:#ff3047; --blue:#2f5bff;
+  --navy:#0a0f4a; --line:rgba(140,165,255,.35); --card:rgba(5,9,60,.62); --text:#fff; --muted:#c4cdff; --panel:linear-gradient(180deg,#2547ff 0%,#1630c9 45%,#0c1d8c 100%);
+  --title:'Lilita One',system-ui,sans-serif; --display:'Lilita One',system-ui,sans-serif; --body:'Rubik',system-ui,sans-serif;
+  /* texto 3D (por tema) */
+  --t1:#fff6c4; --t2:#ffd21f; --t3:#ffc000; --x:#d06a00; --gl:rgba(255,190,0,.45);
+  --acc:var(--gold); --acc2:var(--pink);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+html{color-scheme:dark}
+body{color:var(--text);font-family:var(--body);font-weight:500;font-size:18px;line-height:1.35;
+  background:radial-gradient(ellipse at 50% 0%,#3d63ff 0%,#1a2bb8 30%,#0b1060 62%,#05072e 100%) fixed #05072e}
+
+/* ---------- temas ---------- */
+.t-yellow,.t-gold{--t1:#fff6c4;--t2:#ffd21f;--t3:#ffc000;--x:#d06a00;--gl:rgba(255,190,0,.45);--acc:var(--gold);--acc2:var(--pink)}
+.t-white{--t1:#fff;--t2:#fff;--t3:#eaf0ff;--x:#5468ff;--gl:rgba(140,170,255,.45);--acc:#fff;--acc2:var(--gold)}
+.t-pink{--t1:#ffd6f1;--t2:#ff4fc1;--t3:#ff2bb0;--x:#a6006f;--gl:rgba(255,60,190,.45);--acc:var(--pink);--acc2:var(--gold)}
+.t-lime,.t-green{--t1:#e8ffd6;--t2:#6cf04a;--t3:#38d633;--x:#128a1a;--gl:rgba(80,240,80,.4);--acc:var(--lime);--acc2:var(--gold)}
+.t-cyan{--t1:#e0fbff;--t2:#5fe3ff;--t3:#1fc8f5;--x:#0068b8;--gl:rgba(60,210,255,.45);--acc:var(--cyan);--acc2:var(--gold)}
+.t-orange{--t1:#ffe6c4;--t2:#ffa42a;--t3:#ff8a00;--x:#b83c00;--gl:rgba(255,140,0,.45);--acc:var(--orange);--acc2:var(--gold)}
+.t-blue{--t1:#fff;--t2:#fff;--t3:#eaf0ff;--x:#5468ff;--gl:rgba(140,170,255,.45);--acc:#7f9bff;--acc2:var(--gold)}
+.t-violet{--t1:#f0e2ff;--t2:#bb85ff;--t3:#a35cff;--x:#5a1fb0;--gl:rgba(170,100,255,.45);--acc:var(--violet);--acc2:var(--gold)}
+.t-red{--t1:#ffd9dd;--t2:#ff5468;--t3:#ff3047;--x:#a3001a;--gl:rgba(255,50,70,.45);--acc:var(--red);--acc2:var(--gold)}
+
+/* ---------- tipografía ---------- */
+.display{font-family:var(--display);font-weight:400;letter-spacing:.01em;line-height:1.05}
+h2.display{font-size:34px;line-height:1.08;margin:0 0 12px}
+.neontxt,.gs,h2.display{font-family:var(--display);font-weight:400;
+  background-image:linear-gradient(180deg,var(--t1) 0%,var(--t2) 30%,var(--t3) 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--t3);
+  filter:drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 0 .18em var(--gl)) drop-shadow(0 .1em .08em rgba(0,0,0,.4))}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+b,strong{font-family:var(--display);font-weight:400;letter-spacing:.01em}
+.hl{color:var(--acc2,var(--gold))}
+
+/* ---------- layout ---------- */
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 46px;position:relative}
+
+/* Panel (se cambia por el marco de GPT cuando llegue) */
+.panel{position:relative;padding:30px 24px 28px;margin:18px 0;border-radius:30px;background:var(--panel);
+  border:4px solid var(--acc);box-shadow:0 0 0 4px rgba(5,7,46,.85),0 0 26px color-mix(in srgb,var(--acc) 45%,transparent),0 16px 30px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.28),inset 0 -6px 14px rgba(0,0,30,.35)}
+.panel>*{position:relative}
+
+/* ---------- botones tipo dulce ---------- */
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;appearance:none;cursor:pointer;text-decoration:none;
+  font-family:var(--display);font-size:24px;letter-spacing:.02em;color:#fff;padding:8px 24px 6px;border:0;border-radius:999px;
+  --b1:#ff6ad5;--b2:#ff2bb0;--b3:#c4007d;--bd:#7a0050;
+  background:linear-gradient(180deg,var(--b1) 0%,var(--b2) 45%,var(--b3) 100%);
+  box-shadow:0 6px 0 var(--bd),0 12px 18px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 8px rgba(0,0,0,.18);
+  text-shadow:0 3px 0 var(--bd);transition:transform .08s ease,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--bd),0 6px 10px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.5)}
+.btn.cyan,.btn.violet{--b1:#7ee8ff;--b2:#22c3ff;--b3:#0a7fd6;--bd:#05448a}
+.btn.yellow{--b1:#fff08a;--b2:#ffc400;--b3:#ff9500;--bd:#9a4a00}
+.btn.lime{--b1:#b2ff8a;--b2:#43d92e;--b3:#1d9e1a;--bd:#0b5a0e}
+.btn.red{--b1:#ff8a96;--b2:#ff3047;--b3:#c40020;--bd:#70000f}
+.btn.ghost{background:none;box-shadow:none;font-family:var(--body);font-weight:700;letter-spacing:0;font-size:17px;color:var(--muted);text-shadow:none;min-height:52px}
+.btn.ghost:active{transform:scale(.96)}
+.btn[disabled]{opacity:.4;pointer-events:none;filter:grayscale(.6)}
+.btn img{height:30px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.row>.btn.ghost{flex:0 0 auto;width:auto;padding:0 12px}
+.link{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
+
+/* ---------- formularios ---------- */
+label.lbl{display:block;font-family:var(--display);font-weight:400;letter-spacing:.02em;margin:16px 0 7px;font-size:19px;color:var(--acc)}
+label.lbl .muted{font-family:var(--body);font-weight:500;font-size:15px;letter-spacing:0;color:var(--muted)}
+input.in,textarea.in{width:100%;font:inherit;font-weight:500;font-size:18px;color:#fff;background:rgba(5,9,60,.62);
+  border:3px solid rgba(140,165,255,.45);border-radius:16px;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s;box-shadow:inset 0 3px 8px rgba(0,0,0,.35)}
+input.in::placeholder,textarea.in::placeholder{color:rgba(196,205,255,.55)}
+textarea.in{min-height:118px;resize:vertical}
+input.in:focus,textarea.in:focus{border-color:var(--acc);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent)}
+.check{display:flex;gap:12px;align-items:flex-start;margin:16px 0 6px;font-size:16px;color:var(--muted);cursor:pointer}
+.check input{width:24px;height:24px;accent-color:var(--acc);flex:none;margin-top:1px}
+
+/* ---------- foquitos de marquesina (progreso) ---------- */
+.bulbs{display:flex;justify-content:center;gap:12px;margin:6px 0 2px}
+.bulbs i{width:14px;height:14px;border-radius:50%;background:#3a2c10;box-shadow:inset 0 -2px 3px rgba(0,0,0,.6),0 0 0 2px rgba(0,0,0,.35)}
+.bulbs i.on{background:radial-gradient(circle at 40% 35%,#fff 0 22%,#fff3a0 45%,#ffc400 80%);box-shadow:0 0 8px #ffc400,0 0 16px rgba(255,196,0,.6)}
+.bulbs i.now{background:radial-gradient(circle at 40% 35%,#fff 0 22%,#ffc2ea 45%,#ff2bb0 80%);box-shadow:0 0 10px var(--pink),0 0 20px var(--pink);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.25)}}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0c1d8c;border:3px solid var(--gold);
+  box-shadow:0 8px 20px rgba(0,0,0,.5);padding:12px 18px;border-radius:16px;z-index:50;max-width:90vw;text-align:center;font-weight:700}
+.fade{animation:fade .4s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes fade{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-4deg)}to{opacity:1;transform:none}}
+.float{animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.neon{font-family:var(--display);color:#fff;text-shadow:0 3px 0 #3346d6}
+
+/* ================= FONDO: rayos de programa de TV ================= */
+.bgfx{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.bgfx .rays{position:absolute;left:50%;top:18%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;will-change:transform;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.075) 0 7.5deg,transparent 7.5deg 15deg);animation:rays 90s linear infinite;
+  -webkit-mask-image:radial-gradient(circle,#000 0,#000 22%,transparent 55%);mask-image:radial-gradient(circle,#000 0,#000 22%,transparent 55%)}
+@keyframes rays{to{transform:rotate(360deg)}}
+.bgfx .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 40%,rgba(3,4,30,.65) 100%)}
+.bgfx .spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--c,#fff);animation:twinkle var(--d,3s) ease-in-out infinite;opacity:0}
+@keyframes twinkle{50%{opacity:1;transform:scale(1.6)}}
+.bgfx .fly{position:absolute;width:var(--s,54px);opacity:.28;animation:fly var(--d,24s) linear infinite}
+@keyframes fly{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(var(--r,180deg))}}
+@media (prefers-reduced-motion:reduce){.bgfx *{animation:none!important}}
+
+/* tira de logos de las rondas */
+.marquee{overflow:hidden;margin:14px -24px 4px;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marquee .track{display:flex;gap:14px;width:max-content;animation:scroll 22s linear infinite}
+.marquee img{height:92px;flex:none}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.glowpulse{animation:glowpulse 2.4s ease-in-out infinite}
+@keyframes glowpulse{50%{transform:scale(1.03)}}
+.head img{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+
+/* logo de "N chingones dijeron" con el número encima del círculo vacío */
+.ching{position:relative;display:inline-block;container-type:inline-size;vertical-align:middle}
+.ching img{display:block;width:100%;height:auto}
+.ching .n{position:absolute;left:14.3%;top:57.4%;transform:translate(-50%,-50%) rotate(-7deg);font-family:var(--display);font-size:13.5cqw;line-height:1;letter-spacing:-.02em;
+  background-image:linear-gradient(180deg,#fff6c4 0%,#ffd21f 30%,#ffc000 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 .5cqw 0 #d06a00) drop-shadow(0 .5cqw 0 #8a3a00) drop-shadow(0 0 2cqw rgba(255,190,0,.45))}
+
+/* sin conexión */
+body.offline::after{content:"Reconectando…";position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99;background:var(--red);color:#fff;
+  font-family:var(--display);font-size:18px;padding:6px 16px 4px;border-radius:99px;box-shadow:0 4px 0 #70000f;animation:pulse .8s infinite alternate}

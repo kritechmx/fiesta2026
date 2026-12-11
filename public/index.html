@@ -5,43 +5,44 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07040f">
 <title>La Gran Peda Corporativa 2026</title>
-<link rel="stylesheet" href="/neon.css">
+<link rel="stylesheet" href="/show.css">
 <style>
 .hero{text-align:center;padding:4px 0 0;user-select:none}
-.hero .logo{width:min(84vw,340px);display:block;margin:0 auto -6px;filter:drop-shadow(0 0 30px rgba(255,43,214,.35))}
-.date{display:inline-flex;align-items:center;gap:8px;margin:6px 0 4px;padding:7px 16px 5px;border-radius:99px;background:rgba(0,0,0,.55);
-  border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 14px rgba(255,216,61,.55),inset 0 0 10px rgba(255,216,61,.25);font-family:var(--display);letter-spacing:.03em;font-size:15px}
+.hero .logo{width:min(84vw,340px);display:block;margin:0 auto -6px}
+.date{display:inline-flex;align-items:center;gap:8px;margin:6px 0 4px;padding:7px 18px 5px;border-radius:99px;background:linear-gradient(180deg,#fff08a,#ffc400 50%,#ff9500);
+  color:#fff;text-shadow:0 2px 0 #9a4a00;box-shadow:0 4px 0 #9a4a00,0 8px 14px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6);font-family:var(--display);letter-spacing:.02em;font-size:18px}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .head img{height:58px;flex:none}
 .head h2{margin:0}
 .round-teaser{display:block;width:150px;margin:-6px auto 6px}
 .companies{display:grid;gap:12px;margin-top:8px}
-.co{position:relative;display:flex;align-items:center;justify-content:center;height:86px;border-radius:20px;cursor:pointer;
-  background:rgba(0,0,0,.5);border:2px solid rgba(176,107,255,.3);transition:transform .1s,border-color .2s,box-shadow .2s}
-.co img{max-height:56px;max-width:82%}
+.co{position:relative;display:flex;align-items:center;justify-content:center;height:84px;border-radius:20px;cursor:pointer;
+  background:linear-gradient(180deg,#fff 0%,#eef1ff 100%);border:4px solid rgba(255,255,255,.0);box-shadow:0 5px 0 #0a1270,0 8px 14px rgba(0,0,0,.35),inset 0 -3px 0 rgba(10,18,112,.12);transition:transform .1s,border-color .2s,box-shadow .2s}
+.co img{max-height:52px;max-width:80%}
+.co[data-c='Studio Aroma'] img{max-height:72px}
 .co:active{transform:scale(.97)}
 .co{--bc:var(--cyan)}.co[data-c='Shipsei']{--bc:var(--lime)}.co[data-c='Studio Aroma']{--bc:#e48bff}.co[data-c='PilloBox']{--bc:var(--yellow)}.co[data-c='MT Logistics']{--bc:var(--orange)}
-.co.sel{border-color:var(--bc);box-shadow:0 0 0 2px color-mix(in srgb,var(--bc) 30%,transparent),0 0 28px color-mix(in srgb,var(--bc) 65%,transparent);background:color-mix(in srgb,var(--bc) 10%,transparent)}
+.co.sel{border-color:var(--gold);box-shadow:0 5px 0 #9a4a00,0 0 0 4px rgba(255,196,0,.35),0 0 24px rgba(255,196,0,.6)}
 .co.sel::after{content:"";position:absolute;right:-8px;top:-10px;width:40px;height:40px;background:url(/assets/ic-check.webp) center/contain no-repeat;animation:pop .4s}
 .photo-ring{position:relative;width:216px;height:216px;margin:6px auto 16px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
-  border:4px solid var(--pink);box-shadow:0 0 0 3px rgba(255,43,214,.25),0 0 30px var(--pink),inset 0 0 22px rgba(255,43,214,.5);background:rgba(0,0,0,.5)}
+  border:6px solid var(--gold);box-shadow:0 0 0 5px #0a1270,0 10px 20px rgba(0,0,0,.45),inset 0 4px 14px rgba(0,0,0,.4);background:rgba(5,9,60,.6)}
 .photo-ring img.face{width:100%;height:100%;object-fit:cover}
 .photo-ring img.cam{width:96px;opacity:.9}
-.examples{border:2px dashed rgba(255,216,61,.45);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-size:16px;background:rgba(0,0,0,.35)}
-.examples b{color:var(--yellow);font-family:var(--display);font-weight:400;font-size:14px}
+.examples{border:3px dashed rgba(255,196,0,.55);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-size:16px;background:rgba(5,9,60,.45)}
+.examples b{color:var(--gold);font-family:var(--display);font-weight:400;font-size:17px}
 .ex-q{min-height:46px;transition:opacity .3s}
 .q{margin-top:14px}
 .q .lbl{margin-top:0}
-label.lbl.qq{font-family:var(--body);font-weight:400;font-size:17px;letter-spacing:0;text-transform:none;color:#fff;text-shadow:none}
+label.lbl.qq{font-family:var(--body);font-weight:700;font-size:17px;letter-spacing:0;text-transform:none;color:#fff;text-shadow:none}
 .pin{display:flex;gap:12px;justify-content:center;margin:16px 0}
 .pin input{width:60px;height:74px;text-align:center;font-size:34px;font-family:var(--display);padding:4px 0 0;color:var(--acc)}
-.done-face{width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid var(--lime);box-shadow:0 0 30px var(--lime);display:block;margin:0 auto 12px}
+.done-face{width:160px;height:160px;border-radius:50%;object-fit:cover;border:6px solid var(--gold);box-shadow:0 0 0 5px #0a1270,0 10px 20px rgba(0,0,0,.45);display:block;margin:0 auto 12px}
 .confetti{position:fixed;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:url(/assets/confeti.webp) center/contain no-repeat;pointer-events:none;z-index:20;animation:burst 3.2s ease-out both}
 @keyframes burst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1.1) rotate(8deg)}}
-.linkbox{word-break:break-all;font-size:15px;font-weight:700;background:rgba(0,0,0,.5);border:2px solid rgba(34,230,255,.5);border-radius:14px;padding:10px 12px;margin:8px 0 14px;color:var(--cyan)}
+.linkbox{word-break:break-all;font-size:16px;font-weight:700;background:rgba(5,9,60,.62);border:3px solid rgba(255,196,0,.6);border-radius:14px;padding:10px 12px;margin:8px 0 14px;color:#fff}
 .people{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
-.person{background:rgba(0,0,0,.45);border:2px solid rgba(176,107,255,.35);border-radius:18px;padding:10px 4px 8px;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;line-height:1.15}
-.person img,.person .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;background:rgba(255,255,255,.08);border:2px solid var(--pink)}
+.person{background:linear-gradient(180deg,#2547ff,#0c1d8c);border:3px solid rgba(255,196,0,.45);border-radius:18px;padding:10px 4px 8px;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;line-height:1.15}
+.person img,.person .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;background:rgba(255,255,255,.08);border:3px solid #fff}
 .center{text-align:center}
 </style>
 </head>
@@ -145,7 +146,7 @@ function s1(){
 
 function s2(){
   show(frame(2, `${head('ic-corona','¿Dónde trabajas?','ye')}
-    <div class="companies">${companies.map(c=>`<button class="co ${d.company===c?'sel':''}" data-c="${esc(c)}">${LOGOS[c]?`<img src="/assets/emp-${LOGOS[c]}.webp" alt="${esc(c)}">`:esc(c)}</button>`).join('')}</div>
+    <div class="companies">${companies.map(c=>`<button class="co ${d.company===c?'sel':''}" data-c="${esc(c)}">${LOGOS[c]?`<img src="/assets/co-${LOGOS[c]}.webp" alt="${esc(c)}">`:esc(c)}</button>`).join('')}</div>
     ${nav()}`));
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
     d.company=b.dataset.c; keep();
@@ -326,8 +327,8 @@ function hiddenAdmin(){
 (function bg(){
   const el = document.getElementById('bgfx');
   const ic = ['cerveza','estrella','brindis','corona','fuego','micro','boleto','trofeo','diana'];
-  const cols = ['#ff2bd6','#22e6ff','#ffd83d','#7dff5a','#b06bff','#ff8a1f'];
-  let h = '<div class="hue"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="blob b5"></div></div><div class="beam l"></div><div class="beam r"></div>';
+  const cols = ['#ffc400','#fff','#ff2bb0','#2fd4ff','#ffc400','#fff'];
+  let h = '<div class="rays"></div><div class="vig"></div>';
   for (let i=0;i<26;i++) h += `<i class="spark" style="left:${Math.random()*100}%;top:${Math.random()*100}%;--c:${cols[i%6]};--d:${2+Math.random()*3}s;animation-delay:${-Math.random()*5}s"></i>`;
   for (let i=0;i<7;i++) h += `<img class="fly" src="/assets/ic-${ic[i%ic.length]}.webp" style="left:${5+Math.random()*85}%;--s:${38+Math.random()*34}px;--d:${20+Math.random()*16}s;--r:${(Math.random()>.5?1:-1)*(90+Math.random()*200)}deg;animation-delay:${-Math.random()*30}s" alt="">`;
   el.innerHTML = h;

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin · La Gran Peda</title>
-<link rel="stylesheet" href="/neon.css">
+<link rel="stylesheet" href="/show.css">
 <style>
 .wrap{max-width:980px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .top h1{font-size:28px;margin:0}
 .stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .stat{border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px}
-.stat b{font-size:22px;display:block;font-family:'Tilt Neon'}
+.stat b{font-size:24px;display:block;font-family:var(--display);font-weight:400}
 .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
 .tools .btn{font-size:16px;padding:11px}
 .list{display:grid;gap:10px}
@@ -24,9 +24,9 @@
 .mini{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.06);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
 .mini.red{border-color:#ff4d6d;color:#ff9db0}
 .ok{color:var(--lime)} .warn{color:var(--orange)}
-dialog{background:#12082a;color:var(--text);border:1.5px solid var(--pink);border-radius:18px;box-shadow:0 0 30px rgba(255,43,214,.4);max-width:620px;width:92vw;padding:20px}
+dialog{background:#0c1d8c;color:var(--text);border:4px solid var(--gold);border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,.6);max-width:620px;width:92vw;padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.7)}
-dialog dt{color:var(--pink);font-weight:600;margin-top:12px}
+dialog dt{color:var(--gold);font-weight:600;margin-top:12px}
 dialog dd{margin:3px 0 0;white-space:pre-wrap}
 textarea.out{width:100%;height:300px;font:13px/1.4 ui-monospace,monospace;background:#0b0618;color:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
 input.filter{max-width:260px}

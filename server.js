@@ -195,7 +195,7 @@ app.post('/api/admin/gen/:what', admin, (req, res) => { if (req.params.what === 
 const QRCode = require('qrcode');
 app.get('/qr.svg', async (req, res) => {
   const url = String(req.query.u || 'https://fiesta.kritech.mx').slice(0, 200);
-  res.type('image/svg+xml').send(await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#ffffff', light: '#00000000' } }));
+  res.type('image/svg+xml').send(await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#0a1270', light: '#00000000' } }));
 });
 
 process.on('uncaughtException', e => console.error('uncaught', e));
