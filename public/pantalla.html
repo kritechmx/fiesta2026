@@ -184,7 +184,8 @@ function render() {
     case 'r1q': case 'r1res': case 'r1rev': {
       if (d.missing) { h = `<div class="t-title neontxt">Pregunta en preparación</div>`; break; }
       const tot = Object.values(d.counts || {}).reduce((a, b) => a + b, 0) || 1;
-      h = `<div class="row2"><div class="box chisme"><div class="q">¿De quién es este chisme? · ${st.step.i + 1}/${d.n}</div>“${esc(d.text)}”</div>
+      const fs = d.text.length > 420 ? 27 : d.text.length > 280 ? 32 : d.text.length > 160 ? 37 : 44;
+      h = `<div class="row2"><div class="box chisme" style="font-size:${fs}px"><div class="q">¿De quién es este chisme? · ${st.step.i + 1}/${d.n}</div>“${esc(d.text)}”</div>
         <div class="optg">${d.opts.map(o => {
           const c = d.counts ? d.counts[o] : null, win = t === 'r1rev' && o === d.author, lose = t === 'r1rev' && o !== d.author;
           return `<div class="op ${win ? 'win' : ''} ${lose ? 'lose' : ''}">${F(o, 'f110')}<div><div class="nm">${esc(nm(o))}</div><div class="co">${esc(P(o).company)}</div></div>${c != null ? `<div class="cnt">${Math.round(c / tot * 100)}%</div><div class="bar" style="width:${c / tot * 100}%"></div>` : ''}</div>`;
