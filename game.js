@@ -350,7 +350,7 @@ module.exports = function attachGame(io, ctx) {
     if (['r1q', 'r4q', 'r6bet', 'r5vote'].includes(st.type)) return go(g.stepIdx + 1);
     emit();
   }
-  setInterval(onTimeout, 250);
+  setInterval(() => { try { onTimeout(); } catch (e) { console.error('timeout', e); } }, 250);
 
   // si ya contestaron todos los presentes, el tiempo se recorta a 2 s
   function hurry() {
@@ -383,7 +383,8 @@ module.exports = function attachGame(io, ctx) {
     save(); if (ctx.onPeopleChange) ctx.onPeopleChange();
   }
   const pick = a => a[Math.floor(Math.random() * a.length)];
-  setInterval(() => {
+  setInterval(() => { try { botTick(); } catch (e) { console.error('bots', e); } }, 1200);
+  function botTick() {
     const bots = people().filter(p => p.bot && isActive(p.id)); if (!bots.length) return;
     const st = step(); let changed = false;
     for (const b of bots) {
@@ -399,7 +400,7 @@ module.exports = function attachGame(io, ctx) {
       if (st.type === 'awvote') C().awards.forEach(a => { const v = g.aw.votes[a.id] = g.aw.votes[a.id] || {}; if (!v[id]) { v[id] = pick(active().filter(x => x !== id)); changed = true; } });
     }
     if (changed) { hurry(); save(); emit(); }
-  }, 1200);
+  }
 
   // ------------------------------------------------------------- vistas
   const pubPeople = () => people().map(publicPerson);
@@ -546,7 +547,8 @@ module.exports = function attachGame(io, ctx) {
     socket.on('ping2', (t, cb) => cb && cb(Date.now()));
 
     // ---------------- acciones de jugador
-    socket.on('act', (a, cb) => {
+    socket.on('act', (a, cb) => { try { playerAct(socket, a, cb); } catch (e) { console.error('act', e); cb && cb({ ok: false }); } });
+    function playerAct(socket, a, cb) {
       const who = sockets.get(socket.id); if (!who || who.role !== 'player') return;
       const pid = who.pid, st = step(), ok = r => cb && cb(r || { ok: true });
       if (g.gone[pid]) g.gone[pid] = false;
@@ -574,7 +576,7 @@ module.exports = function attachGame(io, ctx) {
       }
       hurry();
       save(); emit(); ok();
-    });
+    }
 
     // ---------------- controles (Elias y admin)
     socket.on('ctl', (a, cb) => {

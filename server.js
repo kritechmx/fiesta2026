@@ -198,6 +198,8 @@ app.get('/qr.svg', async (req, res) => {
   res.type('image/svg+xml').send(await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#ffffff', light: '#00000000' } }));
 });
 
+process.on('uncaughtException', e => console.error('uncaught', e));
+process.on('unhandledRejection', e => console.error('unhandled', e));
 const http = require('http');
 const server = http.createServer(app);
 const { Server } = require('socket.io');
