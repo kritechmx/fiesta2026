@@ -118,7 +118,7 @@ module.exports = function attachGame(io, ctx) {
   }
   function genR1() {
     // Respaldo automático: anécdotas autorizadas al azar con 3 distractores de otras empresas
-    const ppl = people().filter(p => p.consent && p.anecdotes && p.anecdotes.length);
+    const ppl = people().filter(p => !p.bot && p.consent && p.anecdotes && p.anecdotes.length);
     const qs = shuffle(ppl).slice(0, 6).map(p => {
       const others = shuffle(people().filter(x => x.id !== p.id && x.photoV));
       const diff = others.filter(x => x.company !== p.company);
@@ -174,7 +174,7 @@ module.exports = function attachGame(io, ctx) {
     const qs = ['¿Qué objeto nunca puede faltar en una oficina?', '¿Qué es lo primero que haces cuando llega la quincena?', '¿Cuál es la excusa más utilizada para llegar tarde al trabajo?', '¿Qué no puede faltar en una buena fiesta?'];
     C().r3 = qs.map((q, i) => {
       const c = {}, label = {};
-      people().forEach(p => { const v = (p.survey || [])[i]; if (!v) return; const k = norm(v); if (!k) return; c[k] = (c[k] || 0) + 1; label[k] = label[k] || v.trim(); });
+      people().forEach(p => { if (p.bot) return; const v = (p.survey || [])[i]; if (!v) return; const k = norm(v); if (!k) return; c[k] = (c[k] || 0) + 1; label[k] = label[k] || v.trim(); });
       const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => ({ a: label[k].charAt(0).toUpperCase() + label[k].slice(1), n }));
       return { q, answers: top };
     });
