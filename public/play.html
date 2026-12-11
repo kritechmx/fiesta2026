@@ -26,6 +26,12 @@ body{font-size:18px}
 .me-rank{display:flex;justify-content:center;gap:12px;margin-top:12px;flex-wrap:wrap}
 .result-ico{display:block;width:150px;margin:6px auto}
 .reto-run{font-size:80px;text-align:center;animation:bob 1s infinite}
+.buzzwrap{padding:10px 6px;text-align:center}
+.buzzer{display:block;margin:26px auto 18px;width:min(74vw,300px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;font-family:var(--display);font-size:64px;color:#fff;text-shadow:0 4px 0 #70000f;
+  background:radial-gradient(circle at 38% 30%,#ff9aa5 0,#ff3047 32%,#c40020 70%,#7a0012 100%);
+  box-shadow:0 14px 0 #5a000d,0 0 0 12px #ffc400,0 0 0 18px #7a4a00,0 26px 40px rgba(0,0,0,.55),inset 0 -10px 24px rgba(0,0,0,.35);animation:bzpulse 1s ease-in-out infinite alternate;touch-action:manipulation}
+.buzzer.hit{transform:translateY(12px)!important;box-shadow:0 2px 0 #5a000d,0 0 0 12px #ffc400,0 0 0 18px #7a4a00,0 10px 20px rgba(0,0,0,.55)!important;animation:none}
+@keyframes bzpulse{to{filter:brightness(1.18)}}
 </style>
 </head>
 <body>
@@ -81,7 +87,7 @@ function onState(s) {
 function keyOf() {
   const m = me, d = st.d;
   return [st.step.id, m.ans, m.inToma, m.choice, m.reto, m.found, m.pair && m.pair.k, m.spotMe, d.spot && d.spot.ok, m.team, m.guess, m.canGift, m.vote, m.role, m.bet,
-    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, d.spin && d.spin.at, d.phase, st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
+    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, d.spin && d.spin.at, d.phase, d.match && [d.match.control, d.match.buzz && d.match.buzz.pid, Object.values(d.match.reps || {}).join()].join(), st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
 }
 
 function render() {
@@ -152,6 +158,16 @@ function render() {
       const T = d.teams && d.teams[me.team];
       if (!T) { h = panel(`<p class="center">Esta ronda la ves desde afuera 🙌</p>`); break; }
       const playing = t === 'r3m' && d.match && (d.match.a === me.team || d.match.b === me.team);
+      const M3 = t === 'r3m' && d.match, reps = (M3 && M3.reps) || {};
+      if (M3 && M3.control == null && playing) {
+        const myRep = reps[me.team] === me.id, bz = M3.buzz, other = reps[me.team === M3.a ? M3.b : M3.a];
+        if (myRep && !bz) { h = `<div class="buzzwrap"><div class="team-banner" style="background:${T.color};--tc:${T.color}">${esc(T.name)}</div><p class="center" style="font-size:20px;margin:6px 0 0"><b>¡Cara a cara!</b> Escucha la pregunta y apriétalo en cuanto sepas la respuesta</p><button class="buzzer" id="buzz">¡YA!</button><p class="center small">Contra ${esc(P(other).name)}. El más rápido contesta primero.</p></div>`; break; }
+        if (myRep && bz) { h = panel(`<div class="center">${bz.pid === me.id ? `<img src="/assets/ic-micro.webp" class="slam" style="width:120px"><h2 class="display" style="font-size:36px">¡Contestas tú primero!</h2><p>Dile tu respuesta a Elias 🎤</p>` : `<div class="prod-emoji">😅</div><h2 class="display">Te ganó ${esc(nm(bz.pid))}</h2><p>Si su respuesta no es la más alta, te toca a ti.</p>`}</div>`, bz.pid === me.id ? 't-lime' : 't-red'); break; }
+        h = panel(`<div class="team-banner" style="background:${T.color};--tc:${T.color}">${esc(T.name)}</div><h2 class="display center">¡Cara a cara!</h2>
+          <div class="row" style="justify-content:center;gap:16px;margin:10px 0">${[M3.a, M3.b].map(k => reps[k] ? `<div class="chip" style="width:120px">${face(reps[k])}<b>${esc(nm(reps[k]))}</b><span class="small muted">${esc(d.teams[k].name)}</span></div>` : '').join('<b style="align-self:center;font-size:28px">VS</b>')}</div>
+          <p class="center">${bz ? `Contesta primero <b>${esc(P(bz.pid).name)}</b> 🎤` : 'El que apriete primero su botón, contesta primero. ¡Echen porras! 📣'}</p>`, 't-blue');
+        break;
+      }
       h = panel(`${t === 'r3teams' ? `<div class="rlogo-wrap">${logoR('r3')}</div>` : ''}<div class="team-banner" style="background:${T.color};--tc:${T.color}">${esc(T.name)}</div>
         ${t === 'r3m' ? `<h2 class="display center">${playing ? '¡Juega tu equipo!' : 'Echa porras 📣'}</h2><p class="center">${esc(d.q || '')}</p>` : '<p class="center">Este es tu equipo. ¡Júntense!</p>'}
         <div class="grid-faces mt">${T.ids.map(id => `<div class="chip">${face(id)}${esc(nm(id))}</div>`).join('')}</div>`, 't-blue');
@@ -238,6 +254,7 @@ function render() {
 }
 
 function bind() {
+  const bzb = $('#buzz'); if (bzb) bzb.addEventListener('pointerdown', () => { if (bzb.dataset.done) return; bzb.dataset.done = 1; bzb.classList.add('hit'); S.vibe(80); S.act({ t: 'buzz' }); }, { passive: true });
   const t = st.step.type;
   app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.vibe(30); S.act({ t: 'answer', i: st.step.i, v: b.dataset.o }); me.ans = b.dataset.o; app.querySelectorAll('[data-o]').forEach(x => { x.classList.toggle('sel', x === b); x.classList.toggle('dim', x !== b); }); });
   const f = $('#found'); if (f) f.onclick = () => { S.vibe(60); S.act({ t: 'found' }); };

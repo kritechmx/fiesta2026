@@ -146,6 +146,15 @@ body.idle{cursor:none}
 #bgr{position:fixed;inset:0;z-index:-3;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s}
 #bgr.on{opacity:1}
 #tint{position:fixed;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:overlay;opacity:.38;transition:background 1.2s}
+.fo{text-align:center;width:420px;transition:all .4s}
+.fo .face{--fc:var(--tc)}
+.fo .nm{font-family:var(--display);font-size:46px;margin-top:12px;text-shadow:0 4px 0 #0a1270}
+.fo .tn{font-family:var(--display);font-size:30px;color:var(--tc);text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.fo.win{transform:scale(1.12)}.fo.win .face{box-shadow:0 0 0 8px var(--gold),0 0 60px rgba(255,196,0,.8)}
+.fo.lose{opacity:.45;filter:grayscale(.5)}
+.fo .first,.team .first{display:inline-block;margin-top:10px;font-family:var(--display);font-size:32px;color:#3a1a00;background:linear-gradient(180deg,#fff08a,#ffc400);padding:8px 22px 6px;border-radius:99px;animation:pop .5s}
+.vs{font-family:var(--display);font-size:120px;color:#fff;text-shadow:0 8px 0 #a3001a,0 0 40px rgba(255,48,71,.7)}
+.row>.ching,.row>img,.row>.tbanner{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -223,6 +232,7 @@ function keyOf() {
 
 const TINT = { lobby: 'transparent', r1: 'radial-gradient(circle at 50% 40%,#ff2bb0,transparent 75%)', r2: 'radial-gradient(circle at 50% 40%,#ff8a00,transparent 75%)', r3: 'radial-gradient(circle at 50% 40%,#2fd4ff,transparent 75%)', r4: 'radial-gradient(circle at 50% 40%,#38d633,transparent 75%)', r5: 'radial-gradient(circle at 50% 40%,#00e0c0,transparent 75%)', r6: 'radial-gradient(circle at 50% 40%,#ff3047,transparent 75%)', fin: 'radial-gradient(circle at 50% 40%,#ffc400,transparent 75%)' };
 let bgRound = null; const BGOK = {};
+setTimeout(() => ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'fin'].forEach(r => { const im = new Image(); im.onload = () => BGOK[r] = true; im.onerror = () => BGOK[r] = false; im.src = `/assets/bg-${r}.webp`; }), 4000);
 function setBg(r) {
   r = r || 'lobby'; if (r === bgRound) return; bgRound = r;
   $('#tint').style.background = TINT[r] || 'transparent';
@@ -333,8 +343,16 @@ function render() {
       break;
     case 'r3m': {
       const M = d.match, A = d.teams[M.a], B = d.teams[M.b];
-      const tm = (T, k) => `<div class="team ${M.control === k ? 'ctrl' : ''}" style="--tc:${T.color}"><div class="tn">${esc(T.name)}</div><div class="sc">${M.pts[k] || 0}</div>${M.control === k ? '<div style="font-family:var(--display);color:var(--yellow);font-size:26px">▶ CONTROL</div>' : ''}${M.winner === k ? '<img src="/assets/ic-trofeo.webp" style="height:90px" class="pop">' : ''}</div>`;
-      h = `<div class="row" style="width:100%;justify-content:center;gap:22px;margin:-30px 0 6px">${logoR('r3', 150)}<div class="qtext" style="flex:0 1 auto">${d.final ? '<span style="color:var(--yellow)">🏆 GRAN FINAL</span><br>' : ''}${esc(d.q)}</div></div>
+      const tm = (T, k) => `<div class="team ${M.control === k ? 'ctrl' : ''}" style="--tc:${T.color}"><div class="tn">${esc(T.name)}</div>${M.control == null && M.winner == null && (M.reps || {})[k] ? `<div style="margin:8px 0">${F(M.reps[k], 'f110')}<div style="font-family:var(--display);font-size:24px">${esc(nm(M.reps[k]))}</div>${M.buzz && M.buzz.team === k ? '<div class="first" style="font-size:22px">🔔 ¡PRIMERO!</div>' : ''}</div>` : ''}<div class="sc">${M.pts[k] || 0}</div>${M.control === k ? '<div style="font-family:var(--display);color:var(--yellow);font-size:26px">▶ CONTROL</div>' : ''}${M.winner === k ? '<img src="/assets/ic-trofeo.webp" style="height:90px" class="pop">' : ''}</div>`;
+      const R = M.reps || {}, bz = M.buzz, fo = M.control == null && M.winner == null;
+      if (fo && !d.q) {   // cara a cara: la pregunta todavía no se enseña
+        const side = k => `<div class="fo ${bz ? (bz.team === k ? 'win' : 'lose') : ''}" style="--tc:${d.teams[k].color}">${bz && bz.team === k ? '<span class="bwrap"><span class="burst" style="--bs:620px"></span>' : ''}${R[k] ? F(R[k], 'f220') : ''}${bz && bz.team === k ? '</span>' : ''}<div class="nm">${R[k] ? esc(nm(R[k])) : '—'}</div><div class="tn">${esc(d.teams[k].name)}</div>${bz && bz.team === k ? '<div class="first">¡CONTESTA PRIMERO!</div>' : ''}</div>`;
+        h = `<div class="row" style="width:100%;justify-content:center;gap:22px;margin:-40px 0 10px">${logoR('r3', 250)}<div class="tbanner red" style="font-size:80px">${d.final ? '🏆 GRAN FINAL · ' : ''}CARA A CARA</div></div>
+          <div class="row2" style="gap:60px;align-items:center">${side(M.a)}<div class="vs">VS</div>${side(M.b)}</div>
+          <div class="sub" style="font-size:40px;margin-top:20px">${bz ? '🎤 ¿Está en el tablero?' : '🎤 Escuchen la pregunta… ¡el más rápido en su botón contesta primero!'}</div>`;
+        break;
+      }
+      h = `<div class="row" style="width:100%;justify-content:center;gap:22px;margin:-30px 0 6px">${logoR('r3', 200)}<div class="qtext" style="flex:0 1 auto">${d.final ? '<span style="color:var(--yellow)">🏆 GRAN FINAL</span><br>' : ''}${esc(d.q || '')}</div></div>
         <div class="row2" style="align-items:flex-start;gap:40px">${tm(A, M.a)}<div class="board">${d.answers.map((x, k) => `<div class="ans ${x.a ? 'on' : 'hid'}"><div class="k">${k + 1}</div><div class="a">${esc(x.a || '·')}</div><div class="n">${x.n != null ? x.n : ''}</div></div>`).join('')}
         <div class="strikes">${Array.from({ length: M.strikes }, () => '<img src="/assets/big-x.webp">').join('')}</div></div>${tm(B, M.b)}</div>`;
       if (M.winner != null) ex = '<div class="confetti"></div>';
