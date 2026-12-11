@@ -275,7 +275,7 @@ function render() {
       break;
     }
     case 'retos': {
-      const sp = d.spin, k = sp ? sp.idx : 0, landed = sp && S.now() - sp.at > 5200, n = d.retos.length || 10;
+      const sp = d.spin, k = sp ? sp.idx % 9 : 0, landed = sp && S.now() - sp.at > 5200, n = 9;   // la imagen de la ruleta tiene 9 gajos de 40°
       const short = i => (d.retosCorto && d.retosCorto[i]) || String(d.retos[i] || '').split(':')[0].split(' ').slice(0, 3).join(' ');
       const ang = sp ? 360 * 7 - k * (360 / n) + (d.respins * 360) : 0;
       const labels = Array.from({ length: n }, (_, i) => `<span class="wl" style="transform:rotate(${i * 360 / n - 90}deg)"><b>${esc(short(i))}</b></span>`).join('');
@@ -458,9 +458,9 @@ function sounds() {
     lastStep = id;
     const SND = { title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'entrada', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
     if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
-    const hasJ = t === 'title' && st.music && st.music.on && roleFiles(st.step.round).length;
+    const hasJ = t === 'title' && roleFiles(st.step.round).length;
     if (SND[t] && !hasJ) S.sfx(SND[t]);
-    if (t === 'title' && !(st.music && st.music.on && roleFiles(st.step.round).length)) setTimeout(() => S.sfx('fanfarria'), 700);
+    if (t === 'title' && !roleFiles(st.step.round).length) setTimeout(() => S.sfx('fanfarria'), 700);
     if (t === 'podio') setTimeout(() => S.sfx('fuegos'), 900);
   }
   const M = st.d.match;
@@ -490,17 +490,20 @@ function director() {
   if (!document.querySelector('#unlock') && !S.audioOn()) return;
   if (document.querySelector('#unlock')) return;
   S.mvol(M.vol ?? .5);
-  if (!M.on || S.muted || !list.length) { oneOn = false; return S.mstop(); }
-  const one = (f, key) => { oneOn = true; S.mplay(f, { restart: true, onend: () => { oneOn = false; director(); } }); };
+  if (S.muted || !list.length) { oneOn = false; return S.mstop(); }
+  // jingles y tema suenan SIEMPRE (aunque la música de fondo esté en pausa), más fuerte que el fondo
+  const one = (f) => { oneOn = true; S.mplay(f, { restart: true, vol: Math.min(1, Math.max(.85, (M.vol ?? .5) + .35)), onend: () => { oneOn = false; director(); } }); };
   if (M.oneshot && M.oneshot.at !== lastOne) { lastOne = M.oneshot.at; if (S.now() - M.oneshot.at < 10000 && list.includes(M.oneshot.file)) return one(M.oneshot.file); }
+  { const t = st.step.type, sid = st.step.id;
+    if (t === 'title' && !jDone[sid]) { jDone[sid] = 1; const j = pickRole(st.step.round); if (j) return one(j); }
+    if ((t === 'podio' || t === 'end') && !jDone[sid]) { jDone[sid] = 1; const j = pickRole('tema'); if (j) return one(j); } }
   if (oneOn) return;
+  if (!M.on) return S.mstop();
   if (M.mode === 'manual') {
     if (mIdx == null || M.skip !== lastSkip || M.at !== director._at) { director._at = M.at; lastSkip = M.skip; mIdx = M.idx || 0; }
     return S.mplay(list[mIdx % list.length], { resume: true, onend: () => { mIdx++; director(); } });
   }
   const t = st.step.type, r = st.step.round, sid = st.step.id;
-  if (t === 'title' && !jDone[sid]) { jDone[sid] = 1; const j = pickRole(r); if (j) return one(j); }
-  if ((t === 'podio' || t === 'end' || t === 'lobby') && !jDone[sid] && t !== 'lobby') { jDone[sid] = 1; const j = pickRole('tema'); if (j) return one(j); }
   const left = S.left(st.endsAt), susp = roleFiles('suspenso');
   if (susp.length && left > 0 && SUSP.has(t) && !(t === 'toma' && st.d.phase)) return S.mplay(susp[0], { loop: true });
   let fondo = roleFiles('fondo'); if (!fondo.length) fondo = list.filter(f => !roles[f]);

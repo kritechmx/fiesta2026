@@ -59,10 +59,9 @@ module.exports = {
     { id: 'ppt', name: 'Piedra, papel o tijera', desc: 'Eliminatoria rápida a uno. El último en pie gana.', secs: 0, emoji: '✊' },
   ],
 
-  // Ruleta de retos (10 gajos)
+  // Ruleta de retos (la ruleta tiene 9 gajos)
   retos: [
     'Bailen la Macarena al frente',
-    '10 lagartijas',
     'El trenecito por todo el salón',
     'Baile sin música: 20 segundos con toda la actitud, en silencio',
     'El gol del Mundial: celebren como si México ganara la Copa',
@@ -73,7 +72,7 @@ module.exports = {
     'Pasarela: desfilen como modelos de pasarela',
   ],
   // Texto corto que aparece en cada gajo de la ruleta (mismo orden que "retos")
-  retosCorto: ['Macarena', '10 lagartijas', 'Trenecito', 'Baile mudo', 'Gol de México', 'Karaoke', 'La ola', 'Porra', 'Titanic', 'Pasarela'],
+  retosCorto: ['Macarena', 'Trenecito', 'Baile mudo', 'Gol de México', 'Karaoke', 'La ola', 'Porra', 'Titanic', 'Pasarela'],
 
   awards: [
     { id: 'humo', name: 'Mejor vendedor de humo', emoji: '💨' },

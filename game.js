@@ -27,6 +27,7 @@ module.exports = function attachGame(io, ctx) {
   db.content = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), db.content || {});
   // migraciones de contenido ya guardado
   if ((db.content.awards || []).some(x => x.id === 'dupla' || x.id === 'impro')) db.content.awards = JSON.parse(JSON.stringify(DEFAULTS.awards));
+  if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;
   function fresh() {
@@ -646,7 +647,7 @@ module.exports = function attachGame(io, ctx) {
             const R = g.retos[st.i]; if (st.type !== 'retos' || !R) return done();
             if (R.spin && !a.re) return done();
             if (a.re) { if (R.respins >= 1 && !isAdmin) return done({ ok: false, msg: 'Ya se usó el cambio' }); R.respins++; }
-            let idx = Math.floor(Math.random() * C().retos.length); if (R.spin && idx === R.spin.idx) idx = (idx + 1) % C().retos.length;
+            const nR = Math.min(9, C().retos.length); let idx = Math.floor(Math.random() * nR); if (R.spin && idx === R.spin.idx) idx = (idx + 1) % nR;
             R.spin = { idx, at: Date.now() }; return done();
           }
           case 'r2ok': { const s = g.r2.spot[st.i]; if (st.type === 'r2spot' && s) { fx = { n: a.v === true ? 'atino' : 'trombon', at: Date.now() }; if (s.ok === true && a.v !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, -3)); if (a.v === true && s.ok !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, 3)); s.ok = a.v; } return done(); }

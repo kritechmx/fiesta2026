@@ -95,7 +95,7 @@
     if (BUF[name]) play(BUF[name]); else { const p = load(name); p && p.then(b => b && play(b)); }
   };
   // música: un <audio> conectado al bus de música (para bajarle cuando suena un efecto)
-  let mus = null, musFile = null, musVol = .5, fadeT = null, onEnd = null;
+  let mus = null, musFile = null, musVol = .5, fadeT = null, onEnd = null, curVol = null;
   const POS = {};   // dónde se quedó cada canción de fondo, para retomarla
   const ensure = () => {
     if (mus || !ac) return mus;
@@ -112,17 +112,18 @@
   S.mplay = (file, opts = {}) => {
     if (!ensure()) return;
     if (file === musFile && !opts.restart) { mus.loop = !!opts.loop; onEnd = opts.onend || null; if (mus.paused) mus.play().catch(() => { }); return; }
+    curVol = null;
     const go = () => {
       if (musFile && !mus.paused) POS[musFile] = mus.currentTime;
       musFile = file; mus.loop = !!opts.loop; onEnd = opts.onend || null;
       mus.src = '/media/music/' + encodeURIComponent(file);
       if (opts.resume && POS[file]) mus.currentTime = POS[file];
-      mus.volume = 0; mus.play().catch(() => { }); fadeTo(musVol, 700);
+      curVol = opts.vol ?? null; mus.volume = 0; mus.play().catch(() => { }); fadeTo(curVol ?? musVol, 700);
     };
     if (musFile && !mus.paused) fadeTo(0, 350, go); else go();
   };
   S.mstop = () => { if (!mus || mus.paused) return; fadeTo(0, 500, () => { if (musFile) POS[musFile] = mus.currentTime; mus.pause(); }); };
-  S.mvol = v => { const nv = Math.max(0, Math.min(1, v)); if (nv === musVol) return; musVol = nv; if (mus && !mus.paused && !fadeT) fadeTo(musVol, 300); };
+  S.mvol = v => { const nv = Math.max(0, Math.min(1, v)); if (nv === musVol) return; musVol = nv; if (mus && !mus.paused && !fadeT && curVol == null) fadeTo(musVol, 300); };
   S.mnow = () => mus && !mus.paused ? musFile : null;
   S.custom = {};   // efectos subidos que reemplazan a los integrados (mismo nombre)
   S.vibe = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
