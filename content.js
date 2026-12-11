@@ -72,11 +72,13 @@ module.exports = {
     'Representen Titanic para que el público la adivine',
     'Pasarela: desfilen como modelos de pasarela',
   ],
+  // Texto corto que aparece en cada gajo de la ruleta (mismo orden que "retos")
+  retosCorto: ['Macarena', '10 lagartijas', 'Trenecito', 'Baile mudo', 'Gol de México', 'Karaoke', 'La ola', 'Porra', 'Titanic', 'Pasarela'],
 
   awards: [
     { id: 'humo', name: 'Mejor vendedor de humo', emoji: '💨' },
-    { id: 'dupla', name: 'Mejor dupla', emoji: '👯' },
-    { id: 'impro', name: 'Mejor improvisador', emoji: '🎭' },
+    { id: 'alma', name: 'El alma de la fiesta', emoji: '🙌' },
+    { id: 'drama', name: 'El más dramático', emoji: '🎭' },
     { id: 'chisme', name: 'Mejor anécdota de la noche', emoji: '👀' },
   ],
 

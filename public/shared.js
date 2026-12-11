@@ -86,30 +86,40 @@
   S.sfx = (name, vol = 1) => {
     if (!ac || S.muted || !name) return;
     name = ALIAS[name] || name;
+    if (!name.startsWith('u:') && S.custom[name]) name = 'u:' + S.custom[name];
     const play = b => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); if (b.duration > .4) duck(b.duration); };
     if (BUF[name]) play(BUF[name]); else { const p = load(name); p && p.then(b => b && play(b)); }
   };
-  // música: un <audio> conectado al bus de música (para poder bajarle cuando suena un efecto)
-  let mus = null, musSrc = '', musNode = null;
-  S.music = (M, list) => {
-    if (!ac) return;
-    if (!mus) {
-      mus = new Audio(); mus.preload = 'auto'; mus.crossOrigin = 'anonymous';
-      try { musNode = ac.createMediaElementSource(mus); musNode.connect(musBus); } catch (e) { }
-      mus.addEventListener('ended', () => { S._musIdx = ((S._musIdx || 0) + 1) % Math.max(1, S._musList.length); S._musPlay(); });
-    }
-    S._musList = list || []; S._musOn = !!(M && M.on) && !S.muted && S._musList.length > 0;
-    if (M && S._musAt !== M.at) { S._musAt = M.at; S._musIdx = M.idx || 0; }
-    mus.volume = M ? Math.max(0, Math.min(1, M.vol)) : .5;
-    S._musPlay();
+  // música: un <audio> conectado al bus de música (para bajarle cuando suena un efecto)
+  let mus = null, musFile = null, musVol = .5, fadeT = null, onEnd = null;
+  const POS = {};   // dónde se quedó cada canción de fondo, para retomarla
+  const ensure = () => {
+    if (mus || !ac) return mus;
+    mus = new Audio(); mus.preload = 'auto';
+    try { ac.createMediaElementSource(mus).connect(musBus); } catch (e) { }
+    mus.addEventListener('ended', () => { const f = onEnd; onEnd = null; f && f(); });
+    return mus;
   };
-  S._musPlay = () => {
-    if (!mus) return;
-    if (!S._musOn) { mus.pause(); return; }
-    const f = S._musList[S._musIdx % S._musList.length], src = '/media/music/' + encodeURIComponent(f);
-    if (musSrc !== src) { musSrc = src; mus.src = src; }
-    if (mus.paused) mus.play().catch(() => { });
+  const fadeTo = (v, ms, cb) => {
+    clearInterval(fadeT); const a = mus.volume, t0 = performance.now();
+    fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); mus.volume = Math.max(0, Math.min(1, a + (v - a) * k)); if (k >= 1) { clearInterval(fadeT); cb && cb(); } }, 30);
   };
-  S.musicNow = () => S._musOn && S._musList ? S._musList[S._musIdx % S._musList.length] : null;
+  // file: nombre en /media/music; opts: { loop, resume, onend }
+  S.mplay = (file, opts = {}) => {
+    if (!ensure()) return;
+    if (file === musFile && !opts.restart) { mus.loop = !!opts.loop; onEnd = opts.onend || null; if (mus.paused) mus.play().catch(() => { }); return; }
+    const go = () => {
+      if (musFile && !mus.paused) POS[musFile] = mus.currentTime;
+      musFile = file; mus.loop = !!opts.loop; onEnd = opts.onend || null;
+      mus.src = '/media/music/' + encodeURIComponent(file);
+      if (opts.resume && POS[file]) mus.currentTime = POS[file];
+      mus.volume = 0; mus.play().catch(() => { }); fadeTo(musVol, 700);
+    };
+    if (musFile && !mus.paused) fadeTo(0, 350, go); else go();
+  };
+  S.mstop = () => { if (!mus || mus.paused) return; fadeTo(0, 500, () => { if (musFile) POS[musFile] = mus.currentTime; mus.pause(); }); };
+  S.mvol = v => { musVol = Math.max(0, Math.min(1, v)); if (mus && !mus.paused && !fadeT) mus.volume = musVol; else if (mus && !mus.paused) fadeTo(musVol, 300); };
+  S.mnow = () => mus && !mus.paused ? musFile : null;
+  S.custom = {};   // efectos subidos que reemplazan a los integrados (mismo nombre)
   S.vibe = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
 })();

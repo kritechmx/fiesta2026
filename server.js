@@ -209,7 +209,14 @@ app.delete('/api/admin/media/:kind/:name', admin, (req, res) => {
   const kind = req.params.kind, name = mediaName(req.params.name); if (!['music', 'sfx'].includes(kind)) return res.status(400).json({ error: 'tipo' });
   try { fs.unlinkSync(path.join(MEDIA, kind, name)); } catch (e) { }
   db.settings.media[kind] = db.settings.media[kind].filter(x => x !== name);
+  if (kind === 'music' && db.settings.media.roles) delete db.settings.media.roles[name];
   if (kind === 'music') { const M = db.settings.music; if (M.idx >= db.settings.media.music.length) M.idx = 0; }
+  save(); game.emit(); res.json(db.settings.media);
+});
+app.post('/api/admin/media/music/role', admin, (req, res) => {
+  const name = String(req.body.name || ''), role = String(req.body.role || '');
+  if (!db.settings.media.music.includes(name)) return res.status(404).json({ error: 'No existe' });
+  if (role) db.settings.media.roles[name] = role; else delete db.settings.media.roles[name];
   save(); game.emit(); res.json(db.settings.media);
 });
 app.post('/api/admin/media/:kind/order', admin, (req, res) => {

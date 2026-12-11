@@ -15,7 +15,8 @@ const ROUNDS = {
   r5: { n: 5, name: 'Shark Tank · El vendedor de humo', logo: 'logo-r5' },
   r6: { n: 6, name: '¿A que no puedes?', logo: 'logo-r6' },
 };
-const CAP = { r1: 5, r4: 5 };          // tope de puntos por ronda
+const CAP = { r1: 5, r4: 5 };          // tope de puntos por ronda (en unidades base)
+const PTS = 100;                         // cada unidad base vale 100 puntos en pantalla
 const T = { r1q: 20, r2pair: 60, r2talk: 300, r4q: 25, r5prep: 300, r5pitch: 120, r5vote: 45, r6bet: 25, awvote: 90, toma: 30 };
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -24,6 +25,8 @@ const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 module.exports = function attachGame(io, ctx) {
   const { db, save, publicPerson, ADMIN_KEY, HOST_KEY } = ctx;
   db.content = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), db.content || {});
+  // migraciones de contenido ya guardado
+  if ((db.content.awards || []).some(x => x.id === 'dupla' || x.id === 'impro')) db.content.awards = JSON.parse(JSON.stringify(DEFAULTS.awards));
   db.game = db.game || {};
   const g = db.game;
   function fresh() {
@@ -42,7 +45,9 @@ module.exports = function attachGame(io, ctx) {
   // música y efectos (viven en settings para que "Borrar juego" no los toque)
   db.settings = db.settings || {};
   db.settings.media = db.settings.media || { music: [], sfx: [] };
+  db.settings.media.roles = db.settings.media.roles || {};
   db.settings.music = db.settings.music || { on: false, idx: 0, vol: 0.5, at: 0 };
+  if (!db.settings.music.mode) db.settings.music.mode = 'auto';
   let fx = null;
 
   const C = () => db.content;
@@ -107,13 +112,13 @@ module.exports = function attachGame(io, ctx) {
     const cap = CAP[round];
     const add = (cap && pts > 0) ? Math.max(0, Math.min(pts, cap - cur)) : pts;
     g.rs[round][pid] = cur + add;
-    g.scores[pid] = (g.scores[pid] || 0) + add;
+    g.scores[pid] = (g.scores[pid] || 0) + add * PTS;
   }
   function ranking() {
     return people().filter(p => g.checkin[p.id]).map(p => ({ id: p.id, pts: g.scores[p.id] || 0 }))
       .sort((a, b) => b.pts - a.pts || (P(a.id).name || '').localeCompare(P(b.id).name || ''));
   }
-  const tickets = pts => Math.min(5, 1 + Math.floor(pts / 4));
+  const tickets = pts => Math.min(5, 1 + Math.floor(pts / (4 * PTS)));
 
   // ------------------------------------------------------------- R1
   function r1q(i) {
@@ -241,8 +246,21 @@ module.exports = function attachGame(io, ctx) {
       if (D && D.winner) act.forEach(id => { if (!D.ids.includes(id) && D.bets[id] !== D.winner) list.push(id); });
     }
     list = [...new Set(list)].filter(isActive);
-    g.tomas[key] = { list, choice: {}, round: st.round };
+    g.tomas[key] = { list, choice: {}, round: st.round, phase: 0 };
     return g.tomas[key];
+  }
+  function tomaNext(T) {
+    const ph = T.phase || 0;
+    const anyTrago = T.list.some(id => (T.choice[id] || 'trago') === 'trago'), anyAgua = T.list.some(id => T.choice[id] === 'agua');
+    if (ph < 1 && anyTrago) return 1;
+    if (ph < 2 && anyAgua) return 2;
+    return 0;
+  }
+  function tomaPhase(T, ph) {
+    if (ph >= 1) T.list.forEach(id => { if (!T.choice[id]) { T.choice[id] = 'trago'; g.drinks++; } });   // el que no eligió… toma
+    T.phase = ph;
+    setTimer(ph === 2 ? 10 : 0);
+    fx = { n: ph === 1 ? 'salud' : 'cuenta', at: Date.now() };
   }
   function retoList(round) {
     const ids = [];
@@ -425,9 +443,9 @@ module.exports = function attachGame(io, ctx) {
         if (st.type === 'r1rev' || secret) d.author = Q.author;
         break;
       }
-      case 'toma': { const t = g.tomas[st.i] || { list: [], choice: {} }; d.list = t.list; d.choice = t.choice; break; }
+      case 'toma': { const t = g.tomas[st.i] || { list: [], choice: {} }; d.list = t.list; d.choice = t.choice; d.phase = t.phase || 0; break; }
       case 'retos': {
-        const R = g.retos[st.i] || {}; d.ids = retoList(st.i); d.spin = R.spin; d.respins = R.respins || 0; d.retos = C().retos; break;
+        const R = g.retos[st.i] || {}; d.ids = retoList(st.i); d.spin = R.spin; d.respins = R.respins || 0; d.retos = C().retos; d.retosCorto = C().retosCorto || []; break;
       }
       case 'rank': case 'podio': {
         const rk = ranking(); d.rank = rk.slice(0, 15); d.prev = g.rankSnap; d.round = st.i; d.rs = (g.rs[st.i] || {}); break;
@@ -595,8 +613,16 @@ module.exports = function attachGame(io, ctx) {
       const done = r => { save(); emit(); cb && cb(r || { ok: true }); };
       try {
         switch (a && a.t) {
-          case 'next': return go(g.stepIdx + 1), done();
-          case 'prev': return go(g.stepIdx - 1, true), done();
+          case 'next': {
+            // en "¡A tomar!" primero van las rondas: 1) los que toman, 2) los del vaso de agua
+            if (st.type === 'toma') { const T = g.tomas[st.i]; const nx = T && tomaNext(T); if (nx) { tomaPhase(T, nx); return done(); } }
+            return go(g.stepIdx + 1), done();
+          }
+          case 'prev': {
+            if (st.type === 'toma') { const T = g.tomas[st.i]; if (T && T.phase > 0) { T.phase = T.phase === 2 && T.list.some(id => (T.choice[id] || 'trago') === 'trago') ? 1 : 0; setTimer(0); return done(); } }
+            return go(g.stepIdx - 1, true), done();
+          }
+          case 'tomaPhase': { const T = g.tomas[st.i]; if (st.type === 'toma' && T && [1, 2].includes(a.v)) tomaPhase(T, a.v); return done(); }
           case 'goto': { const k = typeof a.v === 'number' ? a.v : plan.findIndex(s => s.id === a.v); if (k >= 0) go(k, true); return done(); }
           case 'pause': g.paused = !g.paused; if (g.paused && g.endsAt) { g.pausedLeft = g.endsAt - Date.now(); g.endsAt = null; } else if (!g.paused && g.pausedLeft) { g.endsAt = Date.now() + g.pausedLeft; g.pausedLeft = null; } return done();
           case 'salud': g.overlay = { t: 'salud', at: Date.now() }; g.drinks += active().length; return done();
@@ -607,9 +633,11 @@ module.exports = function attachGame(io, ctx) {
             if (a.v === 'toggle') M.on = !M.on;
             else if (a.v === 'play') M.on = true;
             else if (a.v === 'pause') M.on = false;
-            else if (a.v === 'next' && n) { M.idx = (M.idx + 1) % n; M.on = true; }
-            else if (a.v === 'prev' && n) { M.idx = (M.idx - 1 + n) % n; M.on = true; }
-            else if (a.v === 'track' && n) { M.idx = Math.max(0, Math.min(n - 1, +a.i || 0)); M.on = true; }
+            else if (a.v === 'next' && n) { M.idx = (M.idx + 1) % n; M.on = true; M.skip = Date.now(); }
+            else if (a.v === 'prev' && n) { M.idx = (M.idx - 1 + n) % n; M.on = true; M.skip = Date.now(); }
+            else if (a.v === 'track' && n) { M.idx = Math.max(0, Math.min(n - 1, +a.i || 0)); M.on = true; M.mode = 'manual'; }
+            else if (a.v === 'auto') { M.mode = 'auto'; M.on = true; }
+            else if (a.v === 'oneshot') { M.oneshot = { file: String(a.file || ''), at: Date.now() }; M.on = true; }
             else if (a.v === 'vol') M.vol = Math.max(0, Math.min(1, +a.vol || 0));
             M.at = Date.now(); return done();
           }
@@ -621,7 +649,7 @@ module.exports = function attachGame(io, ctx) {
             let idx = Math.floor(Math.random() * C().retos.length); if (R.spin && idx === R.spin.idx) idx = (idx + 1) % C().retos.length;
             R.spin = { idx, at: Date.now() }; return done();
           }
-          case 'r2ok': { const s = g.r2.spot[st.i]; if (st.type === 'r2spot' && s) { if (s.ok === true && a.v !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, -3)); if (a.v === true && s.ok !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, 3)); s.ok = a.v; } return done(); }
+          case 'r2ok': { const s = g.r2.spot[st.i]; if (st.type === 'r2spot' && s) { fx = { n: a.v === true ? 'ganador' : 'trombon', at: Date.now() }; if (s.ok === true && a.v !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, -3)); if (a.v === true && s.ok !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, 3)); s.ok = a.v; } return done(); }
           case 'r2reroll': if (st.type === 'r2spot') pickSpot(st.i, true); return done();
           case 'r2repair': makePairs(); return done();
           case 'r3': {
@@ -631,20 +659,28 @@ module.exports = function attachGame(io, ctx) {
             else if (a.v === 'unstrike') M.strikes = Math.max(0, M.strikes - 1);
             else if (a.v === 'control') M.control = a.team;
             else if (a.v === 'steal') {
-              M.steal = a.ok ? 'ok' : 'fail';
+              M.steal = a.ok ? 'ok' : 'fail'; fx = { n: a.ok ? 'correcto' : 'trombon', at: Date.now() };
               if (a.ok) { const other = M.control === M.a ? M.b : M.a; M.by = M.by.map(b => b != null ? other : b); }
             }
             else if (a.v === 'revealAll') { M.rev = M.rev.map(() => true); }
             else if (a.v === 'winner') {
               if (st.i === 2 && M.winner != null) { const o = M.winner === M.a ? M.b : M.a; g.r3.teams[M.winner].ids.forEach(id => award('r3', id, -5)); g.r3.teams[o].ids.forEach(id => award('r3', id, -2)); }
-              M.winner = a.team;
+              M.winner = a.team; fx = { n: 'ganador', at: Date.now() };
               if (st.i === 2) { const o = a.team === M.a ? M.b : M.a; g.r3.teams[a.team].ids.forEach(id => award('r3', id, 5)); g.r3.teams[o].ids.forEach(id => award('r3', id, 2)); }
             }
             else if (a.v === 'reteams') { g.r3.teams = makeTeams(4, C().teamNames3); g.r3.m = []; }
             return done();
           }
           case 'r5reteams': g.r5.teams = null; g.r5.votes = {}; g.r5.done = false; enter({ type: 'r5teams' }); return done();
-          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; setTimer(0); } return done(); }
+          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; setTimer(0); fx = { n: 'ganador', at: Date.now() }; } return done(); }
+          case 'r6swap': {
+            const D = g.r6.duels[st.i]; if (!['r6pick', 'r6bet'].includes(st.type) || !D || !D.ids.includes(a.pid)) return done();
+            const taken = new Set(); g.r6.duels.forEach(x => x && x.ids.forEach(id => taken.add(id)));
+            let pool = shuffle(active().filter(id => !taken.has(id) && !g.r6.onstage[id])); if (!pool.length) pool = shuffle(active().filter(id => !taken.has(id)));
+            if (!pool.length) return done({ ok: false, msg: 'No hay a quién más elegir' });
+            D.ids[D.ids.indexOf(a.pid)] = pool[0]; delete D.bets[a.pid]; Object.keys(D.bets).forEach(k => { if (D.bets[k] === a.pid) delete D.bets[k]; });
+            return done();
+          }
           case 'r6reroll': { if (['r6pick', 'r6bet'].includes(st.type)) { pickDuel(st.i); } return done(); }
           case 'draw': {
             if (st.type !== 'raffle') return done();

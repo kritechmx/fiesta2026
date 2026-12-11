@@ -75,13 +75,14 @@ async function api(url, opts={}){
 }
 async function load(){ data = await api('/api/admin/people'); draw(); drawMedia(); }
 // ---------- música y efectos propios ----------
+const MROLES = [['', 'Fondo (sin asignar)'], ['fondo', '🎶 Fondo (todo el tiempo)'], ['suspenso', '⏳ Suspenso (mientras contestan)'], ['tema', '🎤 Tema principal (podio y cierre)'], ['r1', '🎺 Jingle R1 · Suelta el chisme'], ['r2', '🎺 Jingle R2 · ¿Y tú quién eres?'], ['r3', '🎺 Jingle R3 · Chingones dijeron'], ['r4', '🎺 Jingle R4 · Atínale al precio'], ['r5', '🎺 Jingle R5 · Shark Tank'], ['r6', '🎺 Jingle R6 · ¿A que no puedes?']];
 function drawMedia(){
   const m = data.settings.media || { music:[], sfx:[] };
   const box = (kind, title, help) => `<div class="mbox"><h3>${title}</h3><p class="small muted" style="margin:0 0 6px">${help}</p>
-    ${(m[kind]||[]).map((f,i)=>`<div class="mrow"><span>${i+1}. ${esc(f)}</span><button class="mini" data-play="${kind}|${esc(f)}">▶</button>${kind==='music'&&i?`<button class="mini" data-up="${esc(f)}">↑</button>`:''}<button class="mini red" data-del="${kind}|${esc(f)}">Borrar</button></div>`).join('') || '<p class="small muted">Nada todavía.</p>'}
+    ${(m[kind]||[]).map((f,i)=>`<div class="mrow" style="flex-wrap:wrap"><span>${i+1}. ${esc(f)}</span>${kind==='music'?`<select class="mini" data-role="${esc(f)}" style="max-width:220px">${MROLES.map(([v,l])=>`<option value="${v}" ${((m.roles||{})[f]||'')===v?'selected':''}>${l}</option>`).join('')}</select>`:''}<button class="mini" data-play="${kind}|${esc(f)}">▶</button>${kind==='music'&&i?`<button class="mini" data-up="${esc(f)}">↑</button>`:''}<button class="mini red" data-del="${kind}|${esc(f)}">Borrar</button></div>`).join('') || '<p class="small muted">Nada todavía.</p>'}
     <label class="up">➕ Subir ${kind==='music'?'canciones':'efectos'} (mp3, m4a, ogg o wav): <input type="file" accept="audio/*" multiple data-upl="${kind}"></label></div>`;
-  $('#media').innerHTML = box('music','🎵 Música de fondo','Se toca en la pantalla en este orden; se controla desde el control. Baja sola cuando suena un efecto.')
-    + box('sfx','🎙 Efectos propios','Ej. risas, abucheo, "¡Ay, Diosito!". Aparecen como botones extra en el control.');
+  $('#media').innerHTML = box('music','🎵 Música','Asigna para qué es cada canción y el DJ automático la pone en su momento: fondo todo el tiempo, suspenso mientras contestan, el jingle de cada ronda al presentarla y el tema en el podio. Baja sola cuando suena un efecto.')
+    + box('sfx','🎙 Efectos propios','Si se llama igual que uno integrado (aplausos.mp3, tache.mp3, redoble.mp3…) lo reemplaza en todo el juego. Si no, aparece como botón extra en el control (risas, abucheo…).');
   document.querySelectorAll('[data-upl]').forEach(inp => inp.onchange = async () => {
     for (const f of inp.files) {
       toast('Subiendo ' + f.name + '…');
@@ -91,6 +92,7 @@ function drawMedia(){
     }
     toast('Listo ✅'); drawMedia();
   });
+  document.querySelectorAll('[data-role]').forEach(sel => sel.onchange = async () => { data.settings.media = await api('/api/admin/media/music/role', { method:'POST', body: JSON.stringify({ name: sel.dataset.role, role: sel.value }) }); toast('Guardado ✅'); });
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const [k,f] = b.dataset.del.split('|'); if (!confirm('¿Borrar ' + f + '?')) return; data.settings.media = await api(`/api/admin/media/${k}/${encodeURIComponent(f)}`, { method:'DELETE' }); drawMedia(); });
   document.querySelectorAll('[data-up]').forEach(b => b.onclick = async () => { const L = [...m.music]; const i = L.indexOf(b.dataset.up); [L[i-1],L[i]] = [L[i],L[i-1]]; data.settings.media = await api('/api/admin/media/music/order', { method:'POST', body: JSON.stringify({ order:L }) }); drawMedia(); });
   let au = null; document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const [k,f] = b.dataset.play.split('|'); if (au) { au.pause(); au = null; if (b.dataset.on) { delete b.dataset.on; b.textContent='▶'; return; } } au = new Audio(`/media/${k}/${encodeURIComponent(f)}`); au.play(); b.dataset.on = 1; b.textContent='⏹'; au.onended = () => { b.textContent='▶'; delete b.dataset.on; }; });

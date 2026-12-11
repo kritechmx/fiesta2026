@@ -9,15 +9,29 @@
 <link rel="stylesheet" href="/show.css">
 <link rel="stylesheet" href="/game.css">
 <style>
+html,body{overflow-x:hidden}
 body{font-size:17px;background-attachment:fixed}
-.wrap{max-width:720px;padding:10px 12px 120px}
+.wrap{max-width:720px;padding:10px 12px 200px}
 .sec{background:rgba(8,14,80,.9);border:3px solid rgba(255,196,0,.4);border-radius:20px;padding:14px 16px;margin:12px 0}
 .sec h3{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.02em;color:var(--gold);margin:0 0 10px}
 .stepname{font-family:var(--display);font-size:26px;line-height:1.1}
 .script{font-size:21px;line-height:1.35;background:rgba(255,255,255,.04);border-left:5px solid var(--gold);padding:10px 14px;border-radius:10px}
-.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#05072e 70%,transparent)}
-.nextbar .btn{min-height:70px;font-size:24px}
-.nextbar .prev{flex:0 0 90px}
+.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:14px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#05072e 80%,rgba(5,7,46,.85) 92%,transparent)}
+.nextbar .hint{text-align:center;font-family:var(--display);font-size:17px;color:var(--gold);margin:0 0 6px;text-shadow:0 2px 0 #000}
+.nextbar .hint button{background:none;border:0;color:#c4cdff;font:inherit;font-family:var(--body);font-size:14px;text-decoration:underline;margin-left:6px}
+.nextbar .bar{display:flex;gap:10px;align-items:stretch}
+.nextbar .btn{min-height:70px;font-size:22px;flex:1}
+.nextbar .prev{flex:0 0 70px;font-size:15px;padding:0}
+.nextbar .acts{flex:1;min-width:0;display:grid;gap:8px;grid-template-columns:repeat(var(--n,1),minmax(0,1fr))}
+.nextbar .acts .btn{font-size:18px;line-height:1.05;min-height:60px;min-width:0;padding:2px 0 6px;border-width:0 22px;border-image-width:0 22px;white-space:normal}
+.nextbar .acts .btn img.face{width:34px;height:34px;border-width:2px}
+.howto{position:fixed;inset:0;z-index:60;background:rgba(3,5,30,.96);overflow:auto;padding:16px}
+.howto .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.howto .tabs button{font:inherit;font-family:var(--display);font-size:15px;color:#fff;background:#1630c9;border:2px solid rgba(255,196,0,.5);border-radius:99px;padding:6px 12px}
+.howto .tabs button.on{background:var(--gold);color:#3a1a00}
+.howto .g{font-size:18px;line-height:1.45}
+.howto .g li{margin:6px 0}
+.howto h2{margin:6px 0}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .sbtn{font:inherit;font-family:var(--display);font-size:17px;color:#fff;padding:12px 8px 10px;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#2547ff,#0c1d8c);border:3px solid var(--c,rgba(140,165,255,.55));box-shadow:0 4px 0 rgba(5,7,46,.85)}
@@ -56,17 +70,22 @@ function start() {
 if (key) start();
 else { $('#go').onclick = () => { key = $('#key').value.trim(); if (key) { app.innerHTML = '<div class="waiting">Conectando…</div>'; start(); } }; }
 
-const SFXB = [['aplausos', '👏 Aplausos'], ['aplauso', '👏 Aplauso corto'], ['redoble', '🥁 Redoble'], ['fanfarria', '🎺 Fanfarria'], ['ganador', '🏆 Ganador'], ['correcto', '✅ Correcto'], ['tache', '❌ Tache'], ['incorrecto', '🚫 Chicharra'], ['corneta', '📯 Corneta'], ['trombon', '🎷 Trombón triste'], ['grillos', '🦗 Grillos'], ['suspenso', '😰 Suspenso'], ['revelar', '✨ Revelar'], ['boom', '💥 Boom'], ['confeti', '🎊 Confeti'], ['fuegos', '🎆 Fuegos'], ['caja', '💰 Caja'], ['campana', '🔔 Campana'], ['cuenta', '⏱ 3, 2, 1'], ['whoosh', '💨 Whoosh']];
+const SFXB = [['aplausos', '👏 Aplausos'], ['aplauso', '👏 Aplauso corto'], ['redoble', '🥁 Redoble'], ['fanfarria', '🎺 Fanfarria'], ['ganador', '🏆 Ganador'], ['correcto', '✅ Correcto'], ['tache', '❌ Tache'], ['incorrecto', '🚫 Chicharra'], ['corneta', '📯 Corneta'], ['trombon', '🎷 Trombón triste'], ['grillos', '🦗 Grillos'], ['suspenso', '😰 Suspenso'], ['revelar', '✨ Revelar'], ['boom', '💥 Boom'], ['confeti', '🎊 Confeti'], ['fuegos', '🎆 Fuegos'], ['caja', '💰 Caja'], ['campana', '🔔 Campana'], ['cuenta', '⏱ 3, 2, 1'], ['whoosh', '💨 Whoosh'], ['risas', '😂 Risas'], ['abucheo', '👎 Abucheo'], ['ohhh', '😮 Ohhh']];
+const RLAB = { fondo: 'fondo', suspenso: 'suspenso', tema: 'tema', r1: 'jingle R1', r2: 'jingle R2', r3: 'jingle R3', r4: 'jingle R4', r5: 'jingle R5', r6: 'jingle R6' };
 function soundPanel() {
-  const M = st.music || {}, ml = (st.media || {}).music || [], sl = (st.media || {}).sfx || [];
-  const cur = ml.length ? ml[(M.idx || 0) % ml.length] : null;
-  return `<div class="sec"><h3>🎵 Música de fondo</h3>
-    ${ml.length ? `<div class="g3"><button class="sbtn" data-a='{"t":"music","v":"prev"}'>⏮ Anterior</button><button class="sbtn ${M.on ? 'on' : ''}" style="--c:var(--lime)" data-a='{"t":"music","v":"toggle"}'>${M.on ? '⏸ Pausar' : '▶️ Tocar'}</button><button class="sbtn" data-a='{"t":"music","v":"next"}'>⏭ Siguiente</button></div>
-      <select class="in mt" id="mtrack">${ml.map((f, i) => `<option value="${i}" ${i === (M.idx || 0) % ml.length ? 'selected' : ''}>${esc(f.replace(/\.[^.]+$/, ''))}</option>`).join('')}</select>
+  const M = st.music || {}, media = st.media || {}, ml = media.music || [], sl = media.sfx || [], roles = media.roles || {};
+  const nmF = f => f.replace(/\.[^.]+$/, '');
+  const custom = new Set(SFXB.map(x => x[0]));
+  const extra = sl.filter(f => !custom.has(nmF(f).toLowerCase()));
+  const temas = ml.filter(f => roles[f] === 'tema');
+  return `<div class="sec"><h3>🎵 Música</h3>
+    ${ml.length ? `<div class="g3"><button class="sbtn ${M.on ? 'on' : ''}" style="--c:var(--lime)" data-a='{"t":"music","v":"toggle"}'>${M.on ? '⏸ Pausar' : '▶️ Tocar'}</button><button class="sbtn ${M.mode !== 'manual' ? 'on' : ''}" style="--c:var(--cyan)" data-a='{"t":"music","v":"auto"}'>🤖 DJ automático</button><button class="sbtn" data-a='{"t":"music","v":"next"}'>⏭ Otra canción</button></div>
+      ${temas.length ? `<div class="mt">${temas.map(f => `<button class="sbtn" style="--c:var(--yellow);width:100%;margin-top:6px" data-a='${esc(JSON.stringify({ t: 'music', v: 'oneshot', file: f }))}'>🎤 Tocar tema: ${esc(nmF(f))}</button>`).join('')}</div>` : ''}
+      <select class="in mt" id="mtrack"><option value="">— Elegir canción a mano —</option>${ml.map((f, i) => `<option value="${i}" ${M.mode === 'manual' && i === (M.idx || 0) % ml.length ? 'selected' : ''}>${esc(nmF(f))}${roles[f] ? ' · ' + RLAB[roles[f]] : ''}</option>`).join('')}</select>
       <div class="row mt" style="gap:12px"><span class="small" style="flex:0 0 auto">🔈</span><input type="range" id="mvol" min="0" max="100" value="${Math.round((M.vol ?? .5) * 100)}" style="flex:1"><span class="small" style="flex:0 0 auto">🔊</span></div>
-      <p class="small muted" style="margin:6px 0 0">${M.on ? '▶️ Sonando: ' + esc((cur || '').replace(/\.[^.]+$/, '')) : 'En pausa'} · baja sola cuando suena un efecto</p>`
-      : `<p class="small muted">Todavía no hay canciones. ${role === 'admin' ? 'Súbelas en <a href="/admin#media" style="color:var(--gold)">/admin</a>.' : 'Pídele a Yshai que las suba.'}</p>`}</div>
-    <div class="sec"><h3>🔊 Efectos de sonido</h3><div class="g3 sfxg">${SFXB.map(([k, l]) => `<button class="sbtn" data-a='${esc(JSON.stringify({ t: 'sfx', v: k }))}'>${l}</button>`).join('')}${sl.map(f => `<button class="sbtn" style="--c:var(--pink)" data-a='${esc(JSON.stringify({ t: 'sfx', v: 'u:' + f }))}'>🎙 ${esc(f.replace(/\.[^.]+$/, ''))}</button>`).join('')}</div></div>`;
+      <p class="small muted" style="margin:6px 0 0">${!M.on ? 'En pausa' : M.mode === 'manual' ? '🎧 Modo manual (pica "DJ automático" para regresar)' : '🤖 El DJ pone fondo, suspenso mientras contestan y el jingle de cada ronda'} · baja sola cuando suena un efecto</p>`
+      : `<p class="small muted">Todavía no hay canciones. ${role === 'admin' ? 'Súbelas en <a href="/admin" style="color:var(--gold)">/admin</a>.' : 'Pídele a Yshai que las suba.'}</p>`}</div>
+    <div class="sec"><h3>🔊 Efectos de sonido</h3><div class="g3 sfxg">${SFXB.filter(([k]) => !['risas', 'abucheo', 'ohhh'].includes(k) || sl.some(f => nmF(f).toLowerCase() === k)).map(([k, l]) => `<button class="sbtn" data-a='${esc(JSON.stringify({ t: 'sfx', v: k }))}'>${l}</button>`).join('')}${extra.map(f => `<button class="sbtn" style="--c:var(--pink)" data-a='${esc(JSON.stringify({ t: 'sfx', v: 'u:' + f }))}'>🎙 ${esc(nmF(f))}</button>`).join('')}</div></div>`;
 }
 const RN = r => st.rounds[r] ? `R${st.rounds[r].n} · ${st.rounds[r].name}` : r === 'fin' ? 'Cierre' : '';
 function label(s) {
@@ -94,7 +113,7 @@ function script() {
     case 'r1q': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lean el chisme en la pantalla. ¿De quién será? <b>Tienen 20 segundos.</b><br><span class="muted small">Respuesta: ${esc(P(d.author).name)}</span>`;
     case 'r1res': return 'Así votaron… ¿quién creen que sea? 🤔';
     case 'r1rev': return `¡Era <b>${esc(P(d.author).name)}</b>! ${esc(nm(d.author))}, cuéntanos rápido qué pasó 🎤`;
-    case 'toma': return d.list.length ? `Los que perdieron… <b>¡les toca!</b> En su cel eligen: trago, reto o vaso de agua en 10 segundos.` : 'Nadie perdió esta vez 😎 Sigan.';
+    case 'toma': return !d.list.length ? 'Nadie perdió esta vez 😎 Sigan.' : d.phase === 1 ? '🍻 <b>¡Los de la pantalla, a tomar!</b> ¡Salud!' : d.phase === 2 ? '💧 <b>¡Vaso de agua en 10 segundos!</b> Los de la pantalla, ¡ya!' : 'Los que perdieron… <b>¡les toca!</b> En su cel eligen: trago, reto o vaso de agua en 10 segundos.';
     case 'retos': return d.ids.length ? 'Los que eligieron reto, <b>¡pasen al frente!</b> Giren la ruleta 🎯 (1 cambio permitido).' : 'Nadie eligió reto. Sigan.';
     case 'rank': return 'Así va la tabla… ¡cada punto es un boleto más para la rifa!';
     case 'r2pair': return 'Cada quien tiene una pareja con el mismo <b>color y emoji</b> en su cel. ¡Levanten el cel y encuéntrense! Tienen 1 minuto.';
@@ -108,7 +127,7 @@ function script() {
     case 'r5prep': return '<b>5 minutos</b> para preparar su pitch. Papeles: presentador, inventor, demostrador, cliente satisfecho y cerrador.';
     case 'r5pitch': { const T = d.teams && d.teams[st.step.i]; return T ? `Equipo <b>${esc(T.name)}</b>, ¡tienen <b>2 minutos</b> para vender ${esc(d.products[T.product].name)}!` : ''; }
     case 'r5vote': return '¡A votar desde el cel por el mejor pitch! No pueden votar por su equipo.';
-    case 'r5res': return 'Resultados… el ganador se lleva 5 puntos cada quien. Los 2 equipos con menos votos… ¡toman!';
+    case 'r5res': return 'Resultados… el equipo ganador se lleva 500 puntos cada quien. Los 2 equipos con menos votos… ¡toman!';
     case 'r6pick': return d.duel ? `Al frente: <b>${d.duel.ids.map(x => esc(P(x).name)).join(', ')}</b>. Duelo: <b>${esc(d.duel.ch.name)}</b>. ${esc(d.duel.ch.desc)}` : '';
     case 'r6bet': return '¡Apuesten desde el cel quién gana! Tienen 25 segundos.';
     case 'r6play': return '¡Arranca el duelo! Cuando termine, marca abajo quién ganó.';
@@ -120,6 +139,57 @@ function script() {
     case 'end': return '¡Gracias a todos! Lo que pasa en esta fiesta, se queda en esta fiesta 🤫';
   }
   return '';
+}
+
+// ---------- barra de abajo: SIEMPRE dice qué sigue ----------
+function nextbar() {
+  const t = st.step.type, d = st.d;
+  const A = (txt, a, cls = 'lime') => `<button class="btn ${cls}" data-a='${esc(JSON.stringify(a))}'>${txt}</button>`;
+  const NEXT = (txt = 'Siguiente ›') => `<button class="btn lime js-next">${txt}</button>`;
+  let hint = '', acts = [], skip = false;
+  if (t === 'toma') {
+    const ch = d.choice || {}, ph = d.phase || 0;
+    const anyT = d.list.some(id => (ch[id] || 'trago') === 'trago'), anyA = d.list.some(id => ch[id] === 'agua');
+    if (ph < 1 && anyT) { hint = d.list.length - Object.keys(ch).length ? `Faltan ${d.list.length - Object.keys(ch).length} por elegir (si no eligen, toman)` : 'Ya eligieron todos'; acts = [`<button class="btn yellow js-next">🍻 Ronda de tragos</button>`]; }
+    else if (ph < 2 && anyA) { hint = ph === 1 ? '¡Salud! Cuando terminen…' : ''; acts = [`<button class="btn cyan js-next">💧 Ronda de agua</button>`]; }
+    else { hint = ph ? 'Listo. Los del reto pasan al final de la ronda 🎯' : ''; acts = [NEXT()]; }
+  } else if (t === 'retos' && d.ids.length && !d.spin) { hint = 'Pasen al frente los del reto'; acts = [A('🎯 Girar ruleta', { t: 'spin' }, 'pink')]; skip = true; }
+  else if (t === 'r2spot' && d.spot && d.spot.ok == null) { hint = '¿Dijo bien las 3 cosas?'; acts = [A('✅ Atinó', { t: 'r2ok', v: true }, 'lime'), A('❌ Falló', { t: 'r2ok', v: false }, 'red')]; skip = true; }
+  else if (t === 'r3m' && d.match) {
+    const M = d.match, T = d.teams, other = M.control === M.a ? M.b : M.a, allRev = M.rev.every(Boolean);
+    if (M.winner != null) { if (!allRev) { hint = '¿Enseñamos las que nadie dijo?'; acts = [A('👀 Revelar las que faltaron', { t: 'r3', v: 'revealAll' }, 'cyan'), NEXT()]; } else acts = [NEXT()]; }
+    else if (M.control == null) { hint = 'Cara a cara: ¿quién dijo la respuesta más alta?'; acts = [A(esc(T[M.a].name), { t: 'r3', v: 'control', team: M.a }, 'yellow'), A(esc(T[M.b].name), { t: 'r3', v: 'control', team: M.b }, 'cyan')]; }
+    else if (M.steal) { const w = M.steal === 'ok' ? other : M.control; hint = M.steal === 'ok' ? '¡Robaron!' : 'No robaron'; acts = [A('🏆 Gana ' + esc(T[w].name), { t: 'r3', v: 'winner', team: w }, 'yellow')]; }
+    else if (M.strikes >= 3) { hint = `3 taches: ${esc(T[other].name)} tiene UNA oportunidad de robar`; acts = [A('✅ Robó', { t: 'r3', v: 'steal', ok: true }, 'lime'), A('❌ No robó', { t: 'r3', v: 'steal', ok: false }, 'red')]; }
+    else if (allRev) { hint = '¡Sacaron todo el tablero!'; acts = [A('🏆 Gana ' + esc(T[M.control].name), { t: 'r3', v: 'winner', team: M.control }, 'yellow')]; }
+    else { hint = `Contesta ${esc(T[M.control].name)}: si le atinan, toca la respuesta arriba ☝️`; acts = [A('❌ Tache (' + M.strikes + '/3)', { t: 'r3', v: 'strike' }, 'red')]; }
+    if (M.winner == null) skip = true;
+  }
+  else if (t === 'r6play' && d.duel && !d.duel.winner) { hint = '¿Quién ganó el duelo?'; acts = d.duel.ids.map(id => `<button class="btn yellow" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>${esc(nm(id))}</button>`); skip = true; }
+  else if (t === 'raffle') { hint = d.drawn.length ? `${d.drawn.length} boleto(s) sacados` : ''; acts = [A('🎟️ Sacar boleto', { t: 'draw' }, 'yellow')]; skip = true; }
+  else acts = [NEXT()];
+  const n = Math.min(acts.length, 2);
+  return `<div class="nextbar">${hint || skip ? `<div class="hint">${hint}${skip ? '<button class="js-next">saltar ›</button>' : ''}</div>` : ''}<div class="bar"><button class="btn ghost prev" id="prev">‹ Atrás</button><div class="acts" style="--n:${n}">${acts.join('')}</div></div></div>`;
+}
+
+// ---------- instrucciones de cada juego para Elias ----------
+const HOWTO = {
+  r1: ['Suelta el chisme', ['En la pantalla sale un chisme real de alguien de aquí y 4 opciones.', 'Todos votan en su cel de quién es (20 seg).', 'Siguiente: se ven los votos. Siguiente: se revela quién fue → que cuente rápido la historia 🎤.', 'Son 6 chismes. Después del 3 y del 6, los que fallaron la mayoría toman.', 'Puntos: +100 por cada acierto.']],
+  r2: ['¿Y tú quién eres?', ['A cada quien le toca una pareja de OTRA empresa (mismo color y emoji en el cel).', '1 min para encontrarse, luego 5 min de plática; a la mitad suena la campana y cambian.', 'Luego pasan 4 parejas al frente: uno dice 3 cosas que aprendió del otro.', 'Tú marcas ✅ Atinó o ❌ Falló (abajo). Si falla, la pareja toma.']],
+  r3: ['Chingones dijeron (100 mexicanos)', ['4 equipos. Semifinal 1, Semifinal 2 y Gran final.', '1) Cara a cara: pasa uno de cada equipo, lees la pregunta y el que diga la respuesta MÁS ALTA gana el control para su equipo (marca abajo quién).', '2) El equipo con el control va contestando. Si le atinan a una del tablero, tócala para revelarla. Si no está, pica ❌ Tache.', '3) Con 3 taches, el OTRO equipo tiene UNA oportunidad de robar: si dicen una que esté en el tablero → ✅ Robó (se llevan todos los puntos). Si no → ❌ No robó (gana el que tenía el control).', '4) Si sacan todo el tablero sin 3 taches, gana el equipo con el control.', 'Los números del tablero = cuántas personas contestaron eso en la encuesta. Los que pierden las semis toman.']],
+  r4: ['¡Atínale al precio!', ['Sale un producto, todos escriben en su cel cuánto creen que cuesta (25 seg).', 'Siguiente: se revela el precio con redoble. Los 3 más cercanos ganan puntos.', 'El más cercano puede regalarle un trago a quien quiera 😈.', 'Cada 4 productos, la mitad más lejana toma.']],
+  r5: ['Shark Tank: el vendedor de humo', ['Se arman 5 equipos y a cada uno le toca un producto absurdo. En su cel cada quien ve su PAPEL (presentador, inventor, demostrador, cliente feliz, cerrador; los demás son la porra).', '5 min para preparar, luego cada equipo tiene 2 min para vender.', 'Al final todos votan en su cel por el mejor pitch (no pueden votar por su equipo).', 'El ganador se lleva 500 pts cada quien; los 2 equipos con menos votos toman.']],
+  r6: ['¿A que no puedes?', ['4 duelos en vivo. La app elige 4 personas; si alguien no puede, cámbialo con 🔄.', 'Todos apuestan en su cel quién gana (25 seg). Luego arranca el duelo.', 'Cuando termine, toca abajo quién ganó. Los que apostaron mal… toman.']],
+  fin: ['Cierre', ['Votación de premios en el cel, luego se revela cada premio con redoble.', 'Podio con los 3 primeros y al final la rifa: pica 🎟️ Sacar boleto por cada premio.', 'Solo participan en la rifa los que jugaron y siguen en la fiesta.']],
+  tomas: ['¡A tomar! (castigos)', ['Los que pierden eligen en su cel: trago, reto o vaso de agua en 10 seg (si no eligen, toman).', 'Abajo te sale el orden: 🍻 Ronda de tragos → 💧 Ronda de agua.', 'Los del reto se juntan y pasan al final de la ronda a girar la ruleta 🎯 (se vale 1 cambio).']],
+};
+function howto(r) {
+  const el = document.createElement('div'); el.className = 'howto';
+  const draw = k => { const [ti, li] = HOWTO[k] || HOWTO.r1; el.innerHTML = `<div class="row"><h2 class="display" style="flex:1">📖 ${esc(ti)}</h2><button class="btn ghost" style="flex:0 0 auto;width:auto" id="hx">✕</button></div>
+    <div class="tabs">${Object.keys(HOWTO).map(x => `<button data-k="${x}" class="${x === k ? 'on' : ''}">${x === 'fin' ? 'Cierre' : x === 'tomas' ? 'Castigos' : 'R' + x.slice(1)}</button>`).join('')}</div>
+    <ol class="g">${li.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+    el.querySelector('#hx').onclick = () => el.remove(); el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => draw(b.dataset.k)); };
+  draw(HOWTO[r] ? r : 'r1'); document.body.appendChild(el);
 }
 
 function ctx() {
@@ -139,7 +209,7 @@ function ctx() {
         <h3 class="mt">¿Quién ganó? (${M.pts[M.a] || 0} vs ${M.pts[M.b] || 0})</h3><div class="g2">${b('🏆 ' + esc(A.name), { t: 'r3', v: 'winner', team: M.a }, A.color, M.winner === M.a)}${b('🏆 ' + esc(B.name), { t: 'r3', v: 'winner', team: M.b }, B.color, M.winner === M.b)}</div>`;
     }
     case 'r5teams': return role === 'admin' ? b('Rehacer equipos', { t: 'r5reteams' }, 'var(--orange)') : '';
-    case 'r6pick': case 'r6bet': return b('🔀 Elegir otros 4', { t: 'r6reroll' }, 'var(--cyan)');
+    case 'r6pick': case 'r6bet': return d.duel ? `<h3>¿Alguien no puede o no está? Cámbialo</h3>${d.duel.ids.map(id => `<div class="ansrow">${face(id, 'mini-face')}<span style="flex:1">${esc(P(id).name)}</span><button class="sbtn" style="--c:var(--orange);flex:0 0 auto;padding:10px 14px" data-a='${esc(JSON.stringify({ t: 'r6swap', pid: id }))}'>🔄 Cambiar</button></div>`).join('')}<div class="mt">${b('🔀 Cambiar a los 4', { t: 'r6reroll' }, 'var(--cyan)')}</div>` : '';
     case 'r6play': case 'r6res': return d.duel ? `<h3>¿Quién ganó?</h3><div class="g2">${d.duel.ids.map(id => `<button class="sbtn ${d.duel.winner === id ? 'on' : ''}" style="--c:var(--lime);display:flex;align-items:center;gap:8px" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>${face(id, 'mini-face')}${esc(nm(id))}</button>`).join('')}</div>` : '';
     case 'raffle': return `<input class="in" id="prize" placeholder="Premio (opcional)" value="${esc(prize)}"><div class="g2 mt">${b('🎟️ Sacar boleto', { t: 'draw' }, 'var(--yellow)')}${role === 'admin' ? b('↩️ Deshacer último', { t: 'undraw' }, 'var(--red)') : ''}</div>
       <div class="mt small">${d.drawn.map(x => `#${String(x.num).padStart(3, '0')} · ${esc(P(x.pid).name)}${x.prize ? ' · ' + esc(x.prize) : ''}`).join('<br>')}</div>`;
@@ -165,11 +235,11 @@ function render() {
   if (!st || !role) return;
   const t = st.step.type, left = S.left(st.endsAt);
   const d = st.d;
-  const k = JSON.stringify([st.idx, st.paused, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media]);
+  const k = JSON.stringify([st.idx, st.paused, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media, d.phase, d.choice && Object.keys(d.choice).length, d.spin && d.spin.at]);
   if (k === lastKey) return tick(); lastKey = k;
   const focus = document.activeElement && document.activeElement.id;
   app.innerHTML = `
-    <div class="row" style="align-items:center"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><div class="kpi" style="justify-content:flex-end"><span class="pill">${role === 'admin' ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span><span class="pill" style="--acc:var(--pink)">🍻 ${st.drinks}</span></div></div>
+    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><button class="sbtn" id="howbtn" style="--c:var(--gold);flex:0 0 auto;padding:8px 12px">📖 Cómo se juega</button><div class="kpi" style="justify-content:flex-end"><span class="pill">${role === 'admin' ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span><span class="pill" style="--acc:var(--pink)">🍻 ${st.drinks}</span></div></div>
     <div class="sec ${({ r1: 't-pink', r2: 't-orange', r3: 't-blue', r4: 't-yellow', r5: 't-cyan', r6: 't-red', fin: 't-violet' })[st.step.round] || 't-pink'}" style="border-color:var(--acc)">
       <div class="muted small">${st.idx + 1}/${st.total} · ${esc(RN(st.step.round))}</div><div class="stepname">${esc(label(st.step))}</div>
       ${st.endsAt ? `<div class="tbar"><i id="tb"></i></div>` : ''}<div class="row small" style="margin-top:4px"><span id="tl" class="muted"></span></div>
@@ -180,7 +250,7 @@ function render() {
       <button class="sbtn" data-a='{"t":"timer","v":"add"}'>⏱ +30 s</button><button class="sbtn" data-a='{"t":"timer","v":"stop"}'>⏹ Parar tiempo</button><button class="sbtn" data-a='{"t":"timer","v":"restart"}'>🔄 Reiniciar tiempo</button></div></div>
     ${soundPanel()}
     ${adminPanel()}
-    <div class="nextbar"><button class="btn ghost prev" id="prev">‹</button><button class="btn lime" id="next">Siguiente ›</button></div>`;
+    ${nextbar()}`;
   bind();
   if (focus === 'pq') { const e = $('#pq'); e.focus(); e.setSelectionRange(e.value.length, e.value.length); }
   if (focus === 'prize') { const e = $('#prize'); e.focus(); }
@@ -202,11 +272,12 @@ setInterval(tick, 300);
 
 async function send(a) { const r = await S.ctl(a); if (r && r.ok === false && r.msg) S.toast ? S.toast(r.msg) : alert(r.msg); S.vibe(20); }
 function bind() {
-  $('#next').onclick = () => send({ t: 'next' });
+  app.querySelectorAll('.js-next').forEach(b => b.onclick = () => send({ t: 'next' }));
+  const hb = $('#howbtn'); if (hb) hb.onclick = () => howto(st.step.round || 'r1');
   $('#prev').onclick = () => send({ t: 'prev' });
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = JSON.parse(b.dataset.a); if (a.t === 'draw') a.prize = ($('#prize') || {}).value || ''; send(a); });
   const pz = $('#prize'); if (pz) pz.oninput = () => prize = pz.value;
-  const mt = $('#mtrack'); if (mt) mt.onchange = () => send({ t: 'music', v: 'track', i: +mt.value });
+  const mt = $('#mtrack'); if (mt) mt.onchange = () => mt.value !== '' && send({ t: 'music', v: 'track', i: +mt.value });
   const mv = $('#mvol'); if (mv) mv.onchange = () => send({ t: 'music', v: 'vol', vol: mv.value / 100 });
   const j = $('#jump'); if (j) j.onchange = () => send({ t: 'goto', v: +j.value });
   const pq = $('#pq'); if (pq) pq.oninput = () => { window._pq = pq.value; lastKey = ''; render(); };
