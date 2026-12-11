@@ -302,7 +302,8 @@ module.exports = function attachGame(io, ctx) {
     g.overlay = null;
     setTimer(0);
     switch (st.type) {
-      case 'title': if (st.round === 'r1' && !C().r1.length) genR1(); if (st.round === 'r3' && !C().r3.length) genR3(); break;
+      case 'title': if (db.settings.music && db.settings.music.mode === 'manual') { db.settings.music.mode = 'auto'; db.settings.music.at = Date.now(); }
+        if (st.round === 'r1' && !C().r1.length) genR1(); if (st.round === 'r3' && !C().r3.length) genR3(); break;
       case 'r1q': if (!r1q(st.i)) break; if (!(g.r1.ans[st.i] && Object.keys(g.r1.ans[st.i]).length && fromBack)) setTimer(T.r1q); break;
       case 'r1rev': {
         const Q = r1q(st.i);

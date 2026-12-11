@@ -142,6 +142,7 @@ body.idle{cursor:none}
 .tbanner.red{background:linear-gradient(180deg,#ff8a96,#ff3047 55%,#c40020);text-shadow:0 6px 0 #70000f}
 .leg{display:inline-flex;align-items:center;gap:6px;margin:0 8px;font-family:var(--display);color:#ffd21f}
 .leg img{height:52px}
+.bigswitch{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,7,46,.55);animation:fade .3s}
 #bgr{position:fixed;inset:0;z-index:-3;background:center/cover no-repeat;opacity:0;transition:opacity 1.2s}
 #bgr.on{opacity:1}
 #tint{position:fixed;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:overlay;opacity:.38;transition:background 1.2s}
@@ -437,7 +438,7 @@ function live() {
     set('bigt', S.fmt(left));
     const turn = $('#turn'); if (turn) turn.innerHTML = left === 0 ? '¡Se acabó el tiempo!' : half ? '🔁 <b>¡CAMBIO!</b> Ahora habla la otra persona' : '🎤 Habla una persona… luego cambian';
     const gq = $('#gq'); if (gq) { const k = Math.floor((S.now() / 1000) / 12) % d.guide.length; if (gq.dataset.k != k) { gq.dataset.k = k; gq.textContent = d.guide[k]; } }
-    if (half && !window._halfDone) { window._halfDone = st.step.id; S.sfx('campana'); }
+    if (half && left > 0 && !window._halfDone) { window._halfDone = st.step.id; S.sfx('corneta'); setTimeout(() => S.sfx('campana', 1), 250); setTimeout(() => S.sfx('aplauso'), 600); FX.shake(main); ov.insertAdjacentHTML('beforeend', `<div class="bigswitch"><div class="tbanner yellow" style="font-size:150px">🔁 ¡CAMBIO!</div><div class="sub" style="font-size:56px;margin-top:20px">Ahora habla la otra persona</div></div>`); setTimeout(() => ov.querySelectorAll('.bigswitch').forEach(x => x.remove()), 4500); }
   } else window._halfDone = false;
 }
 setInterval(live, 250);
@@ -502,12 +503,12 @@ function director() {
   if (!M.on) return S.mstop();
   if (M.mode === 'manual') {
     if (mIdx == null || M.skip !== lastSkip || M.at !== director._at) { director._at = M.at; lastSkip = M.skip; mIdx = M.idx || 0; }
-    return S.mplay(list[mIdx % list.length], { resume: true, onend: () => { mIdx++; director(); } });
+    return S.mplay(list[mIdx % list.length], { resume: true, loop: true });
   }
   const t = st.step.type, r = st.step.round, sid = st.step.id;
   const left = S.left(st.endsAt), susp = roleFiles('suspenso');
   if (susp.length && left > 0 && SUSP.has(t) && !(t === 'toma' && st.d.phase)) return S.mplay(susp[0], { loop: true });
-  let fondo = roleFiles('fondo'); if (!fondo.length) fondo = list.filter(f => !roles[f]);
+  let fondo = roleFiles('fondo'); if (!fondo.length) fondo = list.filter(f => !roles[f] && !/jingle|tema|suspenso/i.test(f));
   if (!fondo.length) return S.mstop();
   if (M.skip && M.skip !== lastSkip) { lastSkip = M.skip; fIdx++; }
   S.mplay(fondo[fIdx % fondo.length], { resume: true, onend: () => { fIdx++; director(); } });

@@ -267,7 +267,7 @@ function live() {
     if (big) big.textContent = S.fmt(left);
     const half = left != null && left <= (st.timerSecs || 300) / 2;
     if (turn) turn.innerHTML = left === 0 ? '<b>¡Se acabó el tiempo!</b>' : half ? '🔁 <b>¡Cambio!</b> Ahora habla tu pareja' : '🎤 Habla una persona, luego cambian';
-    if (half && !lastHalf && left > 0) S.vibe([200, 100, 200]);
+    if (half && !lastHalf && left > 0) { S.vibe([400, 150, 400, 150, 400]); const pn = app.querySelector('.panel'); if (pn && window.FX) FX.shake(pn); }
     lastHalf = half;
   }
 }
