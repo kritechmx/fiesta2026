@@ -61,13 +61,13 @@ const SURVEY = [
   '¿Qué no puede faltar en una buena fiesta?'
 ];
 const EXAMPLES = [
-  '¿Quién llegó a una boda equivocada y se quedó en la fiesta?',
-  '¿Quién se ha quedado dormido en un lugar completamente absurdo?',
-  '¿Quién ha tenido una cita que terminó siendo un completo desastre?',
-  '¿Quién ha ganado una apuesta haciendo algo ridículo?',
-  '¿Quién ha hecho una compra absurda de la que después se arrepintió?',
-  '¿Quién tiene el talento más inesperado del corporativo?',
-  '¿Quién ha inventado la excusa más ridícula para llegar tarde?'
+  '¿Alguna vez llegaste a una boda equivocada y te quedaste en la fiesta?',
+  '¿Te has quedado dormido en un lugar completamente absurdo?',
+  '¿Has tenido una cita que terminó siendo un completo desastre?',
+  '¿Ganaste una apuesta haciendo algo ridículo?',
+  '¿Compraste algo absurdo de lo que luego te arrepentiste?',
+  '¿Tienes un talento que nadie se imaginaría?',
+  '¿Cuál es la excusa más ridícula que has inventado para llegar tarde?'
 ];
 const TOTAL = 7;
 
@@ -231,7 +231,7 @@ function squareJpeg(file, size){
 function s4(){
   show(frame(4, `<img class="round-teaser pop" src="/assets/logo-r1.webp" alt="Suelta el chisme">
     <p class="center">Cuéntanos <b class="hl">1 o 2 anécdotas reales</b> tuyas: chistosas, absurdas o inesperadas. En la fiesta todos van a adivinar <b>de quién son</b> 👀</p>
-    <div class="examples"><b>Ideas</b><div class="ex-q" id="exq">${EXAMPLES[0]}</div></div>
+    <div class="examples"><b>Ideas para TU anécdota</b><div class="ex-q" id="exq">${EXAMPLES[0]}</div></div>
     <label class="lbl">Anécdota 1</label>
     <textarea class="in" id="a0" maxlength="600" placeholder="Cuéntala como si se la contaras a un amigo…">${esc(d.anecdotes[0])}</textarea>
     <div id="second">${d.showSecond||d.anecdotes[1] ? `<label class="lbl">Anécdota 2 <span class="muted small">(opcional)</span></label>
