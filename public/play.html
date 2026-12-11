@@ -33,6 +33,7 @@ body{font-size:18px}
 .buzzer.hit{transform:translateY(12px)!important;box-shadow:0 2px 0 #5a000d,0 0 0 12px #ffc400,0 0 0 18px #7a4a00,0 10px 20px rgba(0,0,0,.55)!important;animation:none}
 @keyframes bzpulse{to{filter:brightness(1.18)}}
 </style>
+<link rel="icon" type="image/png" href="/favicon.png?v=1"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
 </head>
 <body>
 <div class="topbar"><img class="mini" src="/assets/logo-mini.webp" alt=""><span class="pill" id="pts">⭐ 0</span></div>
@@ -87,7 +88,7 @@ function onState(s) {
 function keyOf() {
   const m = me, d = st.d;
   return [st.step.id, m.ans, m.inToma, m.choice, m.reto, m.found, m.pair && m.pair.k, m.spotMe, d.spot && d.spot.ok, m.team, m.guess, m.canGift, m.vote, m.role, m.bet,
-    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, d.spin && d.spin.at, d.phase, d.rev, d.match && [d.match.control, d.match.buzz && d.match.buzz.pid, Object.values(d.match.reps || {}).join()].join(), st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
+    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, d.spin && d.spin.at, d.phase, d.items && d.items.length, d.match && [d.match.control, d.match.buzz && d.match.buzz.pid, Object.values(d.match.reps || {}).join()].join(), st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
 }
 
 function render() {
@@ -100,10 +101,13 @@ function render() {
     case 'title':
       h = panel(`<div class="rlogo-wrap pop">${logoR(r)}</div><h2 class="display center">Ronda ${st.rounds[r].n}</h2><p class="center">${RULES[r]}</p><div class="waiting">Mira la pantalla 👀</div>`); break;
     case 'dato': {
-      if (d.missing) { h = panel('<div class="waiting">Mira la pantalla 👀</div>'); break; }
-      if (d.rev) { const ok = me.ans === d.author; h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp" alt=""><h2 class="display">${ok ? '¡Le atinaste! +100' : me.ans ? 'Nop 😅' : 'No contestaste 😬'}</h2><p>Era de <b>${esc(P(d.author).name)}</b></p></div>`, ok ? 't-lime' : 't-red'); break; }
-      h = panel(`<h2 class="display center" style="font-size:26px">💡 ¿Sabías que…?</h2><p class="center" style="font-size:19px;font-weight:700">“${esc(d.text)}”</p>${timerBar()}
-        ${d.opts.map(o => `<button class="opt ${me.ans === o ? 'sel' : me.ans ? 'dim' : ''}" data-dt="${esc(o)}">${face(o)}<span>${esc(P(o).name)}<small>${esc(P(o).company)}</small></span></button>`).join('')}`, 't-cyan');
+      const x = d.items && d.items[d.items.length - 1];
+      h = panel(x ? `<h2 class="display center" style="font-size:26px">💡 ¿Sabías que…?</h2><div class="center">${face(x.id)}</div><p class="center" style="font-size:20px;font-weight:700">“${esc(x.text)}”</p><p class="center"><b>${esc(P(x.id).name)}</b> <span class="muted small">${esc(P(x.id).company)}</span></p>` : '<div class="waiting">Mira la pantalla 👀</div>', 't-cyan');
+      break;
+    }
+    case 'pedos': {
+      const k = (d.top || []).findIndex(x => x.id === me.id);
+      h = panel(k >= 0 ? `<div class="center"><div style="font-size:90px">🥴</div><h2 class="display">¡Eres el #${k + 1} más pedo!</h2><p>${d.top[k].n} shots… <b>pasa al frente</b> 🫵</p></div>` : '<div class="center"><div style="font-size:70px">🥴</div><h2 class="display">Los más pedos de la noche</h2><p>Mira la pantalla 👀</p></div>', k >= 0 ? 't-red' : 't-cyan');
       break;
     }
     case 'r1q': {
@@ -263,7 +267,6 @@ function render() {
 function bind() {
   const bzb = $('#buzz'); if (bzb) bzb.addEventListener('pointerdown', () => { if (bzb.dataset.done) return; bzb.dataset.done = 1; bzb.classList.add('hit'); S.vibe(80); S.act({ t: 'buzz' }); }, { passive: true });
   const t = st.step.type;
-  app.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { S.vibe(30); S.act({ t: 'dato', v: b.dataset.dt }); me.ans = b.dataset.dt; app.querySelectorAll('[data-dt]').forEach(x => { x.classList.toggle('sel', x === b); x.classList.toggle('dim', x !== b); }); });
   app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.vibe(30); S.act({ t: 'answer', i: st.step.i, v: b.dataset.o }); me.ans = b.dataset.o; app.querySelectorAll('[data-o]').forEach(x => { x.classList.toggle('sel', x === b); x.classList.toggle('dim', x !== b); }); });
   const f = $('#found'); if (f) f.onclick = () => { S.vibe(60); S.act({ t: 'found' }); };
   const gn = $('#gnext'); if (gn) { gn.onclick = () => { guideIdx++; $('#guide').textContent = st.d.guide[guideIdx % st.d.guide.length]; }; $('#gprev').onclick = () => { guideIdx = (guideIdx - 1 + st.d.guide.length) % st.d.guide.length; $('#guide').textContent = st.d.guide[guideIdx]; }; }

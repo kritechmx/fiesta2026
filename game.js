@@ -17,7 +17,7 @@ const ROUNDS = {
 };
 const CAP = { r1: 5, r4: 5 };          // tope de puntos por ronda (en unidades base)
 const PTS = 100;                         // cada unidad base vale 100 puntos en pantalla
-const T = { dato: 12, r1q: 20, r2pair: 60, r2talk: 300, r4q: 25, r5prep: 300, r5pitch: 120, r5vote: 45, r6bet: 25, awvote: 90, toma: 30 };
+const T = { r1q: 20, r2pair: 60, r2talk: 300, r4q: 25, r5prep: 300, r5pitch: 120, r5vote: 45, r6bet: 25, awvote: 90, toma: 30 };
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
@@ -45,7 +45,7 @@ module.exports = function attachGame(io, ctx) {
     });
   }
   if (!g.r1) fresh();
-  g.datos = g.datos || {};
+  g.datos = g.datos || {}; Object.keys(g.datos).forEach(k => { if (!Array.isArray(g.datos[k].ids)) delete g.datos[k]; });
   // música y efectos (viven en settings para que "Borrar juego" no los toque)
   db.settings = db.settings || {};
   db.settings.media = db.settings.media || { music: [], sfx: [] };
@@ -101,7 +101,7 @@ module.exports = function attachGame(io, ctx) {
     add('retos', 'r6', 'r6'); add('rank', 'r6', 'r6');
     // Cierre
     add('awvote', 'fin'); for (let k = 0; k < C().awards.length; k++) add('aw', 'fin', k);
-    add('podio', 'fin'); add('raffle', 'fin'); add('end', 'fin');
+    add('pedos', 'fin'); add('podio', 'fin'); add('raffle', 'fin'); add('end', 'fin');
     // conservar la posición actual por id
     const cur = plan[g.stepIdx] && plan[g.stepIdx].id;
     plan = s;
@@ -287,23 +287,25 @@ module.exports = function attachGame(io, ctx) {
     setTimer(ph === 2 ? 10 : 0);
     fx = { n: ph === 1 ? 'salud' : 'cuenta', at: Date.now() };
   }
-  // ¿Sabías que…? datos curiosos del registro
+  // ¿Sabías que…? 3 datos curiosos entre rondas (se leen en voz alta, sin votación)
   const factPeople = () => people().filter(p => !p.bot && p.fact && String(p.fact).trim().length > 3);
   function makeDato(key) {
     if (g.datos[key]) return g.datos[key];
-    const used = new Set(Object.values(g.datos).map(x => x.author));
+    const used = new Set(); Object.values(g.datos).forEach(x => (x.ids || []).forEach(id => used.add(id)));
     (C().r1 || []).forEach(q => q && q.author && used.add(q.author));
-    let pool = factPeople().filter(p => isActive(p.id) && !used.has(p.id));
-    if (!pool.length) pool = factPeople().filter(p => !used.has(p.id));
+    let pool = shuffle(factPeople().filter(p => !used.has(p.id)));
+    pool = pool.filter(p => isActive(p.id)).concat(pool.filter(p => !isActive(p.id)));
     if (!pool.length) return null;
-    const au = pool[Math.floor(Math.random() * pool.length)];
-    const others = shuffle(active().filter(id => id !== au.id && P(id) && !P(id).bot));
-    const diff = others.filter(id => P(id).company !== au.company), same = others.filter(id => P(id).company === au.company);
-    const opts = shuffle([au.id, ...diff.slice(0, 2), ...same.slice(0, 1), ...others].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4));
-    if (opts.length < 2) return null;
-    return g.datos[key] = { author: au.id, text: String(au.fact).trim(), opts, ans: {}, rev: false };
+    return g.datos[key] = { ids: pool.slice(0, 3).map(p => p.id), show: 0 };
   }
-  function datoReveal(D) { if (!D || D.rev) return; D.rev = true; Object.entries(D.ans).forEach(([id, v]) => { if (v === D.author) award('dato', id, 1); }); fx = { n: 'revelar', at: Date.now() }; setTimer(0); }
+  // los más pedos: shots que les tocaron en "¡A tomar!" + tragos regalados
+  function shotsOf(id) {
+    let n = 0;
+    Object.values(g.tomas || {}).forEach(t => { if (t && (t.list || []).includes(id) && t.choice && t.choice[id] === 'trago') n++; });
+    Object.values(g.gifts || {}).forEach(gf => { if (gf && gf.to === id) n++; });
+    return n;
+  }
+  function pedosTop() { return active().map(id => ({ id, n: shotsOf(id) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)).slice(0, 3); }
   function retoList(round) {
     const ids = [];
     Object.values(g.tomas).forEach(t => { if (t.round === round) Object.entries(t.choice).forEach(([id, c]) => { if (c === 'reto' && !ids.includes(id)) ids.push(id); }); });
@@ -350,7 +352,8 @@ module.exports = function attachGame(io, ctx) {
         break;
       }
       case 'toma': computeToma(st); setTimer(T.toma); break;
-      case 'dato': { const D = makeDato(st.i); if (D && !D.rev) setTimer(T.dato); break; }
+      case 'dato': { const D = makeDato(st.i); if (D) D.show = Math.max(D.show || 0, 1); break; }
+      case 'pedos': g.pedos = g.pedos || { v: {} }; break;
       case 'retos': g.retos[st.i] = g.retos[st.i] || { spin: null, respins: 0 }; break;
       case 'rank': break;
       case 'r2pair': if (!g.r2.pairs) makePairs(); setTimer(T.r2pair); break;
@@ -417,7 +420,6 @@ module.exports = function attachGame(io, ctx) {
     const st = step();
     if (!g.endsAt || g.timerFor !== st.id || Date.now() < g.endsAt || g.paused) return;
     g.endsAt = null;
-    if (st.type === 'dato') { datoReveal(g.datos[st.i]); save(); return emit(); }
     // pasos que avanzan solos al acabar el tiempo
     if (['r1q', 'r4q', 'r6bet', 'r5vote'].includes(st.type)) return go(g.stepIdx + 1);
     emit();
@@ -432,7 +434,6 @@ module.exports = function attachGame(io, ctx) {
     if (st.type === 'r1q') n = Object.keys(g.r1.ans[st.i] || {}).length;
     else if (st.type === 'r4q') n = Object.keys(g.r4.ans[st.i] || {}).length;
     else if (st.type === 'r5vote') n = Object.keys(g.r5.votes).length;
-    else if (st.type === 'dato') { const D = g.datos[st.i]; n = D ? Object.keys(D.ans).length : 0; }
     else if (st.type === 'r6bet') { const D = g.r6.duels[st.i]; n = D ? Object.keys(D.bets).length + D.ids.length : 0; }
     else if (st.type === 'toma') { const t = g.tomas[st.i]; if (t && t.list.length && Object.keys(t.choice).length >= t.list.length) g.endsAt = Date.now() + 2000; return; }
     else return;
@@ -465,7 +466,6 @@ module.exports = function attachGame(io, ctx) {
       Object.entries(g.tomas).forEach(([k, t]) => { if (t.list.includes(id) && !t.choice[id]) { const v = pick(['trago', 'trago', 'reto', 'agua']); t.choice[id] = v; if (v === 'trago') g.drinks++; changed = true; } });
       Object.values(g.gifts).forEach(gf => { if (gf.to === id && !gf.seen) { gf.seen = true; g.drinks++; changed = true; } });
       if (st.type === 'r1q') { const Q = r1q(st.i); const a = g.r1.ans[st.i] = g.r1.ans[st.i] || {}; if (Q && !a[id]) { a[id] = Math.random() < .45 ? Q.author : pick(Q.opts); changed = true; } }
-      if (st.type === 'dato') { const D = g.datos[st.i]; if (D && !D.rev && !D.ans[id]) { D.ans[id] = Math.random() < .4 ? D.author : pick(D.opts); changed = true; } }
       if (st.type === 'r2pair' && !g.r2.found[id]) { g.r2.found[id] = true; changed = true; }
       if (st.type === 'r4q') { const p = C().r4[st.i]; const a = g.r4.ans[st.i] = g.r4.ans[st.i] || {}; if (p && !a[id]) { a[id] = Math.max(1, Math.round(p.price * Math.exp((Math.random() - .5) * 2.4))); changed = true; } }
       if (st.type === 'r4rev') { const gf = g.gifts[st.i]; if (gf && gf.from === id && !gf.to) { gf.to = pick(active().filter(x => x !== id)); changed = true; } }
@@ -482,8 +482,8 @@ module.exports = function attachGame(io, ctx) {
     const d = {};
     switch (st.type) {
       case 'lobby': d.ids = active(); break;
-      case 'dato': { const D = g.datos[st.i]; if (!D) { d.missing = true; break; } d.text = D.text; d.opts = D.opts; d.rev = D.rev; d.answered = Object.keys(D.ans).length; d.total = active().length;
-        if (D.rev || secret) { d.author = D.author; d.ok = Object.values(D.ans).filter(v => v === D.author).length; } break; }
+      case 'dato': { const D = g.datos[st.i]; if (!D) { d.missing = true; break; } d.items = D.ids.slice(0, D.show).map(id => ({ id, text: String((P(id) || {}).fact || '').trim() })); d.n = D.ids.length; break; }
+      case 'pedos': { d.top = pedosTop(); d.v = (g.pedos || {}).v || {}; break; }
       case 'r1q': case 'r1res': case 'r1rev': {
         const Q = r1q(st.i); if (!Q) { d.missing = true; break; }
         d.text = Q.text; d.opts = Q.opts; d.n = C().r1.length;
@@ -569,7 +569,6 @@ module.exports = function attachGame(io, ctx) {
     if (pend) m.toma = pend[0];
     if (st.type === 'toma') { const t = g.tomas[st.i]; if (t) { m.inToma = t.list.includes(pid); m.choice = t.choice[pid] || null; } }
     if (st.type.startsWith('r1')) m.ans = (g.r1.ans[st.i] || {})[pid] || null;
-    if (st.type === 'dato') { const D = g.datos[st.i]; m.ans = D ? D.ans[pid] || null : null; }
     if (st.type === 'retos') m.reto = retoList(st.i).includes(pid);
     if (st.type.startsWith('r2')) {
       const k = pairOf(pid); if (k >= 0) { const pr = g.r2.pairs[k]; m.pair = { k, others: pr.ids.filter(x => x !== pid), color: pr.color, emoji: pr.emoji }; }
@@ -639,7 +638,6 @@ module.exports = function attachGame(io, ctx) {
           if (st.type === 'r1q' && st.i === a.i && open) { const Q = r1q(st.i); if (Q && Q.opts.includes(a.v)) { (g.r1.ans[st.i] = g.r1.ans[st.i] || {})[pid] = a.v; } }
           break;
         case 'found': if (st.type === 'r2pair') g.r2.found[pid] = true; break;
-        case 'dato': { const D = st.type === 'dato' && g.datos[st.i]; if (D && !D.rev && D.opts.includes(a.v)) D.ans[pid] = a.v; break; }
         case 'buzz': {
           const M = st.type === 'r3m' && g.r3.m[st.i];
           if (M && !M.buzz && M.control == null && M.reps) { const team = [M.a, M.b].find(k => M.reps[k] === pid); if (team != null) { M.buzz = { pid, team, at: Date.now() }; fx = { n: 'correcto', at: Date.now() }; } }
@@ -675,7 +673,7 @@ module.exports = function attachGame(io, ctx) {
           case 'next': {
             // en "¡A tomar!" primero van las rondas: 1) los que toman, 2) los del vaso de agua
             if (st.type === 'toma') { const T = g.tomas[st.i]; const nx = T && tomaNext(T); if (nx) { tomaPhase(T, nx); return done(); } }
-            if (st.type === 'dato') { const D = g.datos[st.i]; if (D && !D.rev) { datoReveal(D); return done(); } }
+            if (st.type === 'dato') { const D = g.datos[st.i]; if (D && D.show < D.ids.length) { D.show++; fx = { n: 'pop', at: Date.now() }; return done(); } }
             return go(g.stepIdx + 1), done();
           }
           case 'prev': {
@@ -736,7 +734,7 @@ module.exports = function attachGame(io, ctx) {
           }
           case 'r5reteams': g.r5.teams = null; g.r5.votes = {}; g.r5.done = false; enter({ type: 'r5teams' }); return done();
           case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; setTimer(0); fx = { n: 'ganador', at: Date.now() }; } return done(); }
-          case 'datoRev': { if (st.type === 'dato') datoReveal(g.datos[st.i]); return done(); }
+          case 'pedo': { if (st.type === 'pedos' && P(a.id)) { g.pedos = g.pedos || { v: {} }; if (g.pedos.v[a.id] === a.v) delete g.pedos.v[a.id]; else { g.pedos.v[a.id] = a.v; fx = { n: a.v === 'si' ? 'ganador' : 'trombon', at: Date.now() }; } } return done(); }
           case 'r6swap': {
             const D = g.r6.duels[st.i]; if (!['r6pick', 'r6bet'].includes(st.type) || !D || !D.ids.includes(a.pid)) return done();
             const taken = new Set(); g.r6.duels.forEach(x => x && x.ids.forEach(id => taken.add(id)));

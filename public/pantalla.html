@@ -167,7 +167,21 @@ body.idle{cursor:none}
 .fcar .fq{font-family:var(--display);font-size:26px;color:#ffd21f}
 .fcar .fw{display:flex;align-items:center;gap:14px}.fcar .fw b{font-family:var(--display);font-size:32px}.fcar .fw span{color:#c9d4ff;font-size:22px}
 .fcar.big{width:1100px;text-align:center}.fcar.big .ft{font-size:40px}.fcar.big .fw{justify-content:center}
+.dlist{display:flex;flex-direction:column;gap:18px;width:1500px;margin:0 auto}
+.dcard{display:flex;align-items:center;gap:30px;padding:22px 34px;border-radius:30px;background:linear-gradient(180deg,rgba(20,40,190,.96),rgba(8,16,100,.96));border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9),0 16px 30px rgba(0,0,0,.45);text-align:left}
+.dcard .dt{font-size:50px;font-weight:800;line-height:1.2}.dcard .dn{font-family:var(--display);font-size:38px;color:#ffd21f;margin-top:8px}.dcard .dn span{color:#c9d4ff;font-family:inherit;font-size:30px}
+.dcard.old{opacity:.6;padding:12px 28px;border-width:3px}.dcard.old .dt{font-size:30px}.dcard.old .dn{font-size:26px}.dcard.old .dn span{font-size:22px}
+.pedos{display:flex;align-items:flex-end;justify-content:center;gap:60px}
+.pcol{display:flex;flex-direction:column;align-items:center;width:400px;animation-delay:var(--d)}
+.pfwrap{position:relative;display:flex;justify-content:center;margin-bottom:10px}
+.pnm{font-family:var(--display);font-size:40px;text-shadow:0 4px 0 #000}.pco{color:#c9d4ff;font-size:24px;margin-bottom:10px}
+.pblk{width:100%;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#e2352f,#7c0f1d);border:5px solid var(--gold);display:flex;flex-direction:column;align-items:center;padding-top:14px}
+.pblk b{font-family:var(--display);font-size:80px;line-height:1;color:#ffd21f;text-shadow:0 5px 0 #5a0a10}.pblk span{font-size:34px;font-weight:800}
+.stamp{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-14deg);font-family:var(--display);font-size:40px;line-height:1.05;text-align:center;padding:10px 18px;border:7px solid;border-radius:16px;background:rgba(0,0,0,.55);animation:stampin .45s cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap}
+.stamp.si{color:#7dff4a;border-color:#7dff4a}.stamp.no{color:#5fe3ff;border-color:#5fe3ff}
+@keyframes stampin{from{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
 </style>
+<link rel="icon" type="image/png" href="/favicon.png?v=1"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
 </head>
 <body>
 <div id="bgr"></div><div id="tint"></div>
@@ -230,7 +244,8 @@ function keyOf() {
   const d = st.d, t = st.step.type;
   let k = st.step.id + '|' + st.paused + '|' + !!st.endsAt;
   if (t === 'r1res' || t === 'r1rev') k += JSON.stringify(d.counts);
-  if (t === 'dato') k += '|' + d.rev;
+  if (t === 'dato') k += '|' + (d.items || []).length;
+  if (t === 'pedos') k += JSON.stringify(d.v) + (d.top || []).map(x => x.id).join();
   if (t === 'toma') k += d.list.length + '|' + d.phase;
   if (t === 'retos') k += JSON.stringify(d.spin) + d.ids.join();
   if (t.startsWith('r2')) k += JSON.stringify(d.spot || '') + (d.pairs ? d.pairs.length : 0);
@@ -273,14 +288,22 @@ function render() {
       h = `<div class="slam"><span class="bwrap"><span class="burst" style="--bs:1100px"></span>${logoR(r, 600)}</span></div><div class="rbanner"><span class="neontxt">RONDA ${st.rounds[r].n}</span></div><div class="sub subbox">${RULES[r]}</div>`; break;
     case 'dato': {
       if (d.missing) { h = '<div class="t-title neontxt">—</div>'; break; }
-      const fsz = d.text.length > 180 ? 40 : d.text.length > 100 ? 48 : 58;
-      h = `<div class="tbanner cyan" style="font-size:70px;margin:-50px 0 20px">💡 ¿SABÍAS QUE…?</div>
-        <div class="row2" style="align-items:center"><div class="box chisme" style="font-size:${fsz}px;width:820px"><div class="q">${d.rev ? '¡Era de…!' : '¿De quién es este dato? · relámpago ⚡'}</div>“${esc(d.text)}”</div>
-        <div class="optg">${d.opts.map(o => { const win = d.rev && o === d.author, lose = d.rev && o !== d.author;
-          return `<div class="op ${win ? 'win' : ''} ${lose ? 'lose' : ''}">${win ? `<span class="bwrap" style="position:absolute;left:-122px;top:50%;margin-top:-53px;width:106px;height:106px"><span class="burst" style="--bs:420px"></span></span>` : ''}${F(o, 'f110')}<div><div class="nm">${esc(nm(o))}</div><div class="co">${esc(P(o).company)}</div></div>${win ? `<div class="cnt">✅</div>` : ''}</div>`; }).join('')}</div></div>
-        ${d.rev ? `<div class="sub subbox" style="margin-top:22px">🎯 ${d.ok} le atinaron · +100 pts</div>` : ''}`;
-      if (!d.rev) ex = `<div class="counter"><b id="ansd">${d.answered}</b> de ${d.total} ya contestaron</div>`;
-      if (d.rev) ex = '<div class="confetti" data-k="small"></div>';
+      const it = d.items, cur = it.length - 1;
+      h = `<div class="tbanner cyan" style="font-size:66px;margin:-40px 0 26px">💡 ¿SABÍAS QUE…?</div>
+        <div class="dlist">${it.map((x, k) => `<div class="dcard ${k === cur ? 'cur enter' : 'old'}">${F(x.id, k === cur ? 'f150' : 'f80')}<div><div class="dt">“${esc(x.text)}”</div><div class="dn">${esc(P(x.id).name)} <span>· ${esc(P(x.id).company)}</span></div></div></div>`).join('')}</div>`;
+      ex = `<div class="counter">Dato ${it.length} de ${d.n}</div>`;
+      break;
+    }
+    case 'pedos': {
+      const top = d.top, ord = [1, 0, 2].filter(k => top[k]), H = [520, 430, 380];
+      h = `<div class="tbanner red" style="font-size:66px;margin:-40px 0 10px">🥴 LOS MÁS PEDOS DE LA NOCHE</div>
+        <div class="sub subbox" style="margin-bottom:24px">Según los shots que les tocaron · ¡pasen al frente! 🫵</div>
+        ${top.length ? `<div class="pedos">${ord.map(k => { const x = top[k], v = d.v[x.id];
+          return `<div class="pcol enter" style="--d:${(2 - k) * .6}s"><div class="pfwrap">${k === 0 ? `<span class="bwrap"><span class="burst" style="--bs:640px"></span>${F(x.id, 'f300')}</span>` : F(x.id, 'f220')}${v ? `<div class="stamp ${v}">${v === 'si' ? 'CERTIFICADO<br>PEDO 🥴' : 'SE HACE<br>😇'}</div>` : ''}</div>
+            <div class="pnm">${esc(P(x.id).name)}</div><div class="pco">${esc(P(x.id).company)}</div>
+            <div class="pblk" style="height:${H[k] - 250}px"><b>${k + 1}°</b><span>🥃 ${x.n} shot${x.n === 1 ? '' : 's'}</span></div></div>`; }).join('')}</div>`
+        : '<div class="t-title neontxt">Nadie tomó… ¿qué pasó? 🤨</div>'}`;
+      if (Object.values(d.v).includes('si')) ex = '<div class="confetti" data-k="small"></div>';
       break;
     }
     case 'r1q': case 'r1res': case 'r1rev': {
@@ -462,7 +485,7 @@ function live() {
   if (left === 0 && lastTick === 1) { lastTick = 0; S.sfx('tiempo'); }
   const d = st.d, t = st.step.type;
   const set = (id, v) => { const e = $('#' + id); if (e) e.textContent = v; };
-  if (t === 'r1q' || t === 'dato') set('ansd', d.answered);
+  if (t === 'r1q') set('ansd', d.answered);
   fcarTick();
   if (t === 'r2pair') set('found', d.found);
   if (t === 'r4q') set('ansd', d.answered);
@@ -513,7 +536,7 @@ function sounds() {
   const t = st.step.type, id = st.step.id;
   if (id !== lastStep) {
     lastStep = id; S.sfxStop(4);
-    const SND = { dato: 'pop', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'entrada', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
+    const SND = { dato: 'pop', pedos: 'redoble', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'entrada', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
     if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
     const hasJ = t === 'title' && roleFiles(st.step.round).length;
     if (SND[t] && !hasJ) S.sfx(SND[t]);
