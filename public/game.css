@@ -1,0 +1,51 @@
+/* Componentes del juego (cel, pantalla y control) */
+.face{width:56px;height:56px;border-radius:50%;object-fit:cover;display:inline-block;background:#2a1747;border:3px solid var(--fc,var(--pink));box-shadow:0 0 12px color-mix(in srgb,var(--fc,var(--pink)) 70%,transparent);flex:none}
+.face.ph{display:inline-grid;place-items:center;font-family:var(--display);color:#fff;font-size:22px}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;
+  background:linear-gradient(180deg,rgba(5,3,11,.92),rgba(5,3,11,.6) 70%,transparent)}
+.topbar .mini{height:34px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 3px;border-radius:99px;background:rgba(0,0,0,.55);border:2px solid var(--acc,var(--yellow));
+  font-family:var(--display);font-size:16px;color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--acc,var(--yellow)) 55%,transparent);white-space:nowrap}
+.pill img{height:20px}
+.tbar{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--yellow),var(--red));background-size:300% 100%;box-shadow:0 0 12px var(--yellow);transition:width .25s linear}
+.big-n{font-family:var(--display);font-size:64px;line-height:1;text-align:center}
+.opt{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;margin:10px 0;border-radius:20px;cursor:pointer;color:#fff;font:inherit;font-size:19px;text-align:left;
+  background:rgba(0,0,0,.5);border:2px solid color-mix(in srgb,var(--acc) 45%,#2a1a44);transition:transform .08s,border-color .2s,box-shadow .2s}
+.opt:active{transform:scale(.97)}
+.opt.sel{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent),0 0 22px color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 14%,rgba(0,0,0,.5))}
+.opt.dim{opacity:.35}
+.opt .face{width:58px;height:58px}
+.opt small{display:block;color:var(--muted);font-size:14px}
+.grid-faces{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chip{display:flex;flex-direction:column;align-items:center;gap:4px;width:74px;font-size:13px;text-align:center;line-height:1.1}
+.chip .face{width:58px;height:58px}
+.center{text-align:center}
+.mt{margin-top:14px}
+.hero-img{display:block;margin:0 auto;max-width:78%;max-height:34vh}
+.ico{height:1.2em;vertical-align:-.25em}
+.card-solid{background:rgba(0,0,0,.5);border:2px solid color-mix(in srgb,var(--acc) 40%,#2a1a44);border-radius:18px;padding:14px 16px}
+.waiting{font-family:var(--display);color:var(--muted);text-align:center;margin-top:10px;animation:pulse 1.2s infinite alternate}
+/* modal del celular */
+.modal{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;
+  background:radial-gradient(circle at 50% 30%,rgba(120,0,40,.94),rgba(10,0,10,.97));animation:fade .3s}
+.modal.ok{background:radial-gradient(circle at 50% 30%,rgba(10,90,40,.94),rgba(0,10,5,.97))}
+.modal h1{font-family:var(--title);font-size:46px;margin:0 0 10px}
+.choice{display:flex;align-items:center;gap:14px;width:100%;max-width:380px;margin:9px 0;padding:14px 18px;border-radius:22px;font:inherit;font-size:21px;color:#fff;text-align:left;cursor:pointer;
+  background:rgba(0,0,0,.45);border:2px solid var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.choice img{height:50px;width:50px;object-fit:contain}
+.choice:active{transform:scale(.97)}
+.flash{position:fixed;inset:0;z-index:45;display:grid;place-items:center;pointer-events:none;animation:flashout 3s forwards}
+.flash b{font-family:var(--title);font-size:72px;color:#fff;text-shadow:0 0 20px var(--yellow),0 0 50px var(--pink)}
+@keyframes flashout{0%{background:rgba(255,216,61,.5)}10%{background:rgba(255,43,214,.25)}80%{opacity:1}100%{opacity:0}}
+.picker{position:fixed;inset:0;z-index:42;background:rgba(5,3,11,.97);display:flex;flex-direction:column;padding:16px}
+.picker .list{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 2px}
+.picker .chip{width:auto;background:rgba(255,255,255,.04);border:2px solid transparent;border-radius:16px;padding:8px 4px;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.ticket{position:relative;width:min(80vw,340px);aspect-ratio:900/391;margin:8px auto;background:url(/assets/boleto.webp) center/contain no-repeat;display:grid;place-items:center;
+  font-family:var(--display);font-size:42px;color:var(--yellow);text-shadow:0 0 14px var(--yellow);padding-right:18%}
+.ticket.won{filter:drop-shadow(0 0 20px var(--lime)) hue-rotate(60deg)}
+.paused-ov{position:fixed;inset:0;z-index:38;display:grid;place-items:center;background:rgba(5,3,11,.86);text-align:center}
+.face.xl{width:140px;height:140px;border-width:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.confetti{position:fixed;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:url(/assets/confeti.webp) center/contain no-repeat;pointer-events:none;z-index:30;animation:burst 3.2s ease-out both}
+@keyframes burst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1.1) rotate(8deg)}}

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pantalla · La Gran Peda Corporativa 2026</title>
+<link rel="stylesheet" href="/neon.css">
+<link rel="stylesheet" href="/game.css">
+<style>
+html,body{height:100%;overflow:hidden;background:#05030b}
+body{background-image:url(/assets/bg-pantalla.webp)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;font-size:34px}
+.hdr{position:absolute;top:26px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.hdr .mini{height:96px}
+.hdr .pill{font-size:30px;padding:10px 24px 6px;gap:12px}
+.hdr .pill img{height:40px}
+.main{position:absolute;inset:150px 70px 60px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.t-title{font-family:var(--title);font-size:84px;line-height:1.05;text-align:center;margin:0 0 20px}
+.sub{font-size:40px;text-align:center;color:#fff;max-width:1500px}
+.face{--fc:var(--pink)}
+.f80{width:80px;height:80px}.f110{width:110px;height:110px;border-width:4px}.f150{width:150px;height:150px;border-width:5px}.f220{width:220px;height:220px;border-width:6px}.f300{width:300px;height:300px;border-width:7px}
+.box{position:relative;background:rgba(10,4,24,.82);border:3px solid color-mix(in srgb,var(--acc) 60%,transparent);border-radius:36px;padding:34px 44px;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent),0 0 40px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 0 40px color-mix(in srgb,var(--acc) 15%,transparent)}
+.row2{display:flex;gap:50px;align-items:center;justify-content:center;width:100%}
+.timer{position:absolute;right:70px;bottom:50px;width:170px;height:170px;display:grid;place-items:center;z-index:6}
+.timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.timer b{font-family:var(--display);font-size:64px;color:#fff;text-shadow:0 0 18px var(--acc)}
+.counter{position:absolute;left:70px;bottom:60px;font-family:var(--display);font-size:34px;color:var(--muted);z-index:6}
+.counter b{color:#fff;font-size:46px}
+.optg{display:grid;grid-template-columns:1fr 1fr;gap:26px;width:820px}
+.op{display:flex;align-items:center;gap:22px;padding:18px 24px;border-radius:28px;background:rgba(0,0,0,.55);border:3px solid color-mix(in srgb,var(--acc) 45%,#2a1a44);position:relative;overflow:hidden;transition:all .6s}
+.op .nm{font-family:var(--display);font-size:32px;line-height:1.05}
+.op .co{font-size:22px;color:var(--muted)}
+.op .bar{position:absolute;left:0;bottom:0;height:10px;background:var(--acc);box-shadow:0 0 18px var(--acc);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.op .cnt{margin-left:auto;font-family:var(--display);font-size:46px;color:var(--acc)}
+.op.win{border-color:var(--lime);box-shadow:0 0 40px var(--lime);transform:scale(1.06)}
+.op.lose{opacity:.3;filter:grayscale(.7)}
+.chisme{width:900px;font-size:42px;line-height:1.3}
+.chisme .q{font-family:var(--display);color:var(--acc);font-size:34px;margin-bottom:14px}
+.wall{display:flex;gap:26px;justify-content:center;width:100%}
+.wcol{flex:1;max-width:330px;text-align:center}
+.wcol .clogo{height:62px;max-width:300px;object-fit:contain;margin-bottom:14px}
+.wcol .faces{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.wcol .face{width:70px;height:70px;animation:pop .5s}
+.qtext{font-family:var(--display);font-size:48px;line-height:1.1;color:#fff;text-shadow:0 0 14px var(--acc),0 3px 0 rgba(0,0,0,.6);max-width:1350px}
+.qr{width:330px;height:330px;padding:18px;border-radius:30px;background:rgba(0,0,0,.6);border:3px solid var(--cyan);box-shadow:0 0 40px var(--cyan)}
+.lb{width:1250px}
+.lbrow{display:flex;align-items:center;gap:20px;padding:5px 22px;margin:5px 0;border-radius:22px;background:rgba(0,0,0,.55);border:2px solid rgba(176,107,255,.35);opacity:0;animation:slidein .5s forwards}
+.lbrow .pos{font-family:var(--display);font-size:40px;width:70px;text-align:center;color:var(--yellow)}
+.lbrow .nm{font-family:var(--display);font-size:30px;flex:1;line-height:1.1}
+.lbrow .face{width:62px;height:62px;border-width:3px}
+.lbrow .nm small{font-family:var(--body);font-size:20px;color:var(--muted);display:block}
+.lbrow .pts{font-family:var(--display);font-size:42px;color:#fff}
+.lbrow .mv{width:90px;text-align:center;font-family:var(--display);font-size:26px}
+.lbrow.top1{border-color:var(--yellow);box-shadow:0 0 26px rgba(255,216,61,.6)}
+@keyframes slidein{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
+.wheel{position:relative;width:640px;height:640px}
+.wheel img.w{width:100%;height:100%;transition:transform 5s cubic-bezier(.12,.8,.18,1)}
+.wheel img.ar{position:absolute;top:-58px;left:50%;width:110px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 6px 10px #000)}
+.reto-card{font-family:var(--display);font-size:54px;line-height:1.15;text-align:center;max-width:900px}
+.board{width:1100px}
+.ans{display:flex;align-items:center;height:78px;margin:9px 0;border-radius:20px;background:linear-gradient(180deg,#1a3cff,#0a1a8a);border:4px solid #ffd83d;box-shadow:0 0 24px rgba(255,216,61,.5);font-family:var(--display);font-size:42px;color:#fff;overflow:hidden}
+.ans .k{width:80px;height:100%;display:grid;place-items:center;background:#ffd83d;color:#0a1a8a}
+.ans .a{flex:1;padding:0 26px}
+.ans .n{width:120px;height:100%;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#ffd83d}
+.ans.hid .a{color:transparent}
+.ans.on{animation:flip .6s}
+@keyframes flip{from{transform:rotateX(90deg)}to{transform:none}}
+.team{width:300px;text-align:center;padding:20px;border-radius:28px;border:4px solid var(--tc);background:rgba(0,0,0,.6);box-shadow:0 0 30px var(--tc)}
+.team .tn{font-family:var(--display);font-size:34px;color:var(--tc)}
+.team .sc{font-family:var(--display);font-size:96px;line-height:1}
+.team.ctrl{transform:scale(1.07)}
+.strikes{display:flex;gap:16px;justify-content:center;height:96px;margin-top:6px}
+.strikes img{height:92px}
+.bigx{position:fixed;inset:0;display:grid;place-items:center;z-index:20;pointer-events:none}
+.bigx img{width:560px;animation:xpop 1.1s forwards}
+@keyframes xpop{0%{transform:scale(.2);opacity:0}20%{transform:scale(1.1);opacity:1}80%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+.prod{width:520px;height:520px;object-fit:contain;filter:drop-shadow(0 0 40px rgba(255,216,61,.35))}
+.prod.sq{border-radius:40px;box-shadow:0 0 50px rgba(34,230,255,.4)}
+.pe{font-size:300px;line-height:1}
+.price{font-family:var(--display);font-size:150px;line-height:1}
+.teams5{display:flex;gap:22px;justify-content:center;width:100%}
+.t5{flex:1;max-width:340px;text-align:center;padding:18px;border-radius:26px;border:3px solid var(--tc);background:rgba(0,0,0,.6);box-shadow:0 0 24px var(--tc)}
+.t5 img.p{width:100%;aspect-ratio:1;object-fit:cover;border-radius:20px}
+.t5 .tn{font-family:var(--display);font-size:28px;color:var(--tc);margin:8px 0}
+.t5 .faces{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.t5 .face{width:46px;height:46px;border-width:2px}
+.vbar{height:26px;border-radius:13px;background:var(--tc);box-shadow:0 0 18px var(--tc);transition:width 1.4s cubic-bezier(.2,.8,.2,1);margin-top:10px}
+.duel{display:flex;gap:40px;justify-content:center}
+.duel .c{text-align:center;width:300px}
+.duel .c .nm{font-family:var(--display);font-size:34px;margin-top:10px}
+.duel .c .bt{font-family:var(--display);font-size:30px;color:var(--yellow)}
+.duel .c.win .face{border-color:var(--lime);box-shadow:0 0 60px var(--lime)}
+.duel .c.lose{opacity:.3}
+.pod{display:flex;align-items:flex-end;gap:40px;justify-content:center}
+.pod .s{text-align:center;width:360px}
+.pod .s .blk{border-radius:24px 24px 0 0;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 40%,#000));display:grid;place-items:center;font-family:var(--display);font-size:90px;color:#111}
+.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center}
+.salud{background:radial-gradient(circle,rgba(255,216,61,.35),rgba(5,3,11,.9));animation:flashout 4s forwards}
+.salud b{font-family:var(--title);font-size:220px;line-height:1}
+.unlock{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(5,3,11,.92);cursor:pointer;text-align:center}
+.env{font-size:230px;animation:float 1.6s infinite}
+.roll{font-family:var(--display);font-size:220px;color:var(--yellow);text-shadow:0 0 40px var(--yellow)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="hdr"><img class="mini glowpulse" src="/assets/logo-mini.webp" alt=""><div class="row" style="flex:0 0 auto;gap:16px"><span class="pill" id="drinks"><img src="/assets/ic-cerveza.webp">0 tragos</span><span class="pill" id="online" style="--acc:var(--cyan)"><img src="/assets/ic-personas.webp">0</span></div></div>
+  <div class="main" id="main"></div>
+  <div id="extra"></div>
+</div>
+<div id="ov"></div>
+<div class="unlock" id="unlock"><div><img src="/assets/logo.webp" style="width:560px"><h2 class="display t-pink" style="font-size:60px">Toca para empezar con sonido 🔊</h2></div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared.js"></script>
+<script>
+const { $, esc, face, nm, P } = S;
+const main = $('#main'), extra = $('#extra'), ov = $('#ov'), stage = $('#stage');
+S.bg({ sparks: 30, fly: 8 });
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+$('#unlock').onclick = () => { S.audioOn(); $('#unlock').remove(); document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); };
+addEventListener('keydown', e => { if (e.key === 'm') S.muted = !S.muted; if (e.key === 'f') document.documentElement.requestFullscreen(); });
+
+const THEME = { lobby: 't-pink', r1: 't-pink', r2: 't-orange', r3: 't-blue', r4: 't-yellow', r5: 't-cyan', r6: 't-red', fin: 't-violet' };
+const RULES = {
+  r1: 'Leemos un chisme real de alguien de aquí. Adivina de quién es desde tu cel.',
+  r2: 'Te toca una pareja de otra empresa. Encuéntrense y cuéntense su vida en 5 minutos.',
+  r3: '4 equipos. Adivinen las respuestas más populares de la encuesta.',
+  r4: '¿Cuánto cuesta? Escribe tu precio en el cel. El que más se acerque, gana.',
+  r5: 'Cada equipo vende un producto absurdo. El público vota por el mejor pitch.',
+  r6: 'Duelos en vivo. Apuesta quién gana: si fallas, tomas.',
+};
+let st = null, lastKey = '', lastStep = '', lastFx = 0, lastSalud = 0, lastSpin = 0, lastTick = -1, lastRaffle = 0;
+const theme = r => THEME[r || 'lobby'];
+const logoR = (r, w = 560) => r === 'r3' ? `<span class="ching" style="width:${w}px"><img src="/assets/logo-r3.webp"><span class="n">${st.chingones}</span></span>` : `<img src="/assets/logo-${r}.webp" style="width:${w}px">`;
+const prodImg = (p, cls = 'prod') => `<img class="${cls}" src="/assets/prod-${esc(p.id)}.webp" onerror="this.outerHTML='<div class=pe>${p.emoji || '🎁'}</div>'">`;
+const sharkImg = (p, cls = 'prod sq') => `<img class="${cls}" src="/assets/shark-${esc(p.id)}.webp" onerror="this.outerHTML='<div class=pe>${p.emoji || '💨'}</div>'">`;
+const fc = id => `style="--fc:${S.CO[P(id).company] || '#ff2bd6'}"`;
+const F = (id, c = 'f110') => face(id, c).replace('<img', `<img ${fc(id)}`).replace('<span class="face', `<span ${fc(id)} class="face`);
+
+S.connect(() => ({ role: 'screen' }), s => { st = s; onState(); });
+
+function onState() {
+  $('#drinks').innerHTML = `<img src="/assets/ic-cerveza.webp">${st.drinks} tragos`;
+  $('#online').innerHTML = `<img src="/assets/ic-personas.webp">${st.active}`;
+  sounds();
+  overlays();
+  const key = keyOf();
+  if (key !== lastKey) { lastKey = key; render(); }
+  live();
+}
+function keyOf() {
+  const d = st.d, t = st.step.type;
+  let k = st.step.id + '|' + st.paused + '|' + !!st.endsAt;
+  if (t === 'r1res' || t === 'r1rev') k += JSON.stringify(d.counts);
+  if (t === 'toma') k += d.list.length;
+  if (t === 'retos') k += JSON.stringify(d.spin) + d.ids.join();
+  if (t.startsWith('r2')) k += JSON.stringify(d.spot || '') + (d.pairs ? d.pairs.length : 0);
+  if (t.startsWith('r3')) k += JSON.stringify(d.match || '') + (d.teams ? d.teams.length : 0) + JSON.stringify(d.answers || '');
+  if (t === 'r4rev') k += JSON.stringify(d.gift);
+  if (t.startsWith('r5')) k += JSON.stringify(d.res || '') + (d.teams ? 1 : 0);
+  if (t.startsWith('r6')) k += JSON.stringify(d.duel || '');
+  if (t === 'r6bet' || t === 'r6play' || t === 'r6res') k += '';
+  if (t === 'raffle') k += JSON.stringify(d.spin) + d.drawn.length;
+  return k;
+}
+
+function render() {
+  const t = st.step.type, d = st.d, r = st.step.round;
+  let h = '', ex = '';
+  stage.className = theme(r);
+  switch (t) {
+    case 'lobby': {
+      const by = {}; Object.keys(S.COLOGO).forEach(c => by[c] = []);
+      d.ids.forEach(id => (by[P(id).company] = by[P(id).company] || []).push(id));
+      h = `<div class="row2" style="margin-top:-40px"><img src="/assets/logo.webp" class="float" style="width:560px">
+        <div class="box center" style="--acc:var(--cyan)"><img class="qr" src="/qr.svg?u=${encodeURIComponent(location.origin)}"><div class="t-title neontxt t-cyan" style="font-size:54px;margin:18px 0 4px">Entra desde tu cel</div><div class="sub" style="font-size:36px">${esc(location.host)}</div></div></div>
+        <div class="wall" style="margin-top:30px">${Object.entries(by).map(([c, ids]) => `<div class="wcol"><img class="clogo" src="/assets/emp-${S.COLOGO[c] || 'kritech'}.webp"><div class="faces" data-co="${esc(c)}">${ids.map(id => F(id, '').replace('class="face', `data-id="${esc(id)}" class="face`)).join('')}</div></div>`).join('')}</div>`;
+      break;
+    }
+    case 'title':
+      h = `<div class="pop">${logoR(r, 600)}</div><div class="t-title neontxt" style="margin-top:10px">Ronda ${st.rounds[r].n}</div><div class="sub">${RULES[r]}</div>`; break;
+    case 'r1q': case 'r1res': case 'r1rev': {
+      if (d.missing) { h = `<div class="t-title neontxt">Pregunta en preparación</div>`; break; }
+      const tot = Object.values(d.counts || {}).reduce((a, b) => a + b, 0) || 1;
+      h = `<div class="row2"><div class="box chisme"><div class="q">¿De quién es este chisme? · ${st.step.i + 1}/${d.n}</div>“${esc(d.text)}”</div>
+        <div class="optg">${d.opts.map(o => {
+          const c = d.counts ? d.counts[o] : null, win = t === 'r1rev' && o === d.author, lose = t === 'r1rev' && o !== d.author;
+          return `<div class="op ${win ? 'win' : ''} ${lose ? 'lose' : ''}">${F(o, 'f110')}<div><div class="nm">${esc(nm(o))}</div><div class="co">${esc(P(o).company)}</div></div>${c != null ? `<div class="cnt">${Math.round(c / tot * 100)}%</div><div class="bar" style="width:${c / tot * 100}%"></div>` : ''}</div>`;
+        }).join('')}</div></div>`;
+      if (t === 'r1rev') ex = `<div class="confetti"></div>`;
+      break;
+    }
+    case 'toma': {
+      const ch = d.choice, n = Object.keys(ch).length;
+      h = `<img src="/assets/ic-cerveza.webp" style="height:150px" class="pop"><div class="t-title neontxt t-red">¡A tomar!</div>
+        ${d.list.length ? `<div class="grid-faces" style="max-width:1700px;gap:18px">${d.list.map(id => `<div class="chip" style="width:120px;font-size:22px">${F(id, 'f80')}${esc(nm(id))}<img data-ch="${esc(id)}" src="/assets/ic-crono.webp" style="height:44px;animation:pulse .7s infinite alternate"></div>`).join('')}</div>`
+        : '<div class="sub">¡Nadie! Esta vez se salvaron todos 😎</div>'}`;
+      ex = d.list.length ? `<div class="counter"><b id="tch">${n}</b> de ${d.list.length} ya eligieron</div>` : '';
+      break;
+    }
+    case 'retos': {
+      const sp = d.spin, k = sp ? sp.idx : 0, landed = sp && S.now() - sp.at > 5200;
+      const ang = sp ? 360 * 7 - (k * 36 + 18) + (d.respins * 360) : 0;
+      h = `<div class="row2"><div class="wheel"><img class="ar" src="/assets/flecha.webp"><img class="w" id="wheel" src="/assets/ruleta.webp" style="transform:rotate(${sp && !landed && S.now() - sp.at < 300 ? 0 : ang}deg)"></div>
+        <div class="box center" style="width:900px;--acc:var(--pink)">
+          ${landed ? `<div class="q" style="font-family:var(--display);color:var(--yellow);font-size:34px">El reto es…</div><div class="reto-card neontxt t-pink pop">${esc(d.retos[k])}</div>` : `<div class="t-title neontxt" style="font-size:64px">La ruleta de retos</div>`}
+          <div class="grid-faces" style="margin-top:24px;gap:14px">${d.ids.map(id => `<div class="chip" style="width:110px;font-size:20px">${F(id, 'f80')}${esc(nm(id))}</div>`).join('') || '<div class="sub" style="font-size:30px">Nadie eligió reto 😏</div>'}</div></div></div>`;
+      if (sp && !landed) setTimeout(() => { const w = $('#wheel'); if (w) w.style.transform = `rotate(${ang}deg)`; }, 60), setTimeout(() => { lastKey = ''; render(); S.sfx('reveal'); }, Math.max(0, 5200 - (S.now() - sp.at)));
+      break;
+    }
+    case 'rank': case 'podio': {
+      const rk = d.rank.slice(0, t === 'podio' ? 3 : 10);
+      if (t === 'podio') {
+        const ord = [1, 0, 2].filter(i => rk[i]);
+        h = `<div class="t-title neontxt t-yellow">¡Los campeones de la noche!</div><div class="pod">${ord.map(i => `<div class="s" style="--c:${['#ffd83d', '#d9e1ff', '#ff9f5a'][i]}">${i === 0 ? '<img src="/assets/ic-corona.webp" style="height:110px" class="float">' : ''}${F(rk[i].id, i === 0 ? 'f300' : 'f220')}<div class="nm" style="font-family:var(--display);font-size:40px;margin:10px 0">${esc(nm(rk[i].id))}</div><div class="blk" style="height:${[320, 220, 170][i]}px">${i + 1}</div></div>`).join('')}</div>`;
+        ex = '<div class="confetti"></div>';
+        break;
+      }
+      h = `<div class="t-title neontxt t-violet" style="font-size:54px;margin:-20px 0 4px">${d.round ? 'Así van después de la ronda ' + st.rounds[d.round].n : 'Ranking'}</div><div class="lb">${rk.map((x, i) => {
+        const prev = d.prev.indexOf(x.id), mv = prev < 0 ? '' : prev - i;
+        return `<div class="lbrow ${i === 0 ? 'top1' : ''}" style="animation-delay:${(rk.length - i) * .18}s"><div class="pos">${i + 1}</div>${F(x.id, 'f80')}<div class="nm">${esc(P(x.id).name)}<small>${esc(P(x.id).company)}${d.rs[x.id] ? ` · +${d.rs[x.id]} esta ronda` : ''}</small></div>
+          <div class="mv" style="color:${mv > 0 ? 'var(--lime)' : mv < 0 ? 'var(--red)' : 'var(--muted)'}">${mv === '' ? '' : mv > 0 ? '▲' + mv : mv < 0 ? '▼' + (-mv) : '•'}</div><div class="pts">${x.pts}</div></div>`;
+      }).join('')}</div>`;
+      break;
+    }
+    case 'r2pair':
+      h = `<div class="t-title neontxt">¡Encuentra a tu pareja!</div><div class="sub">Levanta tu cel: tu pareja tiene el mismo color y emoji</div>
+        <div class="grid-faces" style="margin-top:30px;max-width:1600px;gap:18px">${(d.pairs || []).map(p => `<div style="width:96px;height:96px;border-radius:50%;background:${p.color};box-shadow:0 0 26px ${p.color};display:grid;place-items:center;font-size:52px">${esc(p.emoji)}</div>`).join('')}</div>`;
+      ex = `<div class="counter"><b id="found">${d.found}</b> ya se encontraron</div>`;
+      break;
+    case 'r2talk':
+      h = `<div class="t-title neontxt">¡A platicar!</div><div class="price neontxt" id="bigt" style="font-size:220px"></div><div class="sub" id="turn"></div>
+        <div class="box mt center" style="width:1100px;--acc:var(--orange)"><div class="q" style="font-family:var(--display);color:var(--yellow);font-size:30px">Ideas para platicar</div><div id="gq" class="reto-card" style="font-size:46px"></div></div>`;
+      break;
+    case 'r2spot': {
+      const s = d.spot; if (!s) { h = '<div class="t-title neontxt">Sin parejas</div>'; break; }
+      const pr = d.pairs[s.pair], other = pr.ids.filter(x => x !== s.who);
+      h = `<div class="t-title neontxt" style="font-size:66px">¿Qué 3 cosas aprendiste de ${esc(other.map(nm).join(' y '))}?</div>
+        <div class="row2" style="gap:80px">${pr.ids.map(id => `<div class="center">${id === s.who ? '<img src="/assets/ic-micro.webp" style="height:90px" class="float"><br>' : ''}${F(id, id === s.who ? 'f300' : 'f220')}<div style="font-family:var(--display);font-size:40px;margin-top:12px">${esc(nm(id))}</div><div class="co" style="color:var(--muted)">${esc(P(id).company)}</div></div>`).join('')}</div>
+        ${s.ok != null ? `<img src="/assets/big-${s.ok ? 'ok' : 'x'}.webp" style="height:200px;margin-top:20px" class="pop">` : ''}`;
+      if (s.ok === true) ex = '<div class="confetti"></div>';
+      break;
+    }
+    case 'r3teams':
+      h = `<div class="t-title neontxt" style="font-size:66px">Los equipos</div><div class="row2" style="gap:24px;align-items:stretch">${(d.teams || []).map(T => `<div class="team" style="--tc:${T.color};width:410px"><div class="tn">${esc(T.name)}</div><div class="grid-faces mt" style="gap:8px">${T.ids.map(id => F(id, '')).join('')}</div></div>`).join('')}</div>`;
+      break;
+    case 'r3m': {
+      const M = d.match, A = d.teams[M.a], B = d.teams[M.b];
+      const tm = (T, k) => `<div class="team ${M.control === k ? 'ctrl' : ''}" style="--tc:${T.color}"><div class="tn">${esc(T.name)}</div><div class="sc">${M.pts[k] || 0}</div>${M.control === k ? '<div style="font-family:var(--display);color:var(--yellow);font-size:26px">▶ CONTROL</div>' : ''}${M.winner === k ? '<img src="/assets/ic-trofeo.webp" style="height:90px" class="pop">' : ''}</div>`;
+      h = `<div class="row" style="width:100%;justify-content:center;gap:22px;margin:-30px 0 6px">${logoR('r3', 150)}<div class="qtext" style="flex:0 1 auto">${d.final ? '<span style="color:var(--yellow)">🏆 GRAN FINAL</span><br>' : ''}${esc(d.q)}</div></div>
+        <div class="row2" style="align-items:flex-start;gap:40px">${tm(A, M.a)}<div class="board">${d.answers.map((x, k) => `<div class="ans ${x.a ? 'on' : 'hid'}"><div class="k">${k + 1}</div><div class="a">${esc(x.a || '·')}</div><div class="n">${x.n != null ? x.n : ''}</div></div>`).join('')}
+        <div class="strikes">${Array.from({ length: M.strikes }, () => '<img src="/assets/big-x.webp">').join('')}</div></div>${tm(B, M.b)}</div>`;
+      if (M.winner != null) ex = '<div class="confetti"></div>';
+      break;
+    }
+    case 'r4q': case 'r4rev': {
+      if (d.missing) break;
+      const p = d.prod;
+      if (t === 'r4q') {
+        h = `<div class="row2">${prodImg(p)}<div class="box" style="width:900px;--acc:var(--yellow)"><div style="font-family:var(--display);color:var(--muted);font-size:30px">Producto ${st.step.i + 1} de ${d.n}</div><div class="t-title neontxt t-yellow" style="text-align:left;font-size:76px">${esc(p.name)}</div><div class="sub" style="text-align:left">${esc(p.desc || '')}</div><div class="t-title neontxt t-yellow" style="font-size:120px;margin-top:20px">$ ¿?</div></div></div>`;
+        ex = `<div class="counter"><b id="ansd">${d.answered}</b> de ${d.total} ya contestaron</div>`;
+      } else {
+        h = `<div class="row2">${prodImg(p)}<div class="box center" style="width:1000px;--acc:var(--yellow)"><div class="t-title neontxt t-yellow" style="font-size:60px">${esc(p.name)}</div>
+          <div class="price neontxt t-lime" id="pc">$0</div>
+          <div class="row2 mt" style="gap:30px">${(d.top || []).map((x, i) => `<div class="center">${F(x.id, i === 0 ? 'f150' : 'f110')}<div style="font-family:var(--display);font-size:${i ? 26 : 34}px">${i === 0 ? '🎯 ' : ''}${esc(nm(x.id))}</div><div style="color:var(--yellow)">${S.money(x.guess)}</div></div>`).join('')}
+          ${d.worst && d.top && d.top.length && d.worst.id !== d.top[0].id ? `<div class="center" style="margin-left:40px;opacity:.95"><div style="font-family:var(--display);color:var(--red);font-size:26px">El más perdido 🤡</div>${F(d.worst.id, 'f110')}<div style="font-family:var(--display);font-size:28px">${esc(nm(d.worst.id))}</div><div style="color:var(--red)">${S.money(d.worst.guess)}</div></div>` : ''}</div>
+          ${d.gift && d.gift.to ? `<div class="sub mt" style="font-size:32px">😈 ${esc(nm(d.gift.from))} le regaló un trago a <b>${esc(nm(d.gift.to))}</b></div>` : ''}</div></div>`;
+        setTimeout(() => countUp($('#pc'), p.price), 300);
+      }
+      break;
+    }
+    case 'r5teams': case 'r5prep': case 'r5vote': case 'r5res': {
+      const res = d.res || [], maxv = Math.max(1, ...res.map(x => x.v));
+      h = `<div class="row" style="justify-content:center;gap:20px;margin-bottom:16px">${logoR('r5', 200)}<div class="t-title neontxt t-cyan" style="font-size:62px;margin:0;flex:0 1 auto">${t === 'r5teams' ? 'Los equipos y sus productos' : t === 'r5prep' ? '¡A preparar el pitch!' : t === 'r5vote' ? '¡Voten desde su cel!' : 'Resultados'}</div></div>
+        <div class="teams5">${(d.teams || []).map((T, k) => { const pr = d.products[T.product] || {}; const v = res.find(x => x.t === k); return `<div class="t5" style="--tc:${T.color}">${sharkImg(pr, 'p')}<div class="tn">${esc(T.name)}</div><div style="font-family:var(--display);font-size:24px">${esc(pr.name || '')}</div>${t !== 'r5vote' && t !== 'r5res' ? `<div class="faces mt">${T.ids.map(id => F(id, '')).join('')}</div>` : ''}${t === 'r5res' ? `<div class="vbar" style="width:${(v ? v.v : 0) / maxv * 100}%"></div><div style="font-family:var(--display);font-size:40px">${v ? v.v : 0} votos</div>${res[0] && res[0].t === k ? '<img src="/assets/ic-trofeo.webp" style="height:80px" class="pop">' : ''}` : ''}</div>`; }).join('')}</div>`;
+      if (t === 'r5vote') ex = `<div class="counter"><b id="vt">${d.voted}</b> de ${d.total} ya votaron</div>`;
+      if (t === 'r5res') ex = '<div class="confetti"></div>';
+      break;
+    }
+    case 'r5pitch': {
+      const T = d.teams && d.teams[st.step.i]; if (!T) break; const pr = d.products[T.product] || {};
+      h = `<div class="row2">${sharkImg(pr)}<div class="box" style="width:900px;--acc:${T.color}"><div style="font-family:var(--display);font-size:36px;color:${T.color}">${esc(T.name)} presenta…</div><div class="t-title neontxt t-cyan" style="text-align:left;font-size:80px">${esc(pr.name || '')}</div><div class="sub" style="text-align:left">${esc(pr.desc || '')}</div><div class="grid-faces mt" style="justify-content:flex-start">${T.ids.map(id => F(id, 'f80')).join('')}</div></div></div>`;
+      break;
+    }
+    case 'r6pick': case 'r6bet': case 'r6play': case 'r6res': {
+      const D = d.duel; if (!D) break; const tot = d.betTotal || 1, showW = t === 'r6play' || t === 'r6res';
+      h = `<div class="row" style="justify-content:center;gap:24px;margin-top:-30px">${logoR('r6', 170)}<div style="flex:0 1 auto;max-width:1200px"><div class="t-title neontxt t-red" style="font-size:64px;margin:0;text-align:left">${esc(D.ch ? D.ch.emoji + ' ' + D.ch.name : '')}</div><div class="sub" style="text-align:left;font-size:32px">${esc(D.ch ? D.ch.desc : '')}</div></div></div>
+        <div class="duel" style="margin-top:26px;align-items:flex-end">${D.ids.map(id => `<div class="c ${showW && D.winner ? (D.winner === id ? 'win' : 'lose') : ''}">${showW && D.winner === id ? '<img src="/assets/ic-corona.webp" style="height:80px" class="float"><br>' : ''}${F(id, 'f220')}<div class="nm">${esc(nm(id))}</div>${t !== 'r6pick' ? `<div class="bt" data-bet="${esc(id)}">${Math.round((d.bets[id] || 0) / tot * 100)}% apuesta</div>` : ''}</div>`).join('')}</div>`;
+      if (t === 'r6pick') ex = `<div class="counter" style="font-size:40px">¡Al frente! Duelo ${D.n + 1} de 4</div>`;
+      if (t === 'r6bet') ex = `<div class="counter"><b id="bt">${d.betTotal}</b> ya apostaron</div>`;
+      if (t === 'r6res' && D.winner) ex = '<div class="confetti"></div>';
+      break;
+    }
+    case 'awvote':
+      h = `<img src="/assets/ic-trofeo.webp" style="height:150px" class="float"><div class="t-title neontxt t-yellow">Premios de la noche</div><div class="sub">Vota desde tu cel por quien se lo merece</div>
+        <div class="row2 mt" style="gap:26px">${d.awards.map(a => `<div class="box center" style="--acc:var(--yellow);width:380px;padding:26px"><div style="font-size:90px">${a.emoji}</div><div style="font-family:var(--display);font-size:32px">${esc(a.name)}</div></div>`).join('')}</div>`;
+      ex = `<div class="counter"><b id="awv">${d.voted}</b> ya votaron</div>`;
+      break;
+    case 'aw': {
+      const w = d.top && d.top[0];
+      h = `<div style="font-family:var(--display);color:var(--yellow);font-size:40px;letter-spacing:.1em">🏆 PREMIO A</div><div class="t-title neontxt t-yellow">${esc(d.award.emoji + ' ' + d.award.name)}</div>
+        <div id="awbox"><div class="env">✉️</div><div class="sub">Y el premio es para…</div></div>`;
+      setTimeout(() => { const b = $('#awbox'); if (!b || st.step.type !== 'aw') return; S.sfx('fanfare'); b.innerHTML = w ? `<div class="pop center">${F(w.id, 'f300')}<div class="t-title neontxt t-yellow" style="margin-top:14px">${esc(P(w.id).name)}</div><div class="sub">${w.n} votos</div></div>` : '<div class="sub">Nadie votó 😅</div>'; extra.innerHTML = '<div class="confetti"></div>'; }, 3200);
+      break;
+    }
+    case 'raffle': {
+      const sp = d.spin, done = sp && S.now() - sp.at > 4200;
+      const wins = d.drawn.filter(x => !sp || x.num !== sp.num || done);
+      h = `<div class="t-title neontxt t-yellow">🎟️ La gran rifa</div>
+        ${sp ? (done ? `<div class="pop center"><div class="ticket" style="width:640px;font-size:110px">${String(sp.num).padStart(3, '0')}</div>${F(sp.pid, 'f220')}<div class="t-title neontxt t-lime" style="margin-top:10px">¡${esc(P(sp.pid).name)}!</div></div>` : `<div class="roll" id="roll">000</div><div class="sub">Sacando boleto…</div>`)
+          : `<div class="sub">${d.total} boletos en la tómbola · revisa tus números en el cel</div><img src="/assets/ic-boleto.webp" style="height:260px" class="float mt">`}
+        ${wins.length ? `<div class="grid-faces mt" style="gap:14px">${wins.slice(-8).map(x => `<div class="chip" style="width:120px;font-size:20px">${F(x.pid, 'f80')}${String(x.num).padStart(3, '0')}</div>`).join('')}</div>` : ''}`;
+      if (sp && !done) { rollNums(); setTimeout(() => { lastKey = ''; render(); S.sfx('win'); extra.innerHTML = '<div class="confetti"></div>'; }, Math.max(0, 4200 - (S.now() - sp.at))); }
+      break;
+    }
+    case 'end': h = `<img src="/assets/logo.webp" style="width:720px" class="float"><div class="t-title neontxt">¡Gracias por jugar!</div>`; ex = '<div class="confetti"></div>'; break;
+  }
+  main.innerHTML = `<div class="fade" style="display:flex;flex-direction:column;align-items:center;width:100%">${h}</div>`;
+  extra.innerHTML = ex + (st.endsAt ? `<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(0,0,0,.6)" stroke="rgba(255,255,255,.12)" stroke-width="8"/><circle id="tr" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" style="filter:drop-shadow(0 0 6px var(--acc))"/></svg><b id="tn"></b></div>` : '');
+}
+
+function live() {
+  if (!st) return;
+  const left = S.left(st.endsAt), tn = $('#tn'), tr = $('#tr');
+  if (tn) { tn.textContent = left > 99 ? S.fmt(left) : left; tn.style.fontSize = left > 99 ? '44px' : ''; }
+  if (tr && st.timerSecs) tr.style.strokeDashoffset = 276.5 * (1 - left / st.timerSecs);
+  if (left != null && left <= 5 && left > 0 && left !== lastTick) { lastTick = left; S.sfx('tick'); }
+  if (left === 0 && lastTick === 1) { lastTick = 0; S.sfx('buzz'); }
+  const d = st.d, t = st.step.type;
+  const set = (id, v) => { const e = $('#' + id); if (e) e.textContent = v; };
+  if (t === 'r1q') set('ansd', d.answered);
+  if (t === 'r2pair') set('found', d.found);
+  if (t === 'r4q') set('ansd', d.answered);
+  if (t === 'r5vote') set('vt', d.voted);
+  if (t === 'r6bet') set('bt', d.betTotal);
+  if (t === 'awvote') set('awv', d.voted);
+  if (t === 'toma') {
+    set('tch', Object.keys(d.choice).length);
+    document.querySelectorAll('[data-ch]').forEach(img => { const c = d.choice[img.dataset.ch]; if (c && img.dataset.v !== c) { img.dataset.v = c; img.src = '/assets/ic-' + ({ trago: 'cerveza', reto: 'diana', agua: 'agua' })[c] + '.webp'; img.style.animation = 'pop .4s'; } });
+  }
+  if (t === 'lobby') {
+    d.ids.forEach(id => { if (document.querySelector(`.wall [data-id="${CSS.escape(id)}"]`)) return; const col = document.querySelector(`.wall [data-co="${CSS.escape(P(id).company)}"]`); if (col) { col.insertAdjacentHTML('beforeend', F(id, '').replace('class="face', `data-id="${esc(id)}" class="face`)); S.sfx('pop'); } });
+  }
+  if (t === 'r6bet' && d.duel) { const tot = d.betTotal || 1; document.querySelectorAll('[data-bet]').forEach(e => { e.textContent = Math.round((d.bets[e.dataset.bet] || 0) / tot * 100) + '% apuesta'; }); }
+  if (t === 'r1q' && !$('#ansd')) extra.insertAdjacentHTML('beforeend', `<div class="counter"><b id="ansd">${d.answered}</b> de ${d.total} ya contestaron</div>`);
+  if (t === 'r2talk') {
+    const half = left != null && left <= (st.timerSecs || 300) / 2;
+    set('bigt', S.fmt(left));
+    const turn = $('#turn'); if (turn) turn.innerHTML = left === 0 ? '¡Se acabó el tiempo!' : half ? '🔁 <b>¡CAMBIO!</b> Ahora habla la otra persona' : '🎤 Habla una persona… luego cambian';
+    const gq = $('#gq'); if (gq) { const k = Math.floor((S.now() / 1000) / 12) % d.guide.length; if (gq.dataset.k != k) { gq.dataset.k = k; gq.textContent = d.guide[k]; } }
+    if (half && !window._halfDone) { window._halfDone = st.step.id; S.sfx('buzz'); }
+  } else window._halfDone = false;
+}
+setInterval(live, 250);
+
+function countUp(el, to) { if (!el) return; S.sfx('drum'); const t0 = performance.now(), dur = 2000; const f = n => { const k = Math.min(1, (n - t0) / dur); el.textContent = S.money(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function rollNums() { S.sfx('drum'); const el = () => $('#roll'); const iv = setInterval(() => { const e = el(); if (!e) return clearInterval(iv); e.textContent = String(1 + Math.floor(Math.random() * Math.max(9, st.d.total))).padStart(3, '0'); }, 70); }
+
+function sounds() {
+  const t = st.step.type, id = st.step.id;
+  if (id !== lastStep) {
+    lastStep = id;
+    ({ title: 'fanfare', r1rev: 'reveal', toma: 'buzz', rank: 'whoosh', podio: 'win', r2pair: 'pop', r3teams: 'whoosh', r5res: 'win', r6res: 'win', r6pick: 'drum', r1q: 'whoosh', r4q: 'whoosh', aw: 'drum', lobby: '' })[t] && S.sfx(({ title: 'fanfare', r1rev: 'reveal', toma: 'buzz', rank: 'whoosh', podio: 'win', r2pair: 'pop', r3teams: 'whoosh', r5res: 'win', r6res: 'win', r6pick: 'drum', r1q: 'whoosh', r4q: 'whoosh', aw: 'drum' })[t]);
+  }
+  const M = st.d.match;
+  if (M && M.fx && M.fx.at !== lastFx) {
+    const fresh = S.now() - M.fx.at < 3000; lastFx = M.fx.at;
+    if (fresh) { S.sfx(M.fx.t); if (M.fx.t === 'x') { ov.insertAdjacentHTML('beforeend', '<div class="bigx"><img src="/assets/big-x.webp"></div>'); setTimeout(() => ov.querySelectorAll('.bigx').forEach(x => x.remove()), 1200); } }
+  }
+  const sp = st.d.spin;
+  if (t === 'retos' && sp && sp.at !== lastSpin) { lastSpin = sp.at; if (S.now() - sp.at < 2000) S.sfx('spin'); }
+  if (t === 'raffle' && sp && sp.at !== lastRaffle) { lastRaffle = sp.at; }
+}
+function overlays() {
+  const o = st.overlay;
+  if (o && o.t === 'salud' && o.at !== lastSalud && S.now() - o.at < 4000) {
+    lastSalud = o.at; S.sfx('salud');
+    ov.insertAdjacentHTML('beforeend', `<div class="overlay salud"><div><img src="/assets/ic-brindis.webp" style="height:300px" class="pop"><br><b class="neontxt t-yellow">¡SALUD!</b></div></div><div class="confetti"></div>`);
+    setTimeout(() => ov.querySelectorAll('.salud,.confetti').forEach(x => x.remove()), 4000);
+  }
+  let p = ov.querySelector('.pausa');
+  if (st.paused && !p) ov.insertAdjacentHTML('beforeend', `<div class="overlay pausa" style="background:rgba(5,3,11,.88)"><div><img src="/assets/logo.webp" style="width:600px" class="float"><div class="t-title neontxt">Intermedio</div><div class="sub">Ahorita regresamos 🍻</div></div></div>`);
+  if (!st.paused && p) p.remove();
+}
+</script>
+</body>
+</html>

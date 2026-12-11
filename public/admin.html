@@ -43,6 +43,10 @@ input.filter{max-width:260px}
     <button class="btn violet" id="bToggle">Registro…</button>
     <button class="btn" id="bBackup">Descargar respaldo</button>
     <button class="btn yellow" id="bChing">N° chingones</button>
+    <button class="btn lime" id="bLive">Juego en vivo…</button>
+    <button class="btn" id="bContent">Contenido del juego</button>
+    <a class="btn pink" href="/control" style="text-decoration:none">Control del show</a>
+    <a class="btn" href="/pantalla" target="_blank" style="text-decoration:none">Pantalla</a>
   </div>
   <div class="list" id="list"></div>
 </div>
@@ -70,6 +74,7 @@ function draw(){
   $('#stats').innerHTML = `<div class="stat"><b>${ps.length}</b>registrados</div><div class="stat"><b class="ok">${ps.filter(p=>p.complete).length}</b>completos</div>`
     + Object.entries(by).map(([c,n])=>`<div class="stat"><b>${n}</b>${esc(c)}</div>`).join('');
   $('#bToggle').textContent = data.settings.registrationOpen ? 'Cerrar registro' : 'Abrir registro';
+  $('#bLive').textContent = data.settings.live ? '🟢 Juego EN VIVO (apagar)' : '⚪ Encender juego en vivo';
   const q = $('#q').value.trim().toLowerCase();
   $('#list').innerHTML = ps.filter(p => !q || (p.name+' '+p.nick+' '+p.company).toLowerCase().includes(q)).map(p => {
     const miss = [];
@@ -151,6 +156,25 @@ $('#bChing').onclick = async () => {
   const n = prompt('Número para "N chingones dijeron" (los que contestaron la encuesta: ' + data.people.filter(p=>(p.survey||[]).filter(Boolean).length===4).length + ')', data.settings.chingones || 45);
   if (!n || !/^\d+$/.test(n)) return;
   data.settings = await api('/api/admin/settings', { method:'POST', body:JSON.stringify({ chingones: +n }) }); toast('Listo: ' + n + ' chingones dijeron');
+};
+$('#bLive').onclick = async () => {
+  if (!data.settings.live && !confirm('¿Encender el juego? Los links personales abrirán la app del juego en lugar del registro.')) return;
+  data.settings = await api('/api/admin/settings', { method:'POST', body:JSON.stringify({ live: !data.settings.live }) }); draw();
+};
+$('#bContent').onclick = async () => {
+  const c = await api('/api/admin/content');
+  const keys = [['r1','Ronda 1 · chismes (author = id de la persona, opts = 4 ids)'],['r3','Ronda 3 · tableros'],['r4','Ronda 4 · productos'],['r5','Ronda 5 · productos absurdos'],['r6','Ronda 6 · duelos'],['retos','Ruleta de retos (10)'],['guide','Guía de conversación'],['awards','Premios'],['roles','Papeles Shark Tank']];
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<h2>Contenido del juego</h2><select class="in" id="ck">${keys.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
+    <textarea class="out mt" id="cv" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn pink" id="cs">Guardar</button><button class="btn yellow" id="cg">Generar R1/R3 desde registros</button><button class="btn ghost" id="dClose">Cerrar</button></div>
+    <p class="small muted">IDs de personas: ${data.people.map(p=>esc(p.id)+'='+esc(p.name)).join(' · ')}</p>`;
+  dlg.showModal();
+  const load = () => $('#cv').value = JSON.stringify(c[$('#ck').value], null, 2);
+  $('#ck').onchange = load; load();
+  $('#dClose').onclick = () => dlg.close();
+  $('#cs').onclick = async () => { try { const v = JSON.parse($('#cv').value); const r = await api('/api/admin/content', { method:'POST', body: JSON.stringify({ [$('#ck').value]: v }) }); Object.assign(c, r); toast('Guardado ✅'); } catch(e){ toast('JSON inválido: ' + e.message); } };
+  $('#cg').onclick = async () => { const k = $('#ck').value === 'r3' ? 'r3' : 'r1'; if (!confirm('¿Generar ' + k.toUpperCase() + ' automáticamente? Reemplaza lo que hay.')) return; const r = await api('/api/admin/gen/' + k, { method:'POST' }); Object.assign(c, r); load(); toast('Generado ✅'); };
 };
 $('#bBackup').onclick = async () => {
   const j = await api('/api/admin/backup'); const a = document.createElement('a');

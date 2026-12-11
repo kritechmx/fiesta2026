@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07040f">
+<title>Control · La Gran Peda</title>
+<link rel="stylesheet" href="/neon.css">
+<link rel="stylesheet" href="/game.css">
+<style>
+body{font-size:17px;background-attachment:fixed}
+.wrap{max-width:720px;padding:10px 12px 120px}
+.sec{background:rgba(10,4,24,.86);border:2px solid rgba(176,107,255,.35);border-radius:20px;padding:14px 16px;margin:12px 0}
+.sec h3{font-family:var(--display);font-weight:400;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--yellow);margin:0 0 10px}
+.stepname{font-family:var(--display);font-size:26px;line-height:1.1}
+.script{font-size:21px;line-height:1.35;background:rgba(255,255,255,.04);border-left:4px solid var(--pink);padding:10px 14px;border-radius:10px}
+.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#05030b 70%,transparent)}
+.nextbar .btn{min-height:70px;font-size:24px}
+.nextbar .prev{flex:0 0 90px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sbtn{font:inherit;font-family:var(--display);font-size:16px;color:#fff;padding:12px 8px 10px;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.06);border:2px solid var(--c,rgba(176,107,255,.5));box-shadow:0 0 10px color-mix(in srgb,var(--c,#b06bff) 35%,transparent)}
+.sbtn:active{transform:scale(.96)}
+.sbtn.on{background:color-mix(in srgb,var(--c,#b06bff) 30%,transparent)}
+.ansrow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.ansrow .sbtn{flex:1;text-align:left;font-family:var(--body);font-size:18px}
+.mini-face{width:40px;height:40px}
+.plist{max-height:420px;overflow:auto}
+.prow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.prow .face{width:40px;height:40px;border-width:2px}
+.prow .nmx{flex:1;font-size:15px;line-height:1.15}
+.prow .sbtn{padding:6px 10px;font-size:13px}
+select.in{appearance:auto}
+.kpi{display:flex;gap:10px;flex-wrap:wrap}
+.kpi .pill{font-size:14px}
+.login{max-width:420px;margin:20vh auto;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="login panel t-cyan"><h2 class="display">Control del show</h2><p>Escribe tu código</p><input class="in" id="key" type="password" inputmode="text" autocomplete="off"><button class="btn mt" id="go">Entrar</button></div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared.js"></script>
+<script>
+const { $, esc, face, nm, P } = S;
+const app = $('#app');
+S.bg({ sparks: 8, fly: 0 });
+let key = localStorage.getItem('f26-ctl') || localStorage.getItem('f26-admin') || '';
+let role = null, st = null, lastKey = '', prize = '';
+function start() {
+  S.connect(() => ({ role: 'ctl', key }), s => { st = s; render(); }, r => {
+    if (!r || !r.ok) { localStorage.removeItem('f26-ctl'); key = ''; app.innerHTML = '<div class="login panel t-red"><h2 class="display">Código incorrecto</h2><button class="btn" onclick="location.reload()">Reintentar</button></div>'; return; }
+    role = r.role; localStorage.setItem('f26-ctl', key);
+  });
+}
+if (key) start();
+else { $('#go').onclick = () => { key = $('#key').value.trim(); if (key) { app.innerHTML = '<div class="waiting">Conectando…</div>'; start(); } }; }
+
+const RN = r => st.rounds[r] ? `R${st.rounds[r].n} · ${st.rounds[r].name}` : r === 'fin' ? 'Cierre' : '';
+function label(s) {
+  const L = { lobby: 'Bienvenida / lobby', title: 'Presentación de la ronda', r1q: 'Pregunta', r1res: 'Resultados de la votación', r1rev: 'Revelar quién fue', toma: '¡A tomar!', retos: 'Ruleta de retos', rank: 'Ranking',
+    r2pair: 'Encontrar pareja', r2talk: 'Plática (5 min)', r2spot: 'Pareja al frente', r3teams: 'Formar equipos', r3m: 'Enfrentamiento', r4q: 'Producto', r4rev: 'Precio real', r5teams: 'Equipos y productos', r5prep: 'Preparación (5 min)', r5pitch: 'Pitch del equipo', r5vote: 'Votación', r5res: 'Resultados',
+    r6pick: 'Elegir competidores', r6bet: 'Apuestas', r6play: '¡Duelo!', r6res: 'Ganador del duelo', awvote: 'Votación de premios', aw: 'Premio', podio: 'Podio final', raffle: 'Rifa', end: 'Fin' };
+  let n = L[s.type] || s.type;
+  if (['r1q', 'r1res', 'r1rev', 'r4q', 'r4rev'].includes(s.type)) n += ' ' + (s.i + 1);
+  if (s.type === 'r2spot') n += ' ' + (s.i + 1) + ' de 4';
+  if (s.type === 'r3m') n = ['Semifinal 1', 'Semifinal 2', 'Gran final'][s.i];
+  if (s.type.startsWith('r6')) n += ' · duelo ' + (s.i + 1);
+  if (s.type === 'r5pitch') n += ' ' + (s.i + 1) + ' de 5';
+  return n;
+}
+function script() {
+  const t = st.step.type, d = st.d, r = st.step.round;
+  switch (t) {
+    case 'lobby': return `¡Bienvenidos a <b>La Gran Peda Corporativa 2026</b>! Saquen su cel y entren a <b>fiesta.kritech.mx</b> (o a su link). Cuando estén todos, arrancamos.`;
+    case 'title': return ({ r1: '<b>Suelta el chisme.</b> Vamos a leer anécdotas reales de gente de aquí. Adivinen desde su cel de quién es. Los que fallen… toman 🍻',
+      r2: '<b>¿Y tú quién eres?</b> A cada quien le toca una pareja de otra empresa. Búsquenla con el color y emoji de su cel y platiquen 5 minutos.',
+      r3: '<b>' + st.chingones + ' chingones dijeron.</b> 4 equipos. Adivinen lo que más contestaron en la encuesta. Semifinales y gran final.',
+      r4: '<b>¡Atínale al precio!</b> Les enseño un producto y escriben en su cel cuánto creen que cuesta. El que más se acerque, gana.',
+      r5: '<b>Shark Tank: el vendedor de humo.</b> Cada equipo tiene que vender un producto absurdo. 5 minutos para preparar, 2 para vender.',
+      r6: '<b>¿A que no puedes?</b> Duelos en vivo. Los demás apuestan desde su cel quién gana. Si fallan… toman.' })[r];
+    case 'r1q': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lean el chisme en la pantalla. ¿De quién será? <b>Tienen 20 segundos.</b><br><span class="muted small">Respuesta: ${esc(P(d.author).name)}</span>`;
+    case 'r1res': return 'Así votaron… ¿quién creen que sea? 🤔';
+    case 'r1rev': return `¡Era <b>${esc(P(d.author).name)}</b>! ${esc(nm(d.author))}, cuéntanos rápido qué pasó 🎤`;
+    case 'toma': return d.list.length ? `Los que perdieron… <b>¡les toca!</b> En su cel eligen: trago, reto o vaso de agua en 10 segundos.` : 'Nadie perdió esta vez 😎 Sigan.';
+    case 'retos': return d.ids.length ? 'Los que eligieron reto, <b>¡pasen al frente!</b> Giren la ruleta 🎯 (1 cambio permitido).' : 'Nadie eligió reto. Sigan.';
+    case 'rank': return 'Así va la tabla… ¡cada punto es un boleto más para la rifa!';
+    case 'r2pair': return 'Cada quien tiene una pareja con el mismo <b>color y emoji</b> en su cel. ¡Levanten el cel y encuéntrense! Tienen 1 minuto.';
+    case 'r2talk': return 'Tienen <b>5 minutos</b>. Cuando suene a la mitad, cambian y habla el otro. En su cel hay ideas de qué preguntar.';
+    case 'r2spot': { const s = d.spot; if (!s) return ''; const o = d.pairs[s.pair].ids.filter(x => x !== s.who); return `Pasen al frente: <b>${esc(P(s.who).name)}</b> y ${o.map(x => esc(P(x).name)).join(' y ')}. ${esc(nm(s.who))}: dinos <b>3 cosas</b> que aprendiste de ${o.map(nm).join(' y ')}. ¿Le atinó?`; }
+    case 'r3teams': return 'Estos son los equipos. ¡Júntense! Cada equipo pase a su zona.';
+    case 'r3m': return `<b>${esc(d.q)}</b><br>Un representante de cada equipo al frente: el que diga la respuesta más alta se queda con el control. Después contestan por turnos. 3 errores y el otro equipo puede robar.`;
+    case 'r4q': return d.prod ? `¿Cuánto cuesta… <b>${esc(d.prod.name)}</b>? Escriban su precio. <span class="muted small">Real: ${S.money(d.prod.price)}</span>` : '';
+    case 'r4rev': return d.prod ? `El precio real es… <b>${S.money(d.prod.price)}</b>. ${d.top && d.top[0] ? `El más cerca: <b>${esc(P(d.top[0].id).name)}</b>, que ya puede regalar un trago 😈` : ''}` : '';
+    case 'r5teams': return 'Estos son los equipos con su producto. Cada quien ve su papel en el cel. ¡Júntense!';
+    case 'r5prep': return '<b>5 minutos</b> para preparar su pitch. Papeles: presentador, inventor, demostrador, cliente satisfecho y cerrador.';
+    case 'r5pitch': { const T = d.teams && d.teams[st.step.i]; return T ? `Equipo <b>${esc(T.name)}</b>, ¡tienen <b>2 minutos</b> para vender ${esc(d.products[T.product].name)}!` : ''; }
+    case 'r5vote': return '¡A votar desde el cel por el mejor pitch! No pueden votar por su equipo.';
+    case 'r5res': return 'Resultados… el ganador se lleva 5 puntos cada quien. Los 2 equipos con menos votos… ¡toman!';
+    case 'r6pick': return d.duel ? `Al frente: <b>${d.duel.ids.map(x => esc(P(x).name)).join(', ')}</b>. Duelo: <b>${esc(d.duel.ch.name)}</b>. ${esc(d.duel.ch.desc)}` : '';
+    case 'r6bet': return '¡Apuesten desde el cel quién gana! Tienen 25 segundos.';
+    case 'r6play': return '¡Arranca el duelo! Cuando termine, marca abajo quién ganó.';
+    case 'r6res': return 'Los que apostaron mal… ¡toman! 🍻';
+    case 'awvote': return 'Voten en su cel por los premios de la noche.';
+    case 'aw': return d.award ? `Y el premio a <b>${esc(d.award.name)}</b> es para…` : '';
+    case 'podio': return '¡Los 3 primeros lugares de la noche!';
+    case 'raffle': return `Hora de la rifa: ${d.total} boletos en la tómbola. Cada quien ve sus números en el cel.`;
+    case 'end': return '¡Gracias a todos! Lo que pasa en esta fiesta, se queda en esta fiesta 🤫';
+  }
+  return '';
+}
+
+function ctx() {
+  const t = st.step.type, d = st.d;
+  const b = (txt, a, c = '', on = false) => `<button class="sbtn ${on ? 'on' : ''}" style="${c ? '--c:' + c : ''}" data-a='${esc(JSON.stringify(a))}'>${txt}</button>`;
+  switch (t) {
+    case 'retos': return `<div class="g2">${b('🎯 Girar ruleta', { t: 'spin' }, 'var(--pink)')}${b('🔁 Cambiar reto' + (d.respins ? ' (usado)' : ''), { t: 'spin', re: true }, 'var(--yellow)')}</div>`;
+    case 'r2pair': return role === 'admin' ? `<div class="g2">${b('Rehacer parejas', { t: 'r2repair' }, 'var(--orange)')}</div>` : '';
+    case 'r2spot': { const s = d.spot; return `<div class="g3">${b('✅ Atinó', { t: 'r2ok', v: true }, 'var(--lime)', s && s.ok === true)}${b('❌ Falló', { t: 'r2ok', v: false }, 'var(--red)', s && s.ok === false)}${b('🔀 Otra pareja', { t: 'r2reroll' }, 'var(--cyan)')}</div>`; }
+    case 'r3teams': return role === 'admin' ? b('Rehacer equipos', { t: 'r3', v: 'reteams' }, 'var(--orange)') : '';
+    case 'r3m': {
+      const M = d.match, A = d.teams[M.a], B = d.teams[M.b];
+      return `<h3>Control</h3><div class="g2">${b(esc(A.name), { t: 'r3', v: 'control', team: M.a }, A.color, M.control === M.a)}${b(esc(B.name), { t: 'r3', v: 'control', team: M.b }, B.color, M.control === M.b)}</div>
+        <h3 class="mt">Respuestas (toca para revelar)</h3>${d.answers.map((x, k) => `<div class="ansrow"><button class="sbtn ${M.rev[k] ? 'on' : ''}" style="--c:var(--yellow)" data-a='${esc(JSON.stringify({ t: 'r3', v: 'reveal', k }))}'>${k + 1}. ${esc(x.a)} <b style="float:right">${x.n}</b></button></div>`).join('')}
+        <div class="g3 mt">${b('❌ Tache (' + M.strikes + ')', { t: 'r3', v: 'strike' }, 'var(--red)')}${b('↩️ Quitar tache', { t: 'r3', v: 'unstrike' })}${b('👀 Revelar todo', { t: 'r3', v: 'revealAll' }, 'var(--cyan)')}</div>
+        <h3 class="mt">Robo (tras 3 taches)</h3><div class="g2">${b('✅ Robó', { t: 'r3', v: 'steal', ok: true }, 'var(--lime)', M.steal === 'ok')}${b('❌ No robó', { t: 'r3', v: 'steal', ok: false }, 'var(--red)', M.steal === 'fail')}</div>
+        <h3 class="mt">¿Quién ganó? (${M.pts[M.a] || 0} vs ${M.pts[M.b] || 0})</h3><div class="g2">${b('🏆 ' + esc(A.name), { t: 'r3', v: 'winner', team: M.a }, A.color, M.winner === M.a)}${b('🏆 ' + esc(B.name), { t: 'r3', v: 'winner', team: M.b }, B.color, M.winner === M.b)}</div>`;
+    }
+    case 'r5teams': return role === 'admin' ? b('Rehacer equipos', { t: 'r5reteams' }, 'var(--orange)') : '';
+    case 'r6pick': case 'r6bet': return b('🔀 Elegir otros 4', { t: 'r6reroll' }, 'var(--cyan)');
+    case 'r6play': case 'r6res': return d.duel ? `<h3>¿Quién ganó?</h3><div class="g2">${d.duel.ids.map(id => `<button class="sbtn ${d.duel.winner === id ? 'on' : ''}" style="--c:var(--lime);display:flex;align-items:center;gap:8px" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>${face(id, 'mini-face')}${esc(nm(id))}</button>`).join('')}</div>` : '';
+    case 'raffle': return `<input class="in" id="prize" placeholder="Premio (opcional)" value="${esc(prize)}"><div class="g2 mt">${b('🎟️ Sacar boleto', { t: 'draw' }, 'var(--yellow)')}${role === 'admin' ? b('↩️ Deshacer último', { t: 'undraw' }, 'var(--red)') : ''}</div>
+      <div class="mt small">${d.drawn.map(x => `#${String(x.num).padStart(3, '0')} · ${esc(P(x.pid).name)}${x.prize ? ' · ' + esc(x.prize) : ''}`).join('<br>')}</div>`;
+  }
+  return '';
+}
+
+function adminPanel() {
+  if (role !== 'admin') return '';
+  const people = Object.values(S.people).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  return `<div class="sec"><h3>Ir a cualquier paso</h3><select class="in" id="jump">${st.plan.map((s, k) => `<option value="${k}" ${k === st.idx ? 'selected' : ''}>${k + 1}. ${esc(RN(s.round) ? RN(s.round) + ' · ' : '')}${esc(label({ type: s.type, i: +String(s.id).split(':')[1] || 0 }))}</option>`).join('')}</select></div>
+    <div class="sec"><h3>Admin</h3><div class="g3">
+      <button class="sbtn" data-a='{"t":"drinks","v":1}'>🍻 +1</button><button class="sbtn" data-a='{"t":"drinks","v":-1}'>🍻 −1</button><button class="sbtn" id="regen1">Regenerar R1</button>
+      <button class="sbtn" id="regen3">Regenerar R3</button><button class="sbtn" id="rround" style="--c:var(--orange)">Reiniciar ronda…</button><button class="sbtn" id="rgame" style="--c:var(--red)">Borrar todo…</button></div>
+      <p class="small muted mt">Registro, contenido y PINs: <a href="/admin" style="color:var(--cyan)">/admin</a> · Pantalla: <a href="/pantalla" target="_blank" style="color:var(--cyan)">/pantalla</a></p></div>
+    <div class="sec"><h3>Personas (${people.length})</h3><input class="in" id="pq" placeholder="Buscar…" value="${esc(window._pq || '')}"><div class="plist mt" id="plist">${people.filter(p => !window._pq || (p.name + ' ' + (p.nick || '')).toLowerCase().includes(window._pq.toLowerCase())).map(p => `<div class="prow">${face(p.id)}<div class="nmx">${esc(p.name)}<br><span class="muted">${esc(p.company)}</span></div>
+      <button class="sbtn" data-a='${esc(JSON.stringify({ t: 'score', pid: p.id, v: 1 }))}'>+1</button><button class="sbtn" data-a='${esc(JSON.stringify({ t: 'score', pid: p.id, v: -1 }))}'>−1</button>
+      <button class="sbtn" style="--c:var(--red)" data-a='${esc(JSON.stringify({ t: 'gone', pid: p.id, v: true }))}'>Se fue</button><button class="sbtn" style="--c:var(--lime)" data-a='${esc(JSON.stringify({ t: 'gone', pid: p.id, v: false }))}'>Está</button></div>`).join('')}</div></div>`;
+}
+
+function render() {
+  if (!st || !role) return;
+  const t = st.step.type, left = S.left(st.endsAt);
+  const d = st.d;
+  const k = JSON.stringify([st.idx, st.paused, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length]);
+  if (k === lastKey) return tick(); lastKey = k;
+  const focus = document.activeElement && document.activeElement.id;
+  app.innerHTML = `
+    <div class="row" style="align-items:center"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><div class="kpi" style="justify-content:flex-end"><span class="pill">${role === 'admin' ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span><span class="pill" style="--acc:var(--pink)">🍻 ${st.drinks}</span></div></div>
+    <div class="sec ${({ r1: 't-pink', r2: 't-orange', r3: 't-blue', r4: 't-yellow', r5: 't-cyan', r6: 't-red', fin: 't-violet' })[st.step.round] || 't-pink'}" style="border-color:var(--acc)">
+      <div class="muted small">${st.idx + 1}/${st.total} · ${esc(RN(st.step.round))}</div><div class="stepname">${esc(label(st.step))}</div>
+      ${st.endsAt ? `<div class="tbar"><i id="tb"></i></div>` : ''}<div class="row small" style="margin-top:4px"><span id="tl" class="muted"></span></div>
+      <div class="script mt">${script()}</div><div class="small mt" id="livec" style="color:var(--yellow);font-family:var(--display)"></div>
+    </div>
+    ${ctx() ? `<div class="sec">${ctx()}</div>` : ''}
+    <div class="sec"><div class="g3"><button class="sbtn" style="--c:var(--yellow)" data-a='{"t":"salud"}'>🍻 ¡SALUD!</button><button class="sbtn ${st.paused ? 'on' : ''}" style="--c:var(--cyan)" data-a='{"t":"pause"}'>${st.paused ? '▶️ Seguir' : '⏸ Pausa'}</button>
+      <button class="sbtn" data-a='{"t":"timer","v":"add"}'>⏱ +30 s</button><button class="sbtn" data-a='{"t":"timer","v":"stop"}'>⏹ Parar tiempo</button><button class="sbtn" data-a='{"t":"timer","v":"restart"}'>🔄 Reiniciar tiempo</button></div></div>
+    ${adminPanel()}
+    <div class="nextbar"><button class="btn ghost prev" id="prev">‹</button><button class="btn lime" id="next">Siguiente ›</button></div>`;
+  bind();
+  if (focus === 'pq') { const e = $('#pq'); e.focus(); e.setSelectionRange(e.value.length, e.value.length); }
+  if (focus === 'prize') { const e = $('#prize'); e.focus(); }
+  tick();
+}
+function tick() {
+  if (!st) return; const left = S.left(st.endsAt), tb = $('#tb'), tl = $('#tl'); if (tb && st.timerSecs) tb.style.width = left / st.timerSecs * 100 + '%'; if (tl) tl.textContent = st.endsAt ? `⏱ ${S.fmt(left)}` : '';
+  const d = st.d, t = st.step.type, lc = $('#livec'); if (!lc) return;
+  let s = '';
+  if (t === 'r1q' || t === 'r4q') s = `${d.answered} de ${d.total} ya contestaron`;
+  if (t === 'toma') s = `${Object.keys(d.choice || {}).length} de ${(d.list || []).length} ya eligieron`;
+  if (t === 'r2pair') s = `${d.found} ya se encontraron`;
+  if (t === 'r5vote' || t === 'awvote') s = `${d.voted} de ${d.total} ya votaron`;
+  if (t === 'r6bet') s = `${d.betTotal} ya apostaron`;
+  if (t === 'lobby') s = `${st.active} conectados`;
+  if (lc.textContent !== s) lc.textContent = s;
+}
+setInterval(tick, 300);
+
+async function send(a) { const r = await S.ctl(a); if (r && r.ok === false && r.msg) S.toast ? S.toast(r.msg) : alert(r.msg); S.vibe(20); }
+function bind() {
+  $('#next').onclick = () => send({ t: 'next' });
+  $('#prev').onclick = () => send({ t: 'prev' });
+  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = JSON.parse(b.dataset.a); if (a.t === 'draw') a.prize = ($('#prize') || {}).value || ''; send(a); });
+  const pz = $('#prize'); if (pz) pz.oninput = () => prize = pz.value;
+  const j = $('#jump'); if (j) j.onchange = () => send({ t: 'goto', v: +j.value });
+  const pq = $('#pq'); if (pq) pq.oninput = () => { window._pq = pq.value; lastKey = ''; render(); };
+  const r1 = $('#regen1'); if (r1) r1.onclick = () => confirm('¿Regenerar las preguntas de la Ronda 1 al azar con las anécdotas?') && send({ t: 'regen', v: 'r1' });
+  const r3 = $('#regen3'); if (r3) r3.onclick = () => confirm('¿Regenerar los tableros de la Ronda 3 con la encuesta?') && send({ t: 'regen', v: 'r3' });
+  const rr = $('#rround'); if (rr) rr.onclick = () => { const v = prompt('¿Qué ronda reinicio? (r1, r2, r3, r4, r5, r6 o fin)'); if (v) send({ t: 'resetRound', v: v.trim() }); };
+  const rg = $('#rgame'); if (rg) rg.onclick = () => { const v = prompt('Esto borra TODO el juego (puntos, rondas). Escribe BORRAR para confirmar'); if (v === 'BORRAR') send({ t: 'resetGame', confirm: 'BORRAR' }); };
+}
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'dev';
+const HOST_KEY = process.env.HOST_KEY || 'elias';
 const PHOTOS = path.join(DATA, 'photos');
 const DB_FILE = path.join(DATA, 'db.json');
 fs.mkdirSync(PHOTOS, { recursive: true });
@@ -15,7 +16,7 @@ fs.mkdirSync(PHOTOS, { recursive: true });
 const COMPANIES = ['KRITECH', 'Shipsei', 'Studio Aroma', 'PilloBox', 'MT Logistics'];
 
 // ---------- base de datos (JSON en disco, escritura atómica) ----------
-let db = { people: {}, settings: { registrationOpen: true, chingones: 45 } };
+let db = { people: {}, settings: { registrationOpen: true, chingones: 45, live: false } };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) {}
 if (!db.settings.chingones) db.settings.chingones = 45;
 let saveTimer = null;
@@ -44,7 +45,7 @@ function ownPerson(p) {
 function isComplete(p) {
   return !!(p.name && p.company && p.photoV && p.anecdotes && p.anecdotes.length && p.survey && p.survey.filter(Boolean).length === 4);
 }
-const RESERVED = new Set(['admin','api','assets','fonts','photos','p','pantalla','host','presentador','index','neon']);
+const RESERVED = new Set(['admin','api','assets','fonts','photos','p','pantalla','host','presentador','index','neon','play','control','elias','qr','socket','juego','shared','sfx']);
 function slugify(x) {
   return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20);
 }
@@ -82,13 +83,14 @@ function applyFields(p, b, isNew) {
   p.updatedAt = Date.now();
 }
 
+let game = null;
 // ---------- app ----------
 const app = express();
 app.use(express.json({ limit: '2mb' }));
 app.use('/photos', express.static(PHOTOS, { maxAge: '30d' }));
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
-app.get('/api/config', (req, res) => res.json({ companies: COMPANIES, registrationOpen: db.settings.registrationOpen, chingones: db.settings.chingones }));
+app.get('/api/config', (req, res) => res.json({ companies: COMPANIES, registrationOpen: db.settings.registrationOpen, chingones: db.settings.chingones, live: !!db.settings.live }));
 
 app.post('/api/register', (req, res) => {
   if (!db.settings.registrationOpen) return res.status(403).json({ error: 'El registro ya cerró. Avísale a Yshai.' });
@@ -96,7 +98,7 @@ app.post('/api/register', (req, res) => {
   if (!clean(b.name, 60) || !COMPANIES.includes(b.company) || !/^\d{4}$/.test(b.pin || '')) return res.status(400).json({ error: 'Faltan datos' });
   const p = { id: rid(5), token: rid(12), createdAt: Date.now() };
   try { applyFields(p, b, true); } catch (e) { return res.status(400).json({ error: e.message }); }
-  db.people[p.id] = p; ensureSlug(p); save();
+  db.people[p.id] = p; ensureSlug(p); save(); changed();
   res.json(ownPerson(p));
 });
 
@@ -110,7 +112,7 @@ app.put('/api/me', (req, res) => {
   const p = byToken(req.get('x-token'));
   if (!p) return res.status(404).json({ error: 'No encontrado' });
   try { applyFields(p, req.body || {}); } catch (e) { return res.status(400).json({ error: e.message }); }
-  save(); res.json(ownPerson(p));
+  save(); changed(); res.json(ownPerson(p));
 });
 
 // Recuperar sesión: elegir tu foto + PIN
@@ -146,23 +148,23 @@ app.post('/api/admin/people', admin, (req, res) => {
   if (!clean(b.name, 60) || !COMPANIES.includes(b.company)) return res.status(400).json({ error: 'Nombre y empresa' });
   const p = { id: rid(5), token: rid(12), createdAt: Date.now() };
   try { applyFields(p, b, true); } catch (e) { return res.status(400).json({ error: e.message }); }
-  db.people[p.id] = p; ensureSlug(p); save(); res.json(ownPerson(p));
+  db.people[p.id] = p; ensureSlug(p); save(); changed(); res.json(ownPerson(p));
 });
 app.patch('/api/admin/people/:id', admin, (req, res) => {
   const p = db.people[req.params.id];
   if (!p) return res.status(404).json({ error: 'No encontrado' });
   try { applyFields(p, req.body || {}); } catch (e) { return res.status(400).json({ error: e.message }); }
-  save(); res.json(ownPerson(p));
+  save(); changed(); res.json(ownPerson(p));
 });
 app.delete('/api/admin/people/:id', admin, (req, res) => {
   const p = db.people[req.params.id];
   if (!p) return res.status(404).json({ error: 'No encontrado' });
   delete db.people[p.id];
   try { fs.unlinkSync(path.join(PHOTOS, p.id + '.jpg')); } catch (e) {}
-  save(); res.json({ ok: true });
+  save(); changed(); res.json({ ok: true });
 });
 app.post('/api/admin/settings', admin, (req, res) => {
-  Object.assign(db.settings, req.body || {}); save(); res.json(db.settings);
+  Object.assign(db.settings, req.body || {}); save(); if (game) game.emit(); res.json(db.settings);
 });
 app.get('/api/admin/backup', admin, (req, res) => {
   res.setHeader('Content-Disposition', 'attachment; filename="fiesta2026-respaldo.json"');
@@ -182,5 +184,25 @@ app.get('/:slug([A-Za-z0-9]+)', (req, res, next) => {
 
 // SPA: link personal /p/<token>
 app.get('/p/:token', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get(['/pantalla', '/play', '/control', '/elias'], (req, res) => res.sendFile(path.join(__dirname, 'public', req.path === '/elias' ? 'control.html' : req.path.slice(1) + '.html')));
 
-app.listen(PORT, () => console.log('Fiesta 2026 en puerto ' + PORT));
+// contenido del juego (editable desde el admin)
+app.get('/api/admin/content', admin, (req, res) => res.json(game.content()));
+app.post('/api/admin/content', admin, (req, res) => { try { game.setContent(req.body || {}); res.json(game.content()); } catch (e) { res.status(400).json({ error: e.message }); } });
+app.post('/api/admin/gen/:what', admin, (req, res) => { if (req.params.what === 'r1') game.genR1(); else game.genR3(); res.json(game.content()); });
+
+// QR para entrar
+const QRCode = require('qrcode');
+app.get('/qr.svg', async (req, res) => {
+  const url = String(req.query.u || 'https://fiesta.kritech.mx').slice(0, 200);
+  res.type('image/svg+xml').send(await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#ffffff', light: '#00000000' } }));
+});
+
+const http = require('http');
+const server = http.createServer(app);
+const { Server } = require('socket.io');
+const io = new Server(server, { pingInterval: 10000, pingTimeout: 20000, perMessageDeflate: { threshold: 2048 } });
+const ctx = { db, save, publicPerson, byToken, ADMIN_KEY, HOST_KEY };
+game = require('./game')(io, ctx);
+function changed() { if (ctx.onPeopleChange) ctx.onPeopleChange(); }
+server.listen(PORT, () => console.log('La Gran Peda en puerto ' + PORT));

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#07040f">
+<title>La Gran Peda Corporativa 2026</title>
+<link rel="stylesheet" href="/neon.css">
+<link rel="stylesheet" href="/game.css">
+<style>
+body{font-size:18px}
+.wrap{padding-top:4px}
+.panel{padding:40px 32px 34px}
+.rlogo{display:block;width:min(62vw,240px);margin:0 auto 6px}
+.rlogo-wrap{text-align:center}
+.pair-bg{position:fixed;inset:0;z-index:-1;opacity:.9;transition:background .4s}
+.pair-emoji{font-size:110px;text-align:center;line-height:1.1;filter:drop-shadow(0 0 30px rgba(255,255,255,.4));animation:float 2s ease-in-out infinite}
+.pair-card{display:flex;align-items:center;gap:14px;justify-content:center;margin:10px 0}
+.pair-card .face{width:110px;height:110px;border-width:4px}
+.guide{min-height:120px;display:grid;place-items:center;font-size:24px;text-align:center;font-family:var(--display);padding:10px}
+.price-in{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);border:2px solid var(--acc);border-radius:18px;padding:6px 14px;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 45%,transparent)}
+.price-in span{font-family:var(--display);font-size:34px;color:var(--acc)}
+.price-in input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;font-family:var(--display);font-size:36px;padding:6px 0}
+.prod-img{display:block;margin:0 auto;width:min(60vw,230px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 0 20px rgba(255,216,61,.35))}
+.prod-emoji{font-size:110px;text-align:center;line-height:1.2}
+.team-banner{border-radius:20px;padding:14px;text-align:center;font-family:var(--display);font-size:26px;color:#111;margin-bottom:10px;box-shadow:0 0 26px var(--tc)}
+.me-rank{display:flex;justify-content:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.result-ico{display:block;width:150px;margin:6px auto}
+.reto-run{font-size:80px;text-align:center;animation:bob 1s infinite}
+</style>
+</head>
+<body>
+<div class="topbar"><img class="mini" src="/assets/logo-mini.webp" alt=""><span class="pill" id="pts">⭐ 0</span></div>
+<div class="wrap" id="app"><div class="waiting">Conectando…</div></div>
+<div id="layer"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared.js"></script>
+<script>
+const { $, esc, face, nm, P } = S;
+const app = $('#app'), layer = $('#layer');
+const token = localStorage.getItem('f26-token');
+if (!token) location.replace('/');
+S.bg({ sparks: 12, fly: 4 });
+
+const THEME = { lobby:'t-pink', r1:'t-pink', r2:'t-orange', r3:'t-blue', r4:'t-yellow', r5:'t-cyan', r6:'t-red', fin:'t-violet' };
+const RULES = {
+  r1: 'Lee el chisme en la pantalla y adivina de quién es. Tienes 20 segundos por pregunta.',
+  r2: 'Te toca una pareja de otra empresa. ¡Búsquense y cuéntense su vida!',
+  r3: 'Equipos de 10. Adivinen lo que más contestaron todos en la encuesta.',
+  r4: 'Escribe cuánto crees que cuesta cada cosa. El más cerca gana.',
+  r5: 'Tu equipo tiene que vender un producto absurdo como si fuera lo mejor del mundo.',
+  r6: 'Duelos en vivo al frente. Apuesta quién gana: si fallas, tomas.',
+};
+let lastKey = '', me = null, st = null, pickerOpen = false, guideIdx = 0, flashAt = 0, lastHalf = false;
+
+S.connect(() => ({ role: 'player', token }), onState, r => {
+  if (r && r.ok === false) { localStorage.removeItem('f26-token'); location.replace('/'); }
+});
+
+function logoR(r) {
+  if (r === 'r3') return `<span class="ching rlogo"><img src="/assets/logo-r3.webp" alt=""><span class="n">${st.chingones}</span></span>`;
+  return `<img class="rlogo" src="/assets/logo-${r}.webp" alt="">`;
+}
+function panel(inner, theme) { return `<div class="${theme || THEME[st.step.round || 'lobby']}"><div class="panel fade">${inner}</div></div>`; }
+function timerBar() { return st.endsAt ? `<div class="tbar"><i id="tb"></i></div><div class="center small muted" id="tleft"></div>` : ''; }
+function prodImg(p) { return `<img class="prod-img" src="/assets/prod-${esc(p.id)}.webp" alt="" onerror="this.outerHTML='<div class=prod-emoji>${p.emoji || '🎁'}</div>'">`; }
+function sharkImg(p) { return `<img class="prod-img" src="/assets/shark-${esc(p.id)}.webp" alt="" onerror="this.outerHTML='<div class=prod-emoji>${p.emoji || '💨'}</div>'">`; }
+
+function onState(s) {
+  st = s; me = s.me;
+  const pts = $('#pts'); pts.innerHTML = `⭐ ${me.pts} pts${me.rank ? ` · #${me.rank}` : ''}`;
+  // capa de avisos: salud, regalo, toma pendiente, pausa
+  overlays();
+  const key = keyOf();
+  if (key !== lastKey) { lastKey = key; render(); }
+  else live();
+}
+function keyOf() {
+  const m = me, d = st.d;
+  return [st.step.id, m.ans, m.inToma, m.choice, m.reto, m.found, m.pair && m.pair.k, m.spotMe, d.spot && d.spot.ok, m.team, m.guess, m.canGift, m.vote, m.role, m.bet,
+    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
+}
+
+function render() {
+  const t = st.step.type, d = st.d, r = st.step.round;
+  let h = '';
+  switch (t) {
+    case 'lobby':
+      h = panel(`<div class="center">${face(me.id, 'xl')}<h2 class="display mt">¡Ya estás dentro, ${esc(nm(me.id))}!</h2>
+        <p>Mira la pantalla gigante, ya mero empezamos 🍻</p><div class="waiting">Esperando al presentador…</div></div>`, 't-pink'); break;
+    case 'title':
+      h = panel(`<div class="rlogo-wrap pop">${logoR(r)}</div><h2 class="display center">Ronda ${st.rounds[r].n}</h2><p class="center">${RULES[r]}</p><div class="waiting">Mira la pantalla 👀</div>`); break;
+    case 'r1q': {
+      if (d.missing) { h = panel(`<p class="center">Pregunta en preparación…</p>`); break; }
+      h = panel(`<h2 class="display center" style="font-size:26px">¿De quién es el chisme? <span class="muted small">${st.step.i + 1}/${d.n}</span></h2>
+        ${timerBar()}
+        ${d.opts.map(o => `<button class="opt ${me.ans === o ? 'sel' : me.ans ? 'dim' : ''}" data-o="${esc(o)}">${face(o)}<span>${esc(P(o).name)}<small>${esc(P(o).company)}</small></span></button>`).join('')}
+        ${me.ans ? '<div class="waiting">¡Listo! Puedes cambiar mientras corre el tiempo</div>' : ''}`);
+      break;
+    }
+    case 'r1res': h = panel(`<h2 class="display center">¿Quién será? 🤔</h2>${me.ans ? `<div class="opt sel">${face(me.ans)}<span>Votaste por ${esc(P(me.ans).name)}</span></div>` : '<p class="center">No votaste 😬</p>'}<div class="waiting">Mira cómo votaron todos</div>`); break;
+    case 'r1rev': {
+      const ok = me.ans && me.ans === d.author;
+      h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp" alt=""><h2 class="display">${ok ? '¡Le atinaste! +1' : 'Nop 😅'}</h2>
+        <p>Era de <b>${esc(P(d.author).name)}</b></p>${face(d.author, 'xl')}</div>`, ok ? 't-lime' : 't-red'); break;
+    }
+    case 'toma':
+      if (me.inToma) h = panel(me.choice ? `<div class="center"><img class="result-ico" src="/assets/ic-${me.choice === 'trago' ? 'cerveza' : me.choice === 'reto' ? 'diana' : 'agua'}.webp" style="width:120px"><h2 class="display">${me.choice === 'trago' ? '¡Salud! 🍻' : me.choice === 'reto' ? 'Te espera la ruleta 🎯' : 'Vaso de agua en 10 s 💧'}</h2></div>` : `<h2 class="display center">¡Te toca!</h2>`, 't-red');
+      else h = panel(`<div class="center"><div class="prod-emoji">😎</div><h2 class="display">¡Te salvaste!</h2><p>Esta vez no te toca. Disfruta el show.</p></div>`, 't-lime');
+      break;
+    case 'retos':
+      h = me.reto ? panel(`<div class="center"><div class="reto-run">🏃</div><h2 class="display">¡Pasa al frente!</h2><p>Elegiste reto: la ruleta decide qué te toca.</p></div>`, 't-red')
+        : panel(`<div class="center"><img class="hero-img" src="/assets/ruleta.webp" style="max-width:60%;animation:spin 6s linear infinite" alt=""><h2 class="display mt">La ruleta de retos</h2><p>Mira la pantalla 👀</p></div>`, 't-violet');
+      break;
+    case 'rank': case 'podio':
+      h = panel(`<div class="center"><h2 class="display">${t === 'podio' ? 'Resultado final' : 'Así vas'}</h2>${face(me.id, 'xl')}
+        <div class="big-n neontxt" style="margin-top:10px">#${me.rank || '-'}</div><p class="muted">de ${me.of}</p>
+        <div class="me-rank"><span class="pill">⭐ ${me.pts} puntos</span><span class="pill" style="--acc:var(--pink)"><img src="/assets/ic-boleto.webp">${Math.min(5, 1 + Math.floor(me.pts / 4))} boletos</span></div></div>`, 't-violet'); break;
+    case 'r2pair': {
+      if (!me.pair) { h = panel(`<p class="center">Esta ronda la ves desde afuera 🙌</p>`); break; }
+      h = `<div class="pair-bg" style="background:radial-gradient(circle at 50% 30%,${me.pair.color}cc,#05030b 75%)"></div>` + panel(`<div class="pair-emoji">${esc(me.pair.emoji)}</div>
+        <h2 class="display center">Encuentra a tu pareja</h2><p class="center">Levanta tu cel: tu pareja tiene el mismo color y emoji.</p>
+        ${me.pair.others.map(o => `<div class="pair-card">${face(o)}<div><b style="font-size:22px">${esc(P(o).name)}</b><br><span class="muted">${esc(P(o).company)}</span></div></div>`).join('')}
+        ${timerBar()}
+        ${me.found ? '<div class="waiting">¡Listo! Ya se encontraron 🙌</div>' : '<button class="btn lime" id="found">¡Ya nos encontramos!</button>'}`, 't-orange');
+      break;
+    }
+    case 'r2talk': {
+      const g = d.guide || [];
+      h = `${me.pair ? `<div class="pair-bg" style="background:radial-gradient(circle at 50% 20%,${me.pair.color}88,#05030b 70%)"></div>` : ''}` + panel(`<h2 class="display center">¡A platicar!</h2>
+        <div class="big-n" id="tbig"></div><p class="center" id="turn"></p>${timerBar()}
+        <div class="card-solid guide" id="guide">${esc(g[guideIdx % g.length] || '')}</div>
+        <div class="row mt"><button class="btn ghost" id="gprev">‹</button><button class="btn yellow" id="gnext">Otra pregunta</button></div>`, 't-orange');
+      break;
+    }
+    case 'r2spot':
+      h = panel(me.spotMe ? `<div class="center"><img src="/assets/ic-micro.webp" style="width:110px" class="pop"><h2 class="display">¡Te toca!</h2><p>Pasa al frente y di <b>3 cosas</b> que aprendiste de tu pareja. ¡Sin ayuda!</p></div>`
+        : me.spotPair ? `<div class="center"><div class="prod-emoji">🙏</div><h2 class="display">Tu pareja está al frente</h2><p>Confirma si dice bien las 3 cosas.</p></div>`
+        : `<div class="center"><div class="prod-emoji">👀</div><h2 class="display">Mira la pantalla</h2><p>¿Le atinará a las 3?</p></div>`, 't-orange');
+      break;
+    case 'r3teams': case 'r3m': {
+      const T = d.teams && d.teams[me.team];
+      if (!T) { h = panel(`<p class="center">Esta ronda la ves desde afuera 🙌</p>`); break; }
+      const playing = t === 'r3m' && d.match && (d.match.a === me.team || d.match.b === me.team);
+      h = panel(`${t === 'r3teams' ? `<div class="rlogo-wrap">${logoR('r3')}</div>` : ''}<div class="team-banner" style="background:${T.color};--tc:${T.color}">${esc(T.name)}</div>
+        ${t === 'r3m' ? `<h2 class="display center">${playing ? '¡Juega tu equipo!' : 'Echa porras 📣'}</h2><p class="center">${esc(d.q || '')}</p>` : '<p class="center">Este es tu equipo. ¡Júntense!</p>'}
+        <div class="grid-faces mt">${T.ids.map(id => `<div class="chip">${face(id)}${esc(nm(id))}</div>`).join('')}</div>`, 't-blue');
+      break;
+    }
+    case 'r4q': {
+      if (d.missing) { h = panel('<p class="center">Producto en preparación…</p>'); break; }
+      h = panel(`<p class="center muted small">Producto ${st.step.i + 1} de ${d.n}</p>${prodImg(d.prod)}<h2 class="display center" style="font-size:27px">${esc(d.prod.name)}</h2><p class="center muted">${esc(d.prod.desc || '')}</p>
+        ${timerBar()}
+        ${me.guess && !window._editGuess ? `<div class="center"><p>Tu respuesta:</p><div class="big-n neontxt">${S.money(me.guess)}</div><button class="link" id="chg">Cambiar</button></div>`
+        : `<div class="price-in"><span>$</span><input id="price" inputmode="numeric" autocomplete="off" placeholder="0" value="${me.guess ? me.guess.toLocaleString('es-MX') : ''}"></div><button class="btn yellow mt" id="send">¡Ese es mi precio!</button>`}`);
+      break;
+    }
+    case 'r4rev': {
+      const p = d.prod; if (!p) break;
+      const off = me.guess ? Math.round((me.guess - p.price) / p.price * 100) : null;
+      h = panel(`${prodImg(p)}<h2 class="display center" style="font-size:26px">${esc(p.name)}</h2>
+        <div class="big-n neontxt pop">${S.money(p.price)}</div>
+        <p class="center mt">${me.guess ? `Dijiste <b>${S.money(me.guess)}</b> · ${off > 0 ? '+' : ''}${off}%` : 'No contestaste 😬'}</p>
+        ${me.place && me.guess ? `<p class="center"><span class="pill">Lugar #${me.place}</span></p>` : ''}
+        ${me.canGift ? '<button class="btn pink mt" id="gift">😈 ¡Regálale un trago a alguien!</button>' : ''}
+        ${d.gift && d.gift.from === me.id && d.gift.to ? `<p class="center mt">Le regalaste un trago a <b>${esc(nm(d.gift.to))}</b> 😈</p>` : ''}`);
+      break;
+    }
+    case 'r5teams': case 'r5prep': case 'r5pitch': case 'r5vote': case 'r5res': {
+      const T = d.teams && d.teams[me.team];
+      if (t === 'r5vote') {
+        h = panel(`<h2 class="display center">Vota por el mejor pitch</h2><p class="center muted small">No puedes votar por tu equipo</p>${timerBar()}
+          ${d.teams.map((x, k) => k === me.team ? '' : `<button class="opt ${me.vote === k ? 'sel' : me.vote != null ? 'dim' : ''}" data-v="${k}"><span style="font-size:40px">${d.products[x.product].emoji}</span><span>${esc(d.products[x.product].name)}<small>${esc(x.name)}</small></span></button>`).join('')}`);
+        break;
+      }
+      if (!T) { h = panel(`<p class="center">Esta ronda la ves desde afuera 🙌</p>`); break; }
+      const prod = d.products[T.product] || {}, role = d.roles.find(x => x.id === me.role);
+      const pitching = t === 'r5pitch' && st.step.i === me.team;
+      h = panel(`<div class="team-banner" style="background:${T.color};--tc:${T.color}">${esc(T.name)}</div>
+        ${t === 'r5pitch' ? `<h2 class="display center">${pitching ? '¡Les toca vender! 🎤' : 'Mira el pitch 👀'}</h2>` : ''}
+        ${sharkImg(prod)}<h2 class="display center" style="font-size:26px">${esc(prod.name || '')}</h2><p class="center">${esc(prod.desc || '')}</p>
+        <div class="card-solid mt center"><b>${role ? esc(role.name) : 'De relleno 📣'}</b><br><span class="muted">${role ? esc(role.task) : 'Apoya con porras, efectos de sonido o lo que se te ocurra.'}</span></div>
+        ${t === 'r5prep' ? timerBar() : ''}`);
+      break;
+    }
+    case 'r6pick': case 'r6bet': case 'r6play': case 'r6res': {
+      const D = d.duel; if (!D) break;
+      if (me.inDuel) { h = panel(`<div class="center"><img src="/assets/ic-trofeo.webp" style="width:100px" class="pop"><h2 class="display">${t === 'r6res' ? (D.winner === me.id ? '¡GANASTE! +1' : 'Buen intento 💪') : '¡Pasa al frente!'}</h2><p><b>${esc(D.ch ? D.ch.name : '')}</b><br>${esc(D.ch ? D.ch.desc : '')}</p></div>`, 't-red'); break; }
+      if (t === 'r6bet' || t === 'r6pick') {
+        h = panel(`<h2 class="display center">${t === 'r6pick' ? 'Prepárate para apostar' : '¿Quién gana?'}</h2><p class="center"><b>${esc(D.ch ? D.ch.name : '')}</b> · ${esc(D.ch ? D.ch.desc : '')}</p>${t === 'r6bet' ? timerBar() : ''}
+          ${D.ids.map(o => `<button class="opt ${me.bet === o ? 'sel' : me.bet ? 'dim' : ''}" data-b="${esc(o)}" ${t === 'r6pick' ? 'disabled' : ''}>${face(o)}<span>${esc(P(o).name)}<small>${esc(P(o).company)}</small></span></button>`).join('')}`, 't-red');
+        break;
+      }
+      if (t === 'r6res' && D.winner) { const ok = me.bet === D.winner; h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp"><h2 class="display">${ok ? '¡Bien apostado! +1' : me.bet ? 'Perdiste la apuesta 🍻' : 'No apostaste 🍻'}</h2><p>Ganó <b>${esc(P(D.winner).name)}</b></p></div>`, ok ? 't-lime' : 't-red'); break; }
+      h = panel(`<div class="center"><div class="prod-emoji">${D.ch ? D.ch.emoji : '🔥'}</div><h2 class="display">¡En vivo!</h2><p>${me.bet ? `Apostaste por <b>${esc(nm(me.bet))}</b>` : 'No apostaste'}</p></div>`, 't-red');
+      break;
+    }
+    case 'awvote':
+      h = panel(`<h2 class="display center">Premios de la noche 🏆</h2><p class="center">Vota por quien se lo merece</p>${timerBar()}
+        ${d.awards.map(a => `<button class="opt ${me.aw && me.aw[a.id] ? 'sel' : ''}" data-aw="${a.id}"><span style="font-size:36px">${a.emoji}</span><span>${esc(a.name)}<small>${me.aw && me.aw[a.id] ? 'Votaste por ' + esc(P(me.aw[a.id]).name) : 'Toca para votar'}</small></span>${me.aw && me.aw[a.id] ? face(me.aw[a.id]) : ''}</button>`).join('')}`, 't-violet');
+      break;
+    case 'aw': h = panel(`<div class="center"><div class="prod-emoji">${d.award ? d.award.emoji : '🏆'}</div><h2 class="display">${esc(d.award ? d.award.name : '')}</h2><div class="waiting">Y el premio es para…</div></div>`, 't-violet'); break;
+    case 'raffle': {
+      const ts = me.tickets || [];
+      h = panel(`<div class="center"><h2 class="display">${me.won ? '¡GANASTE! 🎉' : 'La gran rifa'}</h2>
+        <p>${ts.length ? `Tienes <b>${ts.length}</b> boleto${ts.length > 1 ? 's' : ''}:` : 'Esta vez no tienes boletos'}</p>
+        ${ts.map(n => `<div class="ticket ${me.won && d.drawn.some(x => x.num === n && x.pid === me.id) ? 'won' : ''}">${String(n).padStart(3, '0')}</div>`).join('')}</div>`, me.won ? 't-lime' : 't-yellow');
+      if (me.won) layer.insertAdjacentHTML('beforeend', '<div class="confetti"></div>');
+      break;
+    }
+    case 'end': h = panel(`<div class="center"><img src="/assets/logo.webp" style="width:80%"><h2 class="display mt">¡Gracias por jugar!</h2><p>Lo que pasa en esta fiesta, se queda en esta fiesta 🤫</p></div>`, 't-pink'); break;
+    default: h = panel('<div class="waiting">Mira la pantalla 👀</div>');
+  }
+  app.innerHTML = h;
+  bind();
+  live();
+}
+
+function bind() {
+  const t = st.step.type;
+  app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.vibe(30); S.act({ t: 'answer', i: st.step.i, v: b.dataset.o }); me.ans = b.dataset.o; app.querySelectorAll('[data-o]').forEach(x => { x.classList.toggle('sel', x === b); x.classList.toggle('dim', x !== b); }); });
+  const f = $('#found'); if (f) f.onclick = () => { S.vibe(60); S.act({ t: 'found' }); };
+  const gn = $('#gnext'); if (gn) { gn.onclick = () => { guideIdx++; $('#guide').textContent = st.d.guide[guideIdx % st.d.guide.length]; }; $('#gprev').onclick = () => { guideIdx = (guideIdx - 1 + st.d.guide.length) % st.d.guide.length; $('#guide').textContent = st.d.guide[guideIdx]; }; }
+  const pin = $('#price');
+  if (pin) {
+    pin.oninput = () => { const v = pin.value.replace(/\D/g, '').slice(0, 9); pin.value = v ? (+v).toLocaleString('es-MX') : ''; };
+    pin.onkeydown = e => { if (e.key === 'Enter') $('#send').click(); };
+    $('#send').onclick = async () => { const v = +pin.value.replace(/\D/g, ''); if (!v) return pin.focus(); window._editGuess = false; S.vibe(40); await S.act({ t: 'guess', i: st.step.i, v }); };
+  }
+  const chg = $('#chg'); if (chg) chg.onclick = () => { window._editGuess = true; lastKey = ''; render(); setTimeout(() => $('#price') && $('#price').focus(), 50); };
+  if (t !== 'r4q') window._editGuess = false;
+  const gift = $('#gift'); if (gift) gift.onclick = () => openPicker('¿A quién le regalas un trago?', id => S.act({ t: 'gift', i: st.step.i, to: id }));
+  app.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.vibe(30); S.act({ t: 'vote', v: +b.dataset.v }); });
+  app.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { if (st.step.type !== 'r6bet') return; S.vibe(30); S.act({ t: 'bet', v: b.dataset.b }); });
+  app.querySelectorAll('[data-aw]').forEach(b => b.onclick = () => { const a = st.d.awards.find(x => x.id === b.dataset.aw); openPicker(a.emoji + ' ' + a.name, id => S.act({ t: 'aw', cat: a.id, v: id })); });
+}
+
+// actualizaciones que no rehacen la pantalla: timers
+function live() {
+  if (!st) return;
+  const tb = $('#tb'), tl = $('#tleft');
+  const left = S.left(st.endsAt);
+  if (tb && st.endsAt && st.timerSecs) { tb.style.width = Math.max(0, Math.min(100, left / st.timerSecs * 100)) + '%'; if (tl) tl.textContent = left + ' s'; }
+  if (st.step.type === 'r2talk') {
+    const big = $('#tbig'), turn = $('#turn');
+    if (big) big.textContent = S.fmt(left);
+    const half = left != null && left <= (st.timerSecs || 300) / 2;
+    if (turn) turn.innerHTML = left === 0 ? '<b>¡Se acabó el tiempo!</b>' : half ? '🔁 <b>¡Cambio!</b> Ahora habla tu pareja' : '🎤 Habla una persona, luego cambian';
+    if (half && !lastHalf && left > 0) S.vibe([200, 100, 200]);
+    lastHalf = half;
+  }
+}
+setInterval(live, 250);
+
+function overlays() {
+  let h = '';
+  if (st.overlay && st.overlay.t === 'salud' && st.overlay.at !== flashAt && S.now() - st.overlay.at < 4000) { flashAt = st.overlay.at; S.vibe([100, 60, 100, 60, 300]); h += `<div class="flash"><b>¡SALUD! 🍻</b></div>`; }
+  if (me.giftFrom) h += `<div class="modal" id="mgift"><img src="/assets/ic-brindis.webp" style="width:120px"><h1 class="neontxt t-yellow">¡Te regalaron un trago!</h1><div class="mt">${face(me.giftFrom.from, 'xl')}</div><p style="font-size:22px"><b>${esc(P(me.giftFrom.from).name)}</b> te regaló un trago 😈</p><button class="btn yellow mt" id="gseen" style="max-width:320px">¡Salud! 🍻</button></div>`;
+  else if (me.toma) h += `<div class="modal" id="mtoma"><h1 class="neontxt t-red">¡TE TOCA!</h1><p style="font-size:20px">Perdiste esta, elige tu castigo:</p>
+      <button class="choice" style="--c:var(--yellow)" data-c="trago"><img src="/assets/ic-cerveza.webp">Me tomo un trago</button>
+      <button class="choice" style="--c:var(--pink)" data-c="reto"><img src="/assets/ic-diana.webp">Me aviento un reto</button>
+      <button class="choice" style="--c:var(--cyan)" data-c="agua"><img src="/assets/ic-agua.webp">Vaso de agua en 10 segundos</button></div>`;
+  if (st.paused) h += `<div class="paused-ov"><div><img src="/assets/logo-mini.webp" style="width:70%"><h2 class="display t-pink mt">Intermedio</h2><p>Ahorita regresamos 🍻</p></div></div>`;
+  const sig = h.replace(/<div class="flash">.*?<\/div>/, '');
+  if (sig === layer.dataset.sig && !h.includes('class="flash"')) return;
+  layer.dataset.sig = sig;
+  layer.querySelectorAll('.modal,.paused-ov').forEach(x => x.remove());
+  layer.insertAdjacentHTML('beforeend', h);
+  if (h.includes('class="flash"')) setTimeout(() => layer.querySelectorAll('.flash').forEach(x => x.remove()), 3100);
+  const gs = $('#gseen'); if (gs) gs.onclick = () => { S.vibe(80); S.act({ t: 'giftSeen', i: me.giftFrom.i }); $('#mgift').remove(); layer.dataset.sig = ''; };
+  layer.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { S.vibe(80); S.act({ t: 'toma', k: me.toma, v: b.dataset.c }); const m = $('#mtoma'); if (m) m.remove(); layer.dataset.sig = ''; });
+  if (h.includes('id="mtoma"')) S.vibe([300, 100, 300]);
+}
+
+function openPicker(title, onPick) {
+  if (pickerOpen) return; pickerOpen = true;
+  const el = document.createElement('div'); el.className = 'picker t-violet';
+  const all = Object.values(S.people).filter(p => p.id !== me.id).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  el.innerHTML = `<div class="row"><h2 class="display" style="font-size:24px;margin:0">${esc(title)}</h2><button class="btn ghost" id="pk-x" style="flex:0 0 auto">✕</button></div>
+    <input class="in mt" id="pk-q" placeholder="Buscar nombre…"><div class="list" id="pk-l"></div>`;
+  document.body.appendChild(el);
+  const draw = () => { const q = el.querySelector('#pk-q').value.trim().toLowerCase();
+    el.querySelector('#pk-l').innerHTML = all.filter(p => !q || (p.name + ' ' + (p.nick || '')).toLowerCase().includes(q)).map(p => `<button class="chip" data-id="${esc(p.id)}">${face(p.id)}${esc(p.nick || p.name.split(' ')[0])}<span class="muted">${esc(p.company)}</span></button>`).join(''); };
+  el.querySelector('#pk-q').oninput = draw; draw();
+  const close = () => { el.remove(); pickerOpen = false; };
+  el.querySelector('#pk-x').onclick = close;
+  el.querySelector('#pk-l').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; S.vibe(40); onPick(b.dataset.id); close(); };
+}
+</script>
+</body>
+</html>
