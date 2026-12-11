@@ -125,7 +125,7 @@ module.exports = function attachGame(io, ctx) {
       const pick = (diff.length >= 3 ? diff : others).slice(0, 3).map(x => x.id);
       return { text: p.anecdotes[0], author: p.id, opts: shuffle([p.id, ...pick]) };
     });
-    C().r1 = qs; save();
+    C().r1 = qs; C().r1auto = true; save();
   }
   // ------------------------------------------------------------- R2
   function makePairs() {
@@ -178,6 +178,9 @@ module.exports = function attachGame(io, ctx) {
       const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => ({ a: label[k].charAt(0).toUpperCase() + label[k].slice(1), n }));
       return { q, answers: top };
     });
+    C().r3auto = true;
+    const resp = people().filter(p => !p.bot && (p.survey || []).filter(Boolean).length === 4).length;
+    if (resp > 0) db.settings.chingones = resp;
     save();
   }
   function r3match(m) {
@@ -642,7 +645,7 @@ module.exports = function attachGame(io, ctx) {
           case 'checkin': if (isAdmin && P(a.pid)) { if (a.v) g.checkin[a.pid] = Date.now(); else delete g.checkin[a.pid]; } return done();
           case 'drinks': if (isAdmin) g.drinks = Math.max(0, g.drinks + (+a.v || 0)); return done();
           case 'resetRound': if (isAdmin) { resetRound(a.v); } return done();
-          case 'resetGame': if (isAdmin && a.confirm === 'BORRAR') { fresh(); buildPlan(); } return done();
+          case 'resetGame': if (isAdmin && a.confirm === 'BORRAR') { fresh(); if (C().r1auto) { C().r1 = []; C().r1auto = false; } if (C().r3auto) { C().r3 = []; C().r3auto = false; } buildPlan(); } return done();
           case 'bots': if (isAdmin) { if (a.v > 0) addBots(Math.min(+a.v, 60)); else removeBots(); } return done();
           case 'regen': if (isAdmin) { if (a.v === 'r1') genR1(); if (a.v === 'r3') genR3(); buildPlan(); } return done();
         }
@@ -664,7 +667,7 @@ module.exports = function attachGame(io, ctx) {
 
   return {
     content: () => db.content,
-    setContent(c) { Object.keys(c).forEach(k => { if (k in DEFAULTS) db.content[k] = c[k]; }); buildPlan(); save(); emit(); },
+    setContent(c) { Object.keys(c).forEach(k => { if (k in DEFAULTS) { db.content[k] = c[k]; if (k === 'r1') db.content.r1auto = false; if (k === 'r3') db.content.r3auto = false; } }); buildPlan(); save(); emit(); },
     genR1() { genR1(); buildPlan(); emit(); }, genR3() { genR3(); emit(); },
     state: () => pub(true), plan: () => plan, emit,
   };
