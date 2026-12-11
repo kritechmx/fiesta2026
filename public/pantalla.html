@@ -161,6 +161,12 @@ body.idle{cursor:none}
 .rbanner .neontxt{display:inline-block;font-family:var(--display);font-size:84px;line-height:1.1}
 .bgrid.two{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);column-gap:20px}
 .bgrid.two .ans{font-size:36px}.bgrid.two .ans .a{padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bgrid.two .ans .n{width:96px}
+.fcar{width:640px;min-height:250px;padding:20px 26px;border-radius:30px;background:linear-gradient(180deg,rgba(20,40,190,.95),rgba(8,16,100,.95));border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9),0 16px 30px rgba(0,0,0,.45);text-align:left}
+.fcar .fh{font-family:var(--display);font-size:30px;color:#5fe3ff;text-shadow:0 3px 0 #0a3a8a}
+.fcar .ft{font-size:30px;line-height:1.25;font-weight:700;margin:8px 0 10px;animation:fade .5s}
+.fcar .fq{font-family:var(--display);font-size:26px;color:#ffd21f}
+.fcar .fw{display:flex;align-items:center;gap:14px}.fcar .fw b{font-family:var(--display);font-size:32px}.fcar .fw span{color:#c9d4ff;font-size:22px}
+.fcar.big{width:1100px;text-align:center}.fcar.big .ft{font-size:40px}.fcar.big .fw{justify-content:center}
 </style>
 </head>
 <body>
@@ -224,6 +230,7 @@ function keyOf() {
   const d = st.d, t = st.step.type;
   let k = st.step.id + '|' + st.paused + '|' + !!st.endsAt;
   if (t === 'r1res' || t === 'r1rev') k += JSON.stringify(d.counts);
+  if (t === 'dato') k += '|' + d.rev;
   if (t === 'toma') k += d.list.length + '|' + d.phase;
   if (t === 'retos') k += JSON.stringify(d.spin) + d.ids.join();
   if (t.startsWith('r2')) k += JSON.stringify(d.spot || '') + (d.pairs ? d.pairs.length : 0);
@@ -256,13 +263,26 @@ function render() {
     case 'lobby': {
       const by = {}; Object.keys(S.COLOGO).forEach(c => by[c] = []);
       d.ids.forEach(id => (by[P(id).company] = by[P(id).company] || []).push(id));
-      h = `<div class="row2" style="margin-top:-70px;gap:40px"><img src="/assets/logo.webp" class="float" style="width:430px">
-        <div class="box center" style="--acc:var(--cyan);display:flex;align-items:center;gap:30px;padding:0 10px"><img class="qr" src="/qr.svg?u=${encodeURIComponent(location.origin)}" style="width:250px;height:250px"><div style="text-align:left"><div class="t-title neontxt t-cyan" style="font-size:52px;margin:0 0 6px;text-align:left">Entra desde<br>tu cel</div><div class="sub" style="font-size:34px;text-align:left">${esc(location.host)}</div></div></div></div>
+      h = `<div class="row2" style="margin-top:-70px;gap:30px"><img src="/assets/logo.webp" class="float" style="width:340px">
+        <div class="box center" style="--acc:var(--cyan);display:flex;align-items:center;gap:30px;padding:0 10px"><img class="qr" src="/qr.svg?u=${encodeURIComponent(location.origin)}" style="width:250px;height:250px"><div style="text-align:left"><div class="t-title neontxt t-cyan" style="font-size:52px;margin:0 0 6px;text-align:left">Entra desde<br>tu cel</div><div class="sub" style="font-size:34px;text-align:left">${esc(location.host)}</div></div></div>
+        <div class="fcar" id="fcar"></div></div>
         <div class="wall" style="margin-top:18px">${Object.entries(by).map(([c, ids]) => `<div class="wcol" style="flex:${Math.max(ids.length, 3)} 1 0"><img class="clogo" src="/assets/co-${S.COLOGO[c] || 'kritech'}.webp"><div class="faces" data-co="${esc(c)}">${ids.map(id => F(id, '').replace('class="face', `data-id="${esc(id)}" class="face`)).join('')}</div></div>`).join('')}</div>`;
       break;
     }
     case 'title':
       h = `<div class="slam"><span class="bwrap"><span class="burst" style="--bs:1100px"></span>${logoR(r, 600)}</span></div><div class="rbanner"><span class="neontxt">RONDA ${st.rounds[r].n}</span></div><div class="sub subbox">${RULES[r]}</div>`; break;
+    case 'dato': {
+      if (d.missing) { h = '<div class="t-title neontxt">—</div>'; break; }
+      const fsz = d.text.length > 180 ? 40 : d.text.length > 100 ? 48 : 58;
+      h = `<div class="tbanner cyan" style="font-size:70px;margin:-50px 0 20px">💡 ¿SABÍAS QUE…?</div>
+        <div class="row2" style="align-items:center"><div class="box chisme" style="font-size:${fsz}px;width:820px"><div class="q">${d.rev ? '¡Era de…!' : '¿De quién es este dato? · relámpago ⚡'}</div>“${esc(d.text)}”</div>
+        <div class="optg">${d.opts.map(o => { const win = d.rev && o === d.author, lose = d.rev && o !== d.author;
+          return `<div class="op ${win ? 'win' : ''} ${lose ? 'lose' : ''}">${win ? `<span class="bwrap" style="position:absolute;left:-122px;top:50%;margin-top:-53px;width:106px;height:106px"><span class="burst" style="--bs:420px"></span></span>` : ''}${F(o, 'f110')}<div><div class="nm">${esc(nm(o))}</div><div class="co">${esc(P(o).company)}</div></div>${win ? `<div class="cnt">✅</div>` : ''}</div>`; }).join('')}</div></div>
+        ${d.rev ? `<div class="sub subbox" style="margin-top:22px">🎯 ${d.ok} le atinaron · +100 pts</div>` : ''}`;
+      if (!d.rev) ex = `<div class="counter"><b id="ansd">${d.answered}</b> de ${d.total} ya contestaron</div>`;
+      if (d.rev) ex = '<div class="confetti" data-k="small"></div>';
+      break;
+    }
     case 'r1q': case 'r1res': case 'r1rev': {
       if (d.missing) { h = `<div class="t-title neontxt">Pregunta en preparación</div>`; break; }
       const tot = Object.values(d.counts || {}).reduce((a, b) => a + b, 0) || 1;
@@ -442,7 +462,8 @@ function live() {
   if (left === 0 && lastTick === 1) { lastTick = 0; S.sfx('tiempo'); }
   const d = st.d, t = st.step.type;
   const set = (id, v) => { const e = $('#' + id); if (e) e.textContent = v; };
-  if (t === 'r1q') set('ansd', d.answered);
+  if (t === 'r1q' || t === 'dato') set('ansd', d.answered);
+  fcarTick();
   if (t === 'r2pair') set('found', d.found);
   if (t === 'r4q') set('ansd', d.answered);
   if (t === 'r5vote') set('vt', d.voted);
@@ -468,6 +489,17 @@ function live() {
 setInterval(live, 250);
 setInterval(() => director(), 1000);
 
+// ---------- carrusel "¿Sabías que…?" (lobby e intermedio) ----------
+const FPOOL = new Map();
+function fcarTick() {
+  (st && st.facts || []).forEach(f => { if (!FPOOL.has(f.id)) FPOOL.set(f.id, f.t); });
+  const els = ['#fcar', '#fcarp'].map(x => $(x)).filter(Boolean); if (!els.length) return;
+  const L = [...FPOOL.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1); 
+  if (!L.length) { els.forEach(e => { if (!e.dataset.k) { e.dataset.k = 'none'; e.innerHTML = '<div class="fh">💡 ¿Sabías que…?</div><div class="ft">Llena tu dato curioso en el registro y aparece aquí 😏</div>'; } }); return; }
+  const CY = 11000, n = Math.floor(S.now() / CY), ph = (S.now() % CY) > 7000 ? 1 : 0, [id, t] = L[(n * 7) % L.length], key = id + ph;
+  els.forEach(e => { if (e.dataset.k === key) return; e.dataset.k = key;
+    e.innerHTML = `<div class="fh">💡 ¿Sabías que…?</div><div class="ft">“${esc(t)}”</div>${ph ? `<div class="fw pop">${F(id, 'f80')}<b>${esc(nm(id))}</b><span>${esc(P(id).company || '')}</span></div>` : '<div class="fq">¿De quién será? 🤔</div>'}`; });
+}
 let CU = null;
 function countUp(el, to) {
   if (!el) return; const sid = st.step.id;
@@ -481,7 +513,7 @@ function sounds() {
   const t = st.step.type, id = st.step.id;
   if (id !== lastStep) {
     lastStep = id; S.sfxStop(4);
-    const SND = { title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'entrada', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
+    const SND = { dato: 'pop', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'entrada', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
     if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
     const hasJ = t === 'title' && roleFiles(st.step.round).length;
     if (SND[t] && !hasJ) S.sfx(SND[t]);
@@ -545,7 +577,7 @@ function overlays() {
     setTimeout(() => ov.querySelectorAll('.salud,.confetti').forEach(x => x.remove()), 4000);
   }
   let p = ov.querySelector('.pausa');
-  if (st.paused && !p) ov.insertAdjacentHTML('beforeend', `<div class="overlay pausa" style="background:rgba(5,3,11,.88)"><div><img src="/assets/logo.webp" style="width:600px" class="float"><div class="t-title neontxt">Intermedio</div><div class="sub">Ahorita regresamos 🍻</div></div></div>`);
+  if (st.paused && !p) ov.insertAdjacentHTML('beforeend', `<div class="overlay pausa" style="background:rgba(5,3,11,.88)"><div><img src="/assets/logo.webp" style="width:440px" class="float"><div class="t-title neontxt">Intermedio</div><div class="sub">Ahorita regresamos 🍻</div><div class="fcar big" id="fcarp" style="margin:30px auto 0"></div></div></div>`);
   if (!st.paused && p) p.remove();
 }
 </script>

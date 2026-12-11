@@ -87,7 +87,7 @@ function onState(s) {
 function keyOf() {
   const m = me, d = st.d;
   return [st.step.id, m.ans, m.inToma, m.choice, m.reto, m.found, m.pair && m.pair.k, m.spotMe, d.spot && d.spot.ok, m.team, m.guess, m.canGift, m.vote, m.role, m.bet,
-    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, d.spin && d.spin.at, d.phase, d.match && [d.match.control, d.match.buzz && d.match.buzz.pid, Object.values(d.match.reps || {}).join()].join(), st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
+    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, d.spin && d.spin.at, d.phase, d.rev, d.match && [d.match.control, d.match.buzz && d.match.buzz.pid, Object.values(d.match.reps || {}).join()].join(), st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
 }
 
 function render() {
@@ -99,6 +99,13 @@ function render() {
         <p>Mira la pantalla gigante, ya mero empezamos 🍻</p><div class="waiting">Esperando al presentador…</div></div>`, 't-pink'); break;
     case 'title':
       h = panel(`<div class="rlogo-wrap pop">${logoR(r)}</div><h2 class="display center">Ronda ${st.rounds[r].n}</h2><p class="center">${RULES[r]}</p><div class="waiting">Mira la pantalla 👀</div>`); break;
+    case 'dato': {
+      if (d.missing) { h = panel('<div class="waiting">Mira la pantalla 👀</div>'); break; }
+      if (d.rev) { const ok = me.ans === d.author; h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp" alt=""><h2 class="display">${ok ? '¡Le atinaste! +100' : me.ans ? 'Nop 😅' : 'No contestaste 😬'}</h2><p>Era de <b>${esc(P(d.author).name)}</b></p></div>`, ok ? 't-lime' : 't-red'); break; }
+      h = panel(`<h2 class="display center" style="font-size:26px">💡 ¿Sabías que…?</h2><p class="center" style="font-size:19px;font-weight:700">“${esc(d.text)}”</p>${timerBar()}
+        ${d.opts.map(o => `<button class="opt ${me.ans === o ? 'sel' : me.ans ? 'dim' : ''}" data-dt="${esc(o)}">${face(o)}<span>${esc(P(o).name)}<small>${esc(P(o).company)}</small></span></button>`).join('')}`, 't-cyan');
+      break;
+    }
     case 'r1q': {
       if (d.missing) { h = panel(`<p class="center">Pregunta en preparación…</p>`); break; }
       h = panel(`<h2 class="display center" style="font-size:26px">¿De quién es el chisme? <span class="muted small">${st.step.i + 1}/${d.n}</span></h2>
@@ -256,6 +263,7 @@ function render() {
 function bind() {
   const bzb = $('#buzz'); if (bzb) bzb.addEventListener('pointerdown', () => { if (bzb.dataset.done) return; bzb.dataset.done = 1; bzb.classList.add('hit'); S.vibe(80); S.act({ t: 'buzz' }); }, { passive: true });
   const t = st.step.type;
+  app.querySelectorAll('[data-dt]').forEach(b => b.onclick = () => { S.vibe(30); S.act({ t: 'dato', v: b.dataset.dt }); me.ans = b.dataset.dt; app.querySelectorAll('[data-dt]').forEach(x => { x.classList.toggle('sel', x === b); x.classList.toggle('dim', x !== b); }); });
   app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.vibe(30); S.act({ t: 'answer', i: st.step.i, v: b.dataset.o }); me.ans = b.dataset.o; app.querySelectorAll('[data-o]').forEach(x => { x.classList.toggle('sel', x === b); x.classList.toggle('dim', x !== b); }); });
   const f = $('#found'); if (f) f.onclick = () => { S.vibe(60); S.act({ t: 'found' }); };
   const gn = $('#gnext'); if (gn) { gn.onclick = () => { guideIdx++; $('#guide').textContent = st.d.guide[guideIdx % st.d.guide.length]; }; $('#gprev').onclick = () => { guideIdx = (guideIdx - 1 + st.d.guide.length) % st.d.guide.length; $('#guide').textContent = st.d.guide[guideIdx]; }; }

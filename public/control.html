@@ -97,7 +97,7 @@ const RN = r => st.rounds[r] ? `R${st.rounds[r].n} · ${st.rounds[r].name}` : r 
 function label(s) {
   const L = { lobby: 'Bienvenida / lobby', title: 'Presentación de la ronda', r1q: 'Pregunta', r1res: 'Resultados de la votación', r1rev: 'Revelar quién fue', toma: '¡A tomar!', retos: 'Ruleta de retos', rank: 'Ranking',
     r2pair: 'Encontrar pareja', r2talk: 'Plática (5 min)', r2spot: 'Pareja al frente', r3teams: 'Formar equipos', r3m: 'Enfrentamiento', r4q: 'Producto', r4rev: 'Precio real', r5teams: 'Equipos y productos', r5prep: 'Preparación (5 min)', r5pitch: 'Pitch del equipo', r5vote: 'Votación', r5res: 'Resultados',
-    r6pick: 'Elegir competidores', r6bet: 'Apuestas', r6play: '¡Duelo!', r6res: 'Ganador del duelo', awvote: 'Votación de premios', aw: 'Premio', podio: 'Podio final', raffle: 'Rifa', end: 'Fin' };
+    dato: '💡 ¿Sabías que…? (relámpago)', r6pick: 'Elegir competidores', r6bet: 'Apuestas', r6play: '¡Duelo!', r6res: 'Ganador del duelo', awvote: 'Votación de premios', aw: 'Premio', podio: 'Podio final', raffle: 'Rifa', end: 'Fin' };
   let n = L[s.type] || s.type;
   if (['r1q', 'r1res', 'r1rev', 'r4q', 'r4rev'].includes(s.type)) n += ' ' + (s.i + 1);
   if (s.type === 'r2spot') n += ' ' + (s.i + 1) + ' de 4';
@@ -118,6 +118,7 @@ function script() {
       r6: '<b>¿A que no puedes?</b> Duelos en vivo. Los demás apuestan desde su cel quién gana. Si fallan… toman.' })[r];
     case 'r1q': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lean el chisme en la pantalla. ¿De quién será? <b>Tienen 20 segundos.</b><br><span class="muted small">Respuesta: ${esc(P(d.author).name)}</span>`;
     case 'r1res': return 'Así votaron… ¿quién creen que sea? 🤔';
+    case 'dato': return d.missing ? 'No hay datos curiosos todavía. Sigan.' : d.rev ? `¡Era de <b>${esc(P(d.author).name)}</b>! ${d.ok} le atinaron. Sigan al ranking.` : `Relámpago: <b>12 segundos</b> para adivinar de quién es este dato curioso: “${esc(d.text)}” <span class="muted small">Es de: ${esc(P(d.author).name)}</span>`;
     case 'r1rev': return `¡Era <b>${esc(P(d.author).name)}</b>! ${esc(nm(d.author))}, cuéntanos rápido qué pasó 🎤`;
     case 'toma': return !d.list.length ? 'Nadie perdió esta vez 😎 Sigan.' : d.phase === 1 ? '🍻 <b>¡Los de la pantalla, a tomar!</b> ¡Salud!' : d.phase === 2 ? '💧 <b>¡Vaso de agua en 10 segundos!</b> Los de la pantalla, ¡ya!' : 'Los que perdieron… <b>¡les toca!</b> En su cel eligen: trago, reto o vaso de agua en 10 segundos.';
     case 'retos': return d.ids.length ? 'Los que eligieron reto, <b>¡pasen al frente!</b> Giren la ruleta 🎯 (1 cambio permitido).' : 'Nadie eligió reto. Sigan.';
@@ -160,6 +161,7 @@ function nextbar() {
     else if (ph < 2 && anyA) { hint = ph === 1 ? '¡Salud! Cuando terminen…' : ''; acts = [`<button class="btn cyan js-next">💧 Ronda de agua</button>`]; }
     else { hint = ph ? 'Listo. Los del reto pasan al final de la ronda 🎯' : ''; acts = [NEXT()]; }
   } else if (t === 'retos' && d.ids.length && !d.spin) { hint = 'Pasen al frente los del reto'; acts = [A('🎯 Girar ruleta', { t: 'spin' }, 'pink')]; skip = true; }
+  else if (t === 'dato' && !d.missing && !d.rev) { hint = `${d.answered} de ${d.total} ya contestaron · se revela solo`; acts = [A('👀 Revelar ya', { t: 'datoRev' }, 'cyan')]; skip = true; }
   else if (t === 'r2spot' && d.spot && d.spot.ok == null) { hint = '¿Dijo bien las 3 cosas?'; acts = [A('✅ Atinó', { t: 'r2ok', v: true }, 'lime'), A('❌ Falló', { t: 'r2ok', v: false }, 'red')]; skip = true; }
   else if (t === 'r3m' && d.match) {
     const M = d.match, T = d.teams, other = M.control === M.a ? M.b : M.a, allRev = M.rev.every(Boolean);
@@ -181,6 +183,7 @@ function nextbar() {
 
 // ---------- instrucciones de cada juego para Elias ----------
 const HOWTO = {
+  dato: ['¿Sabías que…? (relámpago)', ['Antes de cada ranking sale un dato curioso real de alguien (del registro).', 'Todos tienen 12 segundos para adivinar en su cel de quién es. Se revela solo (o pica 👀 Revelar ya).', 'Los que le atinan ganan +100. Luego Siguiente y sale el ranking.']],
   r1: ['Suelta el chisme', ['En la pantalla sale un chisme real de alguien de aquí y 4 opciones.', 'Todos votan en su cel de quién es (20 seg).', 'Siguiente: se ven los votos. Siguiente: se revela quién fue → que cuente rápido la historia 🎤.', 'Son 6 chismes. Después del 3 y del 6, los que fallaron la mayoría toman.', 'Puntos: +100 por cada acierto.']],
   r2: ['¿Y tú quién eres?', ['A cada quien le toca una pareja de OTRA empresa (mismo color y emoji en el cel).', '1 min para encontrarse, luego 5 min de plática; a la mitad suena la campana y cambian.', 'Luego pasan 4 parejas al frente: uno dice 3 cosas que aprendió del otro.', 'Tú marcas ✅ Atinó o ❌ Falló (abajo). Si falla, la pareja toma.']],
   r3: ['Chingones dijeron (100 mexicanos)', ['4 equipos. Semifinal 1, Semifinal 2 y Gran final.', '1) Cara a cara: la app elige a uno de cada equipo (si no está, cámbialo con 🔄). Pasan al frente con su cel: les sale un botón rojo. Lees la pregunta (la pantalla todavía no la enseña) y el que apriete primero contesta primero. Luego pica 📢 Mostrar pregunta. El que diga la respuesta MÁS ALTA gana el control (márcalo abajo).', '2) El equipo con el control va contestando. Si le atinan a una del tablero, tócala para revelarla. Si no está, pica ❌ Tache.', '3) Con 3 taches, el OTRO equipo tiene UNA oportunidad de robar: si dicen una que esté en el tablero → ✅ Robó (se llevan todos los puntos). Si no → ❌ No robó (gana el que tenía el control).', '4) Si sacan todo el tablero sin 3 taches, gana el equipo con el control.', 'Los números del tablero = cuántas personas contestaron eso en la encuesta. Los que pierden las semis toman.']],
@@ -193,7 +196,7 @@ const HOWTO = {
 function howto(r) {
   const el = document.createElement('div'); el.className = 'howto';
   const draw = k => { const [ti, li] = HOWTO[k] || HOWTO.r1; el.innerHTML = `<div class="row"><h2 class="display" style="flex:1">📖 ${esc(ti)}</h2><button class="btn ghost" style="flex:0 0 auto;width:auto" id="hx">✕</button></div>
-    <div class="tabs">${Object.keys(HOWTO).map(x => `<button data-k="${x}" class="${x === k ? 'on' : ''}">${x === 'fin' ? 'Cierre' : x === 'tomas' ? 'Castigos' : 'R' + x.slice(1)}</button>`).join('')}</div>
+    <div class="tabs">${Object.keys(HOWTO).map(x => `<button data-k="${x}" class="${x === k ? 'on' : ''}">${x === 'fin' ? 'Cierre' : x === 'tomas' ? 'Castigos' : x === 'dato' ? '💡 Datos' : 'R' + x.slice(1)}</button>`).join('')}</div>
     <ol class="g">${li.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
     el.querySelector('#hx').onclick = () => el.remove(); el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => draw(b.dataset.k)); };
   draw(HOWTO[r] ? r : 'r1'); document.body.appendChild(el);
@@ -246,7 +249,7 @@ function render() {
   if (!st || !role) return;
   const t = st.step.type, left = S.left(st.endsAt);
   const d = st.d;
-  const k = JSON.stringify([st.idx, st.paused, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media, d.phase, d.choice && Object.keys(d.choice).length, d.spin && d.spin.at]);
+  const k = JSON.stringify([st.idx, st.paused, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media, d.phase, d.choice && Object.keys(d.choice).length, d.spin && d.spin.at, d.rev]);
   if (k === lastKey) return tick(); lastKey = k;
   const focus = document.activeElement && document.activeElement.id;
   app.innerHTML = `
@@ -271,7 +274,7 @@ function tick() {
   if (!st) return; const left = S.left(st.endsAt), tb = $('#tb'), tl = $('#tl'); if (tb && st.timerSecs) tb.style.width = left / st.timerSecs * 100 + '%'; if (tl) tl.textContent = st.endsAt ? `⏱ ${S.fmt(left)}` : '';
   const d = st.d, t = st.step.type, lc = $('#livec'); if (!lc) return;
   let s = '';
-  if (t === 'r1q' || t === 'r4q') s = `${d.answered} de ${d.total} ya contestaron`;
+  if (t === 'r1q' || t === 'r4q' || (t === 'dato' && !d.rev)) s = `${d.answered} de ${d.total} ya contestaron`;
   if (t === 'toma') s = `${Object.keys(d.choice || {}).length} de ${(d.list || []).length} ya eligieron`;
   if (t === 'r2pair') s = `${d.found} ya se encontraron`;
   if (t === 'r5vote' || t === 'awvote') s = `${d.voted} de ${d.total} ya votaron`;
