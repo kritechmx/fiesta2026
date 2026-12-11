@@ -51,5 +51,3 @@
 .paused-ov{position:fixed;inset:0;z-index:38;display:grid;place-items:center;background:rgba(5,7,46,.9);text-align:center}
 .face.xl{width:140px;height:140px;border-width:4px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.confetti{position:fixed;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:url(/assets/confeti.webp) center/contain no-repeat;pointer-events:none;z-index:30;animation:burst 3.2s ease-out both}
-@keyframes burst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1.1) rotate(8deg)}}

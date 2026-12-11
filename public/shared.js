@@ -57,39 +57,59 @@
     el.innerHTML = h;
   };
 
-  // ---------- sonidos sintetizados (sin archivos) ----------
-  let ac = null, master = null;
-  S.audioOn = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); return ac; };
-  const tone = (f, t0, dur, type = 'sine', vol = .3, f2) => {
-    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, ac.currentTime + t0);
-    if (f2) o.frequency.exponentialRampToValueAtTime(f2, ac.currentTime + t0 + dur);
-    g.gain.setValueAtTime(0, ac.currentTime + t0); g.gain.linearRampToValueAtTime(vol, ac.currentTime + t0 + .01);
-    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t0 + dur); o.connect(g); g.connect(master); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + .05);
+  // ---------- audio: efectos (archivos en /sfx) + música de fondo con "ducking" ----------
+  let ac = null, master = null, sfxBus = null, musBus = null, duckUntil = 0;
+  const BUF = {}, LOADING = {};
+  S.SFX = ['aplausos', 'aplauso', 'fanfarria', 'ganador', 'correcto', 'incorrecto', 'tache', 'redoble', 'suspenso', 'revelar', 'whoosh', 'pop', 'ruleta', 'salud', 'confeti', 'fuegos', 'caja', 'tictac', 'tick', 'tiempo', 'cuenta', 'boom', 'campana', 'corneta', 'trombon', 'grillos', 'entrada'];
+  const ALIAS = { ding: 'correcto', x: 'tache', tock: 'tick', reveal: 'revelar', fanfare: 'fanfarria', drum: 'redoble', applause: 'aplausos', buzz: 'corneta', win: 'ganador', spin: 'ruleta' };
+  const urlOf = n => n.startsWith('u:') ? '/media/sfx/' + encodeURIComponent(n.slice(2)) : '/sfx/' + n + '.mp3';
+  const load = n => {
+    if (BUF[n] || LOADING[n] || !ac) return LOADING[n];
+    return LOADING[n] = fetch(urlOf(n)).then(r => r.arrayBuffer()).then(b => new Promise((ok, ko) => ac.decodeAudioData(b, ok, ko))).then(b => (BUF[n] = b)).catch(() => { delete LOADING[n]; });
   };
-  const noise = (t0, dur, vol = .2, freq = 1200, q = .7) => {
-    const len = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
-    const g = ac.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(master); s.start(ac.currentTime + t0);
-  };
-  S.sfx = (name) => {
-    if (!ac || S.muted) return;
-    switch (name) {
-      case 'ding': tone(880, 0, .5, 'triangle', .35); tone(1320, .08, .6, 'triangle', .3); tone(1760, .16, .7, 'sine', .2); break;
-      case 'x': tone(110, 0, .7, 'sawtooth', .35); tone(116, 0, .7, 'square', .2); break;
-      case 'tick': tone(1600, 0, .05, 'square', .12); break;
-      case 'tock': tone(900, 0, .07, 'square', .15); break;
-      case 'whoosh': noise(0, .5, .35, 900, .5); break;
-      case 'pop': tone(500, 0, .12, 'sine', .3, 1200); break;
-      case 'reveal': [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .5, 'triangle', .28)); break;
-      case 'fanfare': [[523, 0], [523, .15], [523, .3], [659, .45], [784, .75], [659, .95], [784, 1.1], [1047, 1.3]].forEach(([f, t]) => { tone(f, t, .35, 'sawtooth', .16); tone(f / 2, t, .35, 'triangle', .14); }); break;
-      case 'drum': for (let i = 0; i < 36; i++) noise(i * .055, .06, .18 + i * .004, 180, 1.4); noise(2.05, .5, .5, 120, .8); tone(70, 2.05, .5, 'sine', .5); break;
-      case 'applause': for (let i = 0; i < 60; i++) noise(Math.random() * 2.2, .05, .12, 1500 + Math.random() * 2000, 1.5); break;
-      case 'buzz': tone(220, 0, .25, 'square', .25); tone(220, .3, .25, 'square', .25); break;
-      case 'win': [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .1, .6, 'triangle', .3)); S.sfx('applause'); break;
-      case 'salud': tone(1200, 0, .25, 'sine', .25); tone(1500, .05, .4, 'sine', .2); tone(1800, .1, .6, 'sine', .15); S.sfx('applause'); break;
-      case 'spin': for (let i = 0; i < 40; i++) tone(1400, Math.pow(i / 40, 1.8) * 4.6, .03, 'square', .08); break;
+  S.audioOn = () => {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 1; master.connect(ac.destination);
+      sfxBus = ac.createGain(); sfxBus.gain.value = .9; sfxBus.connect(master);
+      musBus = ac.createGain(); musBus.gain.value = 1; musBus.connect(master);
+      S.SFX.forEach(load);
     }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
   };
+  const duck = (secs) => {
+    if (!musBus) return; const t = ac.currentTime; duckUntil = Math.max(duckUntil, t + secs);
+    musBus.gain.cancelScheduledValues(t); musBus.gain.setTargetAtTime(.22, t, .08);
+    musBus.gain.setTargetAtTime(1, duckUntil, .5);
+  };
+  S.sfx = (name, vol = 1) => {
+    if (!ac || S.muted || !name) return;
+    name = ALIAS[name] || name;
+    const play = b => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); if (b.duration > .4) duck(b.duration); };
+    if (BUF[name]) play(BUF[name]); else { const p = load(name); p && p.then(b => b && play(b)); }
+  };
+  // música: un <audio> conectado al bus de música (para poder bajarle cuando suena un efecto)
+  let mus = null, musSrc = '', musNode = null;
+  S.music = (M, list) => {
+    if (!ac) return;
+    if (!mus) {
+      mus = new Audio(); mus.preload = 'auto'; mus.crossOrigin = 'anonymous';
+      try { musNode = ac.createMediaElementSource(mus); musNode.connect(musBus); } catch (e) { }
+      mus.addEventListener('ended', () => { S._musIdx = ((S._musIdx || 0) + 1) % Math.max(1, S._musList.length); S._musPlay(); });
+    }
+    S._musList = list || []; S._musOn = !!(M && M.on) && !S.muted && S._musList.length > 0;
+    if (M && S._musAt !== M.at) { S._musAt = M.at; S._musIdx = M.idx || 0; }
+    mus.volume = M ? Math.max(0, Math.min(1, M.vol)) : .5;
+    S._musPlay();
+  };
+  S._musPlay = () => {
+    if (!mus) return;
+    if (!S._musOn) { mus.pause(); return; }
+    const f = S._musList[S._musIdx % S._musList.length], src = '/media/music/' + encodeURIComponent(f);
+    if (musSrc !== src) { musSrc = src; mus.src = src; }
+    if (mus.paused) mus.play().catch(() => { });
+  };
+  S.musicNow = () => S._musOn && S._musList ? S._musList[S._musIdx % S._musList.length] : null;
   S.vibe = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { } };
 })();

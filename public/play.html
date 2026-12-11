@@ -208,13 +208,19 @@ function render() {
       h = panel(`<div class="center">${me.won ? '<h2 class="display">¡GANASTE! 🎉</h2>' : '<img src="/assets/logo-rifa.webp" alt="La gran rifa" style="display:block;width:80%;margin:-6px auto 6px">'}
         <p>${ts.length ? `Tienes <b>${ts.length}</b> boleto${ts.length > 1 ? 's' : ''}:` : 'Esta vez no tienes boletos'}</p>
         ${ts.map(n => `<div class="ticket ${me.won && d.drawn.some(x => x.num === n && x.pid === me.id) ? 'won' : ''}">${String(n).padStart(3, '0')}</div>`).join('')}</div>`, me.won ? 't-lime' : 't-yellow');
-      if (me.won) layer.insertAdjacentHTML('beforeend', '<div class="confetti"></div>');
       break;
     }
     case 'end': h = panel(`<div class="center"><img src="/assets/logo.webp" style="width:80%"><h2 class="display mt">¡Gracias por jugar!</h2><p>Lo que pasa en esta fiesta, se queda en esta fiesta 🤫</p></div>`, 't-pink'); break;
     default: h = panel('<div class="waiting">Mira la pantalla 👀</div>');
   }
   app.innerHTML = h;
+  // animación de entrada y festejo/sacudida de resultados (una sola vez por paso/resultado)
+  const sid = st.step.id, pnl = app.querySelector('.panel');
+  if (sid !== window._animStep) { window._animStep = sid; pnl && pnl.classList.add('enter-p'); }
+  const okI = app.querySelector('img[src*="big-ok"]'), badI = app.querySelector('img[src*="big-x"]');
+  const rk = sid + (okI ? ':ok' : badI ? ':x' : me.won ? ':won' : '');
+  if (rk !== window._resKey) { window._resKey = rk;
+    if (window.FX) { if (okI || me.won) { FX.small(); S.vibe([30, 40, 30]); } else if (badI && pnl) { setTimeout(() => FX.shake(pnl), 200); S.vibe([120, 60, 120]); } } }
   bind();
   live();
 }
@@ -291,5 +297,7 @@ function openPicker(title, onPick) {
 }
 </script>
 <script src="/tap.js"></script>
+<script src="/vendor/confetti.js"></script>
+<script src="/fx.js"></script>
 </body>
 </html>

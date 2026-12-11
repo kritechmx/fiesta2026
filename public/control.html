@@ -21,6 +21,7 @@ body{font-size:17px;background-attachment:fixed}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .sbtn{font:inherit;font-family:var(--display);font-size:17px;color:#fff;padding:12px 8px 10px;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#2547ff,#0c1d8c);border:3px solid var(--c,rgba(140,165,255,.55));box-shadow:0 4px 0 rgba(5,7,46,.85)}
+.sfxg .sbtn{font-size:15px;padding:12px 4px 10px}
 .sbtn.on{background:color-mix(in srgb,var(--c,#ffc400) 45%,#0c1d8c)}
 .ansrow{display:flex;align-items:center;gap:10px;margin:6px 0}
 .ansrow .sbtn{flex:1;text-align:left;font-family:var(--body);font-size:18px}
@@ -55,6 +56,18 @@ function start() {
 if (key) start();
 else { $('#go').onclick = () => { key = $('#key').value.trim(); if (key) { app.innerHTML = '<div class="waiting">Conectando…</div>'; start(); } }; }
 
+const SFXB = [['aplausos', '👏 Aplausos'], ['aplauso', '👏 Aplauso corto'], ['redoble', '🥁 Redoble'], ['fanfarria', '🎺 Fanfarria'], ['ganador', '🏆 Ganador'], ['correcto', '✅ Correcto'], ['tache', '❌ Tache'], ['incorrecto', '🚫 Chicharra'], ['corneta', '📯 Corneta'], ['trombon', '🎷 Trombón triste'], ['grillos', '🦗 Grillos'], ['suspenso', '😰 Suspenso'], ['revelar', '✨ Revelar'], ['boom', '💥 Boom'], ['confeti', '🎊 Confeti'], ['fuegos', '🎆 Fuegos'], ['caja', '💰 Caja'], ['campana', '🔔 Campana'], ['cuenta', '⏱ 3, 2, 1'], ['whoosh', '💨 Whoosh']];
+function soundPanel() {
+  const M = st.music || {}, ml = (st.media || {}).music || [], sl = (st.media || {}).sfx || [];
+  const cur = ml.length ? ml[(M.idx || 0) % ml.length] : null;
+  return `<div class="sec"><h3>🎵 Música de fondo</h3>
+    ${ml.length ? `<div class="g3"><button class="sbtn" data-a='{"t":"music","v":"prev"}'>⏮ Anterior</button><button class="sbtn ${M.on ? 'on' : ''}" style="--c:var(--lime)" data-a='{"t":"music","v":"toggle"}'>${M.on ? '⏸ Pausar' : '▶️ Tocar'}</button><button class="sbtn" data-a='{"t":"music","v":"next"}'>⏭ Siguiente</button></div>
+      <select class="in mt" id="mtrack">${ml.map((f, i) => `<option value="${i}" ${i === (M.idx || 0) % ml.length ? 'selected' : ''}>${esc(f.replace(/\.[^.]+$/, ''))}</option>`).join('')}</select>
+      <div class="row mt" style="gap:12px"><span class="small" style="flex:0 0 auto">🔈</span><input type="range" id="mvol" min="0" max="100" value="${Math.round((M.vol ?? .5) * 100)}" style="flex:1"><span class="small" style="flex:0 0 auto">🔊</span></div>
+      <p class="small muted" style="margin:6px 0 0">${M.on ? '▶️ Sonando: ' + esc((cur || '').replace(/\.[^.]+$/, '')) : 'En pausa'} · baja sola cuando suena un efecto</p>`
+      : `<p class="small muted">Todavía no hay canciones. ${role === 'admin' ? 'Súbelas en <a href="/admin#media" style="color:var(--gold)">/admin</a>.' : 'Pídele a Yshai que las suba.'}</p>`}</div>
+    <div class="sec"><h3>🔊 Efectos de sonido</h3><div class="g3 sfxg">${SFXB.map(([k, l]) => `<button class="sbtn" data-a='${esc(JSON.stringify({ t: 'sfx', v: k }))}'>${l}</button>`).join('')}${sl.map(f => `<button class="sbtn" style="--c:var(--pink)" data-a='${esc(JSON.stringify({ t: 'sfx', v: 'u:' + f }))}'>🎙 ${esc(f.replace(/\.[^.]+$/, ''))}</button>`).join('')}</div></div>`;
+}
 const RN = r => st.rounds[r] ? `R${st.rounds[r].n} · ${st.rounds[r].name}` : r === 'fin' ? 'Cierre' : '';
 function label(s) {
   const L = { lobby: 'Bienvenida / lobby', title: 'Presentación de la ronda', r1q: 'Pregunta', r1res: 'Resultados de la votación', r1rev: 'Revelar quién fue', toma: '¡A tomar!', retos: 'Ruleta de retos', rank: 'Ranking',
@@ -152,7 +165,7 @@ function render() {
   if (!st || !role) return;
   const t = st.step.type, left = S.left(st.endsAt);
   const d = st.d;
-  const k = JSON.stringify([st.idx, st.paused, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length]);
+  const k = JSON.stringify([st.idx, st.paused, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media]);
   if (k === lastKey) return tick(); lastKey = k;
   const focus = document.activeElement && document.activeElement.id;
   app.innerHTML = `
@@ -165,6 +178,7 @@ function render() {
     ${ctx() ? `<div class="sec">${ctx()}</div>` : ''}
     <div class="sec"><div class="g3"><button class="sbtn" style="--c:var(--yellow)" data-a='{"t":"salud"}'>🍻 ¡SALUD!</button><button class="sbtn ${st.paused ? 'on' : ''}" style="--c:var(--cyan)" data-a='{"t":"pause"}'>${st.paused ? '▶️ Seguir' : '⏸ Pausa'}</button>
       <button class="sbtn" data-a='{"t":"timer","v":"add"}'>⏱ +30 s</button><button class="sbtn" data-a='{"t":"timer","v":"stop"}'>⏹ Parar tiempo</button><button class="sbtn" data-a='{"t":"timer","v":"restart"}'>🔄 Reiniciar tiempo</button></div></div>
+    ${soundPanel()}
     ${adminPanel()}
     <div class="nextbar"><button class="btn ghost prev" id="prev">‹</button><button class="btn lime" id="next">Siguiente ›</button></div>`;
   bind();
@@ -192,6 +206,8 @@ function bind() {
   $('#prev').onclick = () => send({ t: 'prev' });
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = JSON.parse(b.dataset.a); if (a.t === 'draw') a.prize = ($('#prize') || {}).value || ''; send(a); });
   const pz = $('#prize'); if (pz) pz.oninput = () => prize = pz.value;
+  const mt = $('#mtrack'); if (mt) mt.onchange = () => send({ t: 'music', v: 'track', i: +mt.value });
+  const mv = $('#mvol'); if (mv) mv.onchange = () => send({ t: 'music', v: 'vol', vol: mv.value / 100 });
   const j = $('#jump'); if (j) j.onchange = () => send({ t: 'goto', v: +j.value });
   const pq = $('#pq'); if (pq) pq.oninput = () => { window._pq = pq.value; lastKey = ''; render(); };
   const r1 = $('#regen1'); if (r1) r1.onclick = () => confirm('¿Regenerar las preguntas de la Ronda 1 al azar con las anécdotas?') && send({ t: 'regen', v: 'r1' });

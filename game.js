@@ -39,6 +39,11 @@ module.exports = function attachGame(io, ctx) {
     });
   }
   if (!g.r1) fresh();
+  // música y efectos (viven en settings para que "Borrar juego" no los toque)
+  db.settings = db.settings || {};
+  db.settings.media = db.settings.media || { music: [], sfx: [] };
+  db.settings.music = db.settings.music || { on: false, idx: 0, vol: 0.5, at: 0 };
+  let fx = null;
 
   const C = () => db.content;
   const people = () => Object.values(db.people);
@@ -482,6 +487,7 @@ module.exports = function attachGame(io, ctx) {
       now: Date.now(), idx: g.stepIdx, total: plan.length,
       step: { id: st.id, type: st.type, round: st.round, i: st.i }, rounds: ROUNDS,
       endsAt: g.endsAt, timerSecs: g.timerSecs, paused: g.paused, overlay: g.overlay, drinks: g.drinks,
+      fx, music: db.settings.music, media: db.settings.media,
       active: active().length, online: onlineCount(), chingones: db.settings.chingones || 45,
       d: stepData(st, secret),
     };
@@ -525,7 +531,8 @@ module.exports = function attachGame(io, ctx) {
       const p = pub(false), ps = pub(true);
       io.to('screen').emit('state', p);
       io.to('ctl').emit('state', Object.assign(ps, { plan: plan.map(s => ({ id: s.id, type: s.type, round: s.round })), online: onlineCount() }));
-      sockets.forEach((v, sid) => { if (v.role === 'player') { const s = io.sockets.sockets.get(sid); if (s) s.emit('state', Object.assign({}, p, { me: mine(v.pid) })); } });
+      const pp = Object.assign({}, p, { fx: undefined, music: undefined, media: undefined });
+      sockets.forEach((v, sid) => { if (v.role === 'player') { const s = io.sockets.sockets.get(sid); if (s) s.emit('state', Object.assign({}, pp, { me: mine(v.pid) })); } });
     }, 60);
   }
   ctx.onPeopleChange = () => { io.emit('roster', pubPeople()); emit(); };
@@ -594,6 +601,18 @@ module.exports = function attachGame(io, ctx) {
           case 'pause': g.paused = !g.paused; if (g.paused && g.endsAt) { g.pausedLeft = g.endsAt - Date.now(); g.endsAt = null; } else if (!g.paused && g.pausedLeft) { g.endsAt = Date.now() + g.pausedLeft; g.pausedLeft = null; } return done();
           case 'salud': g.overlay = { t: 'salud', at: Date.now() }; g.drinks += active().length; return done();
           case 'overlayOff': g.overlay = null; return done();
+          case 'sfx': fx = { n: String(a.v || '').slice(0, 80), at: Date.now() }; emit(); return cb && cb({ ok: true });
+          case 'music': {
+            const M = db.settings.music, n = (db.settings.media.music || []).length;
+            if (a.v === 'toggle') M.on = !M.on;
+            else if (a.v === 'play') M.on = true;
+            else if (a.v === 'pause') M.on = false;
+            else if (a.v === 'next' && n) { M.idx = (M.idx + 1) % n; M.on = true; }
+            else if (a.v === 'prev' && n) { M.idx = (M.idx - 1 + n) % n; M.on = true; }
+            else if (a.v === 'track' && n) { M.idx = Math.max(0, Math.min(n - 1, +a.i || 0)); M.on = true; }
+            else if (a.v === 'vol') M.vol = Math.max(0, Math.min(1, +a.vol || 0));
+            M.at = Date.now(); return done();
+          }
           case 'timer': if (a.v === 'stop') setTimer(0); else if (a.v === 'add') { g.endsAt = (g.endsAt || Date.now()) + 30000; g.timerFor = st.id; } else setTimer(+a.v || g.timerSecs || 30); return done();
           case 'spin': {
             const R = g.retos[st.i]; if (st.type !== 'retos' || !R) return done();

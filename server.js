@@ -10,6 +10,8 @@ const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const ADMIN_KEY = process.env.ADMIN_KEY || 'dev';
 const HOST_KEY = process.env.HOST_KEY || 'elias';
 const PHOTOS = path.join(DATA, 'photos');
+const MEDIA = path.join(DATA, 'media');
+['music', 'sfx'].forEach(k => fs.mkdirSync(path.join(MEDIA, k), { recursive: true }));
 const DB_FILE = path.join(DATA, 'db.json');
 fs.mkdirSync(PHOTOS, { recursive: true });
 
@@ -45,7 +47,7 @@ function ownPerson(p) {
 function isComplete(p) {
   return !!(p.name && p.company && p.photoV && p.anecdotes && p.anecdotes.length && p.survey && p.survey.filter(Boolean).length === 4);
 }
-const RESERVED = new Set(['admin','api','assets','fonts','photos','p','pantalla','host','presentador','index','neon','play','control','elias','qr','socket','juego','shared','sfx']);
+const RESERVED = new Set(['admin','api','assets','fonts','photos','p','pantalla','host','presentador','index','neon','play','control','elias','qr','socket','juego','shared','sfx','media','tap','show','game','vendor']);
 function slugify(x) {
   return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20);
 }
@@ -88,6 +90,7 @@ let game = null;
 const app = express();
 app.use(express.json({ limit: '2mb' }));
 app.use('/photos', express.static(PHOTOS, { maxAge: '30d' }));
+app.use('/media', express.static(MEDIA, { maxAge: '7d' }));
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 app.get('/api/config', (req, res) => res.json({ companies: COMPANIES, registrationOpen: db.settings.registrationOpen, chingones: db.settings.chingones, live: !!db.settings.live }));
@@ -190,6 +193,30 @@ app.get(['/pantalla', '/play', '/control', '/elias'], (req, res) => res.sendFile
 app.get('/api/admin/content', admin, (req, res) => res.json(game.content()));
 app.post('/api/admin/content', admin, (req, res) => { try { game.setContent(req.body || {}); res.json(game.content()); } catch (e) { res.status(400).json({ error: e.message }); } });
 app.post('/api/admin/gen/:what', admin, (req, res) => { if (req.params.what === 'r1') game.genR1(); else game.genR3(); res.json(game.content()); });
+
+// música de fondo y efectos propios (se suben desde el admin, viven en el volumen)
+const mediaName = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+app.get('/api/admin/media', admin, (req, res) => res.json(db.settings.media));
+app.put('/api/admin/media/:kind', admin, express.raw({ type: () => true, limit: '30mb' }), (req, res) => {
+  const kind = req.params.kind; if (!['music', 'sfx'].includes(kind)) return res.status(400).json({ error: 'tipo' });
+  let name = mediaName(req.query.name); if (!/\.(mp3|m4a|ogg|wav|aac)$/i.test(name)) return res.status(400).json({ error: 'Solo audio (mp3, m4a, ogg, wav)' });
+  if (!req.body || !req.body.length) return res.status(400).json({ error: 'Archivo vacío' });
+  fs.writeFileSync(path.join(MEDIA, kind, name), req.body);
+  const L = db.settings.media[kind]; if (!L.includes(name)) L.push(name);
+  save(); game.emit(); res.json(db.settings.media);
+});
+app.delete('/api/admin/media/:kind/:name', admin, (req, res) => {
+  const kind = req.params.kind, name = mediaName(req.params.name); if (!['music', 'sfx'].includes(kind)) return res.status(400).json({ error: 'tipo' });
+  try { fs.unlinkSync(path.join(MEDIA, kind, name)); } catch (e) { }
+  db.settings.media[kind] = db.settings.media[kind].filter(x => x !== name);
+  if (kind === 'music') { const M = db.settings.music; if (M.idx >= db.settings.media.music.length) M.idx = 0; }
+  save(); game.emit(); res.json(db.settings.media);
+});
+app.post('/api/admin/media/:kind/order', admin, (req, res) => {
+  const kind = req.params.kind; if (!['music', 'sfx'].includes(kind)) return res.status(400).json({ error: 'tipo' });
+  const cur = db.settings.media[kind]; const want = (req.body.order || []).filter(x => cur.includes(x));
+  db.settings.media[kind] = want.concat(cur.filter(x => !want.includes(x))); save(); game.emit(); res.json(db.settings.media);
+});
 
 // QR para entrar
 const QRCode = require('qrcode');

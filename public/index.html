@@ -36,8 +36,6 @@ label.lbl.qq{font-family:var(--body);font-weight:700;font-size:17px;letter-spaci
 .pin{display:flex;gap:12px;justify-content:center;margin:16px 0}
 .pin input{width:60px;height:74px;text-align:center;font-size:34px;font-family:var(--display);padding:4px 0 0;color:var(--acc)}
 .done-face{width:160px;height:160px;border-radius:50%;object-fit:cover;border:6px solid var(--gold);box-shadow:0 0 0 5px #0a1270,0 10px 20px rgba(0,0,0,.45);display:block;margin:0 auto 12px}
-.confetti{position:fixed;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:url(/assets/confeti.webp) center/contain no-repeat;pointer-events:none;z-index:20;animation:burst 3.2s ease-out both}
-@keyframes burst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1.1) rotate(8deg)}}
 .linkbox{word-break:break-all;font-size:16px;font-weight:700;background:rgba(5,9,60,.62);border:3px solid rgba(255,196,0,.6);border-radius:14px;padding:10px 12px;margin:8px 0 14px;color:#fff}
 .people{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
 .person{background:linear-gradient(180deg,#2547ff,#0c1d8c);border:3px solid rgba(255,196,0,.45);border-radius:18px;padding:10px 4px 8px;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;line-height:1.15}
@@ -357,5 +355,7 @@ function hiddenAdmin(){
 })();
 </script>
 <script src="/tap.js"></script>
+<script src="/vendor/confetti.js"></script>
+<script src="/fx.js"></script>
 </body>
 </html>
