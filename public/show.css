@@ -1,17 +1,17 @@
-@font-face{font-family:'Lilita One';src:url(/fonts/lilita.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Paytone One';src:url(/fonts/paytone.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Rubik';src:url(/fonts/rubik-500.woff2) format('woff2');font-weight:400 500;font-display:swap}
 @font-face{font-family:'Rubik';src:url(/fonts/rubik-700.woff2) format('woff2');font-weight:600 700;font-display:swap}
 @font-face{font-family:'Rubik';src:url(/fonts/rubik-800.woff2) format('woff2');font-weight:800 900;font-display:swap}
 
 /* =====================================================================
    LA GRAN PEDA CORPORATIVA 2026 · estilo "programa de concursos de TV"
-   Texto: Lilita One con color plano + brillo suave + 3D abajo (opción D).
+   Texto: Paytone One con color plano + brillo suave + 3D abajo (opción D).
    Las piezas gráficas (marcos, botones, íconos, fondos) son de GPT en /assets.
    ===================================================================== */
 :root{
   --gold:#ffc400; --pink:#ff2bb0; --cyan:#2fd4ff; --yellow:#ffc400; --lime:#38d633; --orange:#ff8a00; --violet:#a35cff; --red:#ff3047; --blue:#2f5bff;
   --navy:#0a0f4a; --line:rgba(140,165,255,.35); --card:rgba(5,9,60,.62); --text:#fff; --muted:#c4cdff; --panel:linear-gradient(180deg,#2547ff 0%,#1630c9 45%,#0c1d8c 100%);
-  --title:'Lilita One',system-ui,sans-serif; --display:'Lilita One',system-ui,sans-serif; --body:'Rubik',system-ui,sans-serif;
+  --title:'Paytone One',system-ui,sans-serif; --display:'Paytone One',system-ui,sans-serif; --body:'Rubik',system-ui,sans-serif;
   /* texto 3D (por tema) */
   --t1:#fff6c4; --t2:#ffd21f; --t3:#ffc000; --x:#d06a00; --gl:rgba(255,190,0,.45);
   --acc:var(--gold); --acc2:var(--pink);
@@ -19,8 +19,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
 html{color-scheme:dark}
-body{color:var(--text);font-family:var(--body);font-weight:500;font-size:18px;line-height:1.35;
-  background:radial-gradient(ellipse at 50% 0%,#3d63ff 0%,#1a2bb8 30%,#0b1060 62%,#05072e 100%) fixed #05072e}
+body{color:var(--text);font-family:var(--body);font-weight:500;font-size:18px;line-height:1.35;background:#05072e}
+/* fondo de escenario de GPT (fijo, aparte para que no se estire en iOS) */
+body::before{content:"";position:fixed;inset:0;z-index:-3;background:#05072e url(/assets/bg.webp) center top/cover no-repeat}
+@media (min-aspect-ratio:1/1){ body::before{background-image:url(/assets/bg-pantalla.webp);background-position:center} }
 
 /* ---------- temas ---------- */
 .t-yellow,.t-gold{--t1:#fff6c4;--t2:#ffd21f;--t3:#ffc000;--x:#d06a00;--gl:rgba(255,190,0,.45);--acc:var(--gold);--acc2:var(--pink)}
@@ -49,24 +51,22 @@ b,strong{font-family:var(--display);font-weight:400;letter-spacing:.01em}
 /* ---------- layout ---------- */
 .wrap{max-width:480px;margin:0 auto;padding:14px 14px 46px;position:relative}
 
-/* Panel (se cambia por el marco de GPT cuando llegue) */
-.panel{position:relative;padding:30px 24px 28px;margin:18px 0;border-radius:30px;background:var(--panel);
-  border:4px solid var(--acc);box-shadow:0 0 0 4px rgba(5,7,46,.85),0 0 26px color-mix(in srgb,var(--acc) 45%,transparent),0 16px 30px rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.28),inset 0 -6px 14px rgba(0,0,30,.35)}
+/* Panel: marco de foquitos de GPT (9-slice) */
+.panel{position:relative;padding:2px 0 0;margin:18px -8px;border-style:solid;border-width:38px 34px;border-image:url(/assets/card.webp) 165 fill / 38px 34px / 0 stretch;
+  filter:drop-shadow(0 14px 22px rgba(0,0,0,.5))}
 .panel>*{position:relative}
 
-/* ---------- botones tipo dulce ---------- */
-.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;appearance:none;cursor:pointer;text-decoration:none;
-  font-family:var(--display);font-size:24px;letter-spacing:.02em;color:#fff;padding:8px 24px 6px;border:0;border-radius:999px;
-  --b1:#ff6ad5;--b2:#ff2bb0;--b3:#c4007d;--bd:#7a0050;
-  background:linear-gradient(180deg,var(--b1) 0%,var(--b2) 45%,var(--b3) 100%);
-  box-shadow:0 6px 0 var(--bd),0 12px 18px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 8px rgba(0,0,0,.18);
-  text-shadow:0 3px 0 var(--bd);transition:transform .08s ease,box-shadow .08s}
-.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--bd),0 6px 10px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.5)}
-.btn.cyan,.btn.violet{--b1:#7ee8ff;--b2:#22c3ff;--b3:#0a7fd6;--bd:#05448a}
-.btn.yellow{--b1:#fff08a;--b2:#ffc400;--b3:#ff9500;--bd:#9a4a00}
-.btn.lime{--b1:#b2ff8a;--b2:#43d92e;--b3:#1d9e1a;--bd:#0b5a0e}
-.btn.red{--b1:#ff8a96;--b2:#ff3047;--b3:#c40020;--bd:#70000f}
-.btn.ghost{background:none;box-shadow:none;font-family:var(--body);font-weight:700;letter-spacing:0;font-size:17px;color:var(--muted);text-shadow:none;min-height:52px}
+/* ---------- botones tipo dulce (piezas de GPT, 9-slice horizontal) ---------- */
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;appearance:none;cursor:pointer;text-decoration:none;background:none;
+  font-family:var(--display);font-size:25px;letter-spacing:.02em;color:#fff;padding:4px 10px 8px;
+  border-style:solid;border-width:0 32px;border-image:url(/assets/btn-pink.webp) 0 115 fill / 0 32px stretch;--bd:#8a0058;
+  text-shadow:0 3px 0 var(--bd),0 0 2px var(--bd);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));transition:transform .08s ease}
+.btn:active{transform:translateY(3px) scale(.98)}
+.btn.cyan,.btn.violet{border-image-source:url(/assets/btn-cyan.webp);--bd:#0a2a9a}
+.btn.yellow{border-image-source:url(/assets/btn-yellow.webp);--bd:#a04a00}
+.btn.lime{border-image-source:url(/assets/btn-lime.webp);--bd:#0b6a0e}
+.btn.red{border-image-source:url(/assets/btn-pink.webp);--bd:#8a0058;filter:hue-rotate(-25deg) drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.btn.ghost{background:none;box-shadow:none;border:0;border-image:none;filter:none;font-family:var(--body);font-weight:700;letter-spacing:0;font-size:17px;color:var(--muted);text-shadow:none;min-height:52px}
 .btn.ghost:active{transform:scale(.96)}
 .btn[disabled]{opacity:.4;pointer-events:none;filter:grayscale(.6)}
 .btn img{height:30px}
@@ -103,7 +103,14 @@ input.in:focus,textarea.in:focus{border-color:var(--acc);box-shadow:inset 0 3px 
 @keyframes float{50%{transform:translateY(-6px)}}
 .neon{font-family:var(--display);color:#fff;text-shadow:0 3px 0 #3346d6}
 
-/* ================= FONDO: rayos de programa de TV ================= */
+/* ================= FONDO: chispitas sobre el escenario ================= */
+/* placa horizontal con círculo para foto (GPT, 9-slice) */
+.plate{position:relative;display:flex;align-items:center;gap:12px;min-height:78px;border-style:solid;border-width:0 18px 0 80px;
+  border-image:url(/assets/plate.webp) 0 70 0 320 fill / 0 18px 0 80px stretch;padding:4px 6px 4px 8px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.plate>.face:first-child,.plate>.ltr:first-child{position:absolute;left:-73px;top:50%;width:64px;height:64px;margin-top:-32px;border:0;box-shadow:none}
+.plate>.ltr:first-child{display:grid;place-items:center;font-family:var(--display);font-size:32px;color:#fff;text-shadow:0 3px 0 #0a1270}
+.burst{position:absolute;left:50%;top:50%;width:var(--bs,900px);height:var(--bs,900px);margin:calc(var(--bs,900px)/-2) 0 0 calc(var(--bs,900px)/-2);
+  background:url(/assets/burst.webp) center/contain no-repeat;pointer-events:none;z-index:-1;animation:rays 40s linear infinite;opacity:.9}
 .bgfx{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
 .bgfx .rays{position:absolute;left:50%;top:18%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;will-change:transform;
   background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.075) 0 7.5deg,transparent 7.5deg 15deg);animation:rays 90s linear infinite;

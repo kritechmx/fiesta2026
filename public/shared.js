@@ -43,8 +43,8 @@
     const el = document.createElement('div'); el.className = 'bgfx'; document.body.prepend(el);
     const ic = ['cerveza', 'estrella', 'brindis', 'corona', 'fuego', 'micro', 'boleto', 'trofeo', 'diana'];
     const cols = ['#ffc400', '#fff', '#ff2bb0', '#2fd4ff', '#ffc400', '#fff'];
-    let h = '<div class="rays"></div><div class="vig"></div>';
-    const ns = opts.sparks ?? 22, nf = opts.fly ?? 6;
+    let h = '';
+    const ns = opts.sparks ?? 22, nf = 0;
     for (let i = 0; i < ns; i++) h += `<i class="spark" style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;--c:${cols[i % 6]};--d:${2 + Math.random() * 3}s;animation-delay:${-Math.random() * 5}s"></i>`;
     for (let i = 0; i < nf; i++) h += `<img class="fly" src="/assets/ic-${ic[i % ic.length]}.webp" style="left:${5 + Math.random() * 85}%;--s:${38 + Math.random() * 34}px;--d:${20 + Math.random() * 16}s;--r:${(Math.random() > .5 ? 1 : -1) * (90 + Math.random() * 200)}deg;animation-delay:${-Math.random() * 30}s" alt="">`;
     el.innerHTML = h;

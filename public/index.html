@@ -328,9 +328,9 @@ function hiddenAdmin(){
   const el = document.getElementById('bgfx');
   const ic = ['cerveza','estrella','brindis','corona','fuego','micro','boleto','trofeo','diana'];
   const cols = ['#ffc400','#fff','#ff2bb0','#2fd4ff','#ffc400','#fff'];
-  let h = '<div class="rays"></div><div class="vig"></div>';
+  let h = '';
   for (let i=0;i<26;i++) h += `<i class="spark" style="left:${Math.random()*100}%;top:${Math.random()*100}%;--c:${cols[i%6]};--d:${2+Math.random()*3}s;animation-delay:${-Math.random()*5}s"></i>`;
-  for (let i=0;i<7;i++) h += `<img class="fly" src="/assets/ic-${ic[i%ic.length]}.webp" style="left:${5+Math.random()*85}%;--s:${38+Math.random()*34}px;--d:${20+Math.random()*16}s;--r:${(Math.random()>.5?1:-1)*(90+Math.random()*200)}deg;animation-delay:${-Math.random()*30}s" alt="">`;
+  for (let i=0;i<0;i++) h += `<img class="fly" src="/assets/ic-${ic[i%ic.length]}.webp" style="left:${5+Math.random()*85}%;--s:${38+Math.random()*34}px;--d:${20+Math.random()*16}s;--r:${(Math.random()>.5?1:-1)*(90+Math.random()*200)}deg;animation-delay:${-Math.random()*30}s" alt="">`;
   el.innerHTML = h;
 })();
 
