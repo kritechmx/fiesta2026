@@ -157,6 +157,8 @@ body.idle{cursor:none}
 .row>.ching,.row>img,.row>.tbanner{flex:0 0 auto}
 .neontxt{filter:drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 .035em 0 var(--x)) drop-shadow(0 0 .07em rgba(5,7,46,1)) drop-shadow(0 0 .28em rgba(5,7,46,.95)) drop-shadow(0 .1em .1em rgba(0,0,0,.5))}
 .subbox{margin-top:18px;padding:12px 30px;border-radius:22px;background:rgba(5,7,46,.78);border:3px solid rgba(255,196,0,.5)}
+.rbanner{margin-top:4px;padding:6px 50px 4px;border-radius:26px;background:linear-gradient(180deg,rgba(20,26,110,.95),rgba(5,7,46,.95));border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9),0 14px 26px rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.2);animation:slam .7s cubic-bezier(.2,1.5,.4,1) .15s both}
+.rbanner .neontxt{display:inline-block;font-family:var(--display);font-size:84px;line-height:1.1}
 </style>
 </head>
 <body>
@@ -258,7 +260,7 @@ function render() {
       break;
     }
     case 'title':
-      h = `<div class="slam"><span class="bwrap"><span class="burst" style="--bs:1100px"></span>${logoR(r, 600)}</span></div><div class="tbanner yellow" style="font-size:72px;margin-top:4px;padding:12px 50px 10px">RONDA ${st.rounds[r].n}</div><div class="sub subbox">${RULES[r]}</div>`; break;
+      h = `<div class="slam"><span class="bwrap"><span class="burst" style="--bs:1100px"></span>${logoR(r, 600)}</span></div><div class="rbanner"><span class="neontxt">RONDA ${st.rounds[r].n}</span></div><div class="sub subbox">${RULES[r]}</div>`; break;
     case 'r1q': case 'r1res': case 'r1rev': {
       if (d.missing) { h = `<div class="t-title neontxt">Pregunta en preparación</div>`; break; }
       const tot = Object.values(d.counts || {}).reduce((a, b) => a + b, 0) || 1;
