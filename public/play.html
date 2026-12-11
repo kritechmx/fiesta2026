@@ -121,7 +121,7 @@ function render() {
     case 'r1res': h = panel(`<h2 class="display center">¿Quién será? 🤔</h2>${me.ans ? `<div class="opt sel">${face(me.ans)}<span>Votaste por ${esc(P(me.ans).name)}</span></div>` : '<p class="center">No votaste 😬</p>'}<div class="waiting">Mira cómo votaron todos</div>`); break;
     case 'r1rev': {
       const ok = me.ans && me.ans === d.author;
-      h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp" alt=""><h2 class="display">${ok ? '¡Le atinaste! +100' : 'Nop 😅'}</h2>
+      h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp" alt=""><h2 class="display">${ok ? '¡Le atinaste! +1,000' : 'Nop 😅'}</h2>
         <p>Era de <b>${esc(P(d.author).name)}</b></p>${face(d.author, 'xl')}</div>`, ok ? 't-lime' : 't-red'); break;
     }
     case 'toma':
@@ -142,7 +142,7 @@ function render() {
     case 'rank': case 'podio':
       h = panel(`<div class="center"><h2 class="display">${t === 'podio' ? 'Resultado final' : 'Así vas'}</h2>${face(me.id, 'xl')}
         <div class="big-n neontxt" style="margin-top:10px">#${me.rank || '-'}</div><p class="muted">de ${me.of}</p>
-        <div class="me-rank"><span class="pill">⭐ ${me.pts.toLocaleString("es-MX")} puntos</span><span class="pill" style="--acc:var(--pink)"><img src="/assets/ic-boleto.webp">${Math.min(5, 1 + Math.floor(me.pts / 400))} boletos</span></div></div>`, 't-violet'); break;
+        <div class="me-rank"><span class="pill">⭐ ${me.pts.toLocaleString("es-MX")} puntos</span><span class="pill" style="--acc:var(--pink)"><img src="/assets/ic-boleto.webp">${Math.min(5, 1 + Math.floor(me.pts / 4000))} boletos</span></div></div>`, 't-violet'); break;
     case 'r2pair': {
       if (!me.pair) { h = panel(`<p class="center">Esta ronda la ves desde afuera 🙌</p>`); break; }
       h = `<div class="pair-bg" style="background:radial-gradient(circle at 50% 30%,${me.pair.color}cc,#05030b 75%)"></div>` + panel(`<div class="pair-emoji">${S.pairImg(me.pair.emoji, 'height:130px')}</div>
@@ -227,13 +227,13 @@ function render() {
     }
     case 'r6pick': case 'r6bet': case 'r6play': case 'r6res': {
       const D = d.duel; if (!D) break;
-      if (me.inDuel) { h = panel(`<div class="center"><img src="/assets/ic-trofeo.webp" style="width:100px" class="pop"><h2 class="display">${t === 'r6res' ? (D.winner === me.id ? '¡GANASTE! +100' : 'Buen intento 💪') : '¡Pasa al frente!'}</h2><p><b>${esc(D.ch ? D.ch.name : '')}</b><br>${esc(D.ch ? D.ch.desc : '')}</p></div>`, 't-red'); break; }
+      if (me.inDuel) { h = panel(`<div class="center"><img src="/assets/ic-trofeo.webp" style="width:100px" class="pop"><h2 class="display">${t === 'r6res' ? (D.winner === me.id ? '¡GANASTE! +3,000' : 'Buen intento 💪') : '¡Pasa al frente!'}</h2><p><b>${esc(D.ch ? D.ch.name : '')}</b><br>${esc(D.ch ? D.ch.desc : '')}</p></div>`, 't-red'); break; }
       if (t === 'r6bet' || t === 'r6pick') {
         h = panel(`<h2 class="display center">${t === 'r6pick' ? 'Prepárate para apostar' : '¿Quién gana?'}</h2><p class="center"><b>${esc(D.ch ? D.ch.name : '')}</b> · ${esc(D.ch ? D.ch.desc : '')}</p>${t === 'r6bet' ? timerBar() : ''}
           ${D.ids.map(o => `<button class="opt ${me.bet === o ? 'sel' : me.bet ? 'dim' : ''}" data-b="${esc(o)}" ${t === 'r6pick' ? 'disabled' : ''}>${face(o)}<span>${esc(P(o).name)}<small>${esc(P(o).company)}</small></span></button>`).join('')}`, 't-red');
         break;
       }
-      if (t === 'r6res' && D.winner) { const ok = me.bet === D.winner; h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp"><h2 class="display">${ok ? '¡Bien apostado! +100' : me.bet ? 'Perdiste la apuesta 🍻' : 'No apostaste 🍻'}</h2><p>Ganó <b>${esc(P(D.winner).name)}</b></p></div>`, ok ? 't-lime' : 't-red'); break; }
+      if (t === 'r6res' && D.winner) { const ok = me.bet === D.winner; h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp"><h2 class="display">${ok ? '¡Bien apostado! +1,000' : me.bet ? 'Perdiste la apuesta 🍻' : 'No apostaste 🍻'}</h2><p>Ganó <b>${esc(P(D.winner).name)}</b></p></div>`, ok ? 't-lime' : 't-red'); break; }
       h = panel(`<div class="center"><div class="prod-emoji">${D.ch ? S.duelImg(D.ch, 'height:120px') : '🔥'}</div><h2 class="display">¡En vivo!</h2><p>${me.bet ? `Apostaste por <b>${esc(nm(me.bet))}</b>` : 'No apostaste'}</p></div>`, 't-red');
       break;
     }

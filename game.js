@@ -16,7 +16,7 @@ const ROUNDS = {
   r6: { n: 6, name: '¿A que no puedes?', logo: 'logo-r6' },
 };
 const CAP = { r1: 5, r4: 5 };          // tope de puntos por ronda (en unidades base)
-const PTS = 100;                         // cada unidad base vale 100 puntos en pantalla
+const PTS = 1000;                        // cada unidad base vale 1,000 puntos en pantalla
 const T = { r1q: 20, r2pair: 60, r2talk: 300, r4q: 25, r5prep: 300, r5pitch: 120, r5vote: 45, r6bet: 25, awvote: 90, toma: 30 };
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -397,7 +397,7 @@ module.exports = function attachGame(io, ctx) {
       case 'r6play': { const D = g.r6.duels[st.i]; const ch = D && C().r6[D.ch]; if (ch && ch.secs && !D.winner) setTimer(ch.secs); break; }
       case 'r6res': {
         const D = g.r6.duels[st.i];
-        if (D && D.winner && !D.scored) { D.scored = true; award('r6', D.winner, 1); Object.entries(D.bets).forEach(([id, b]) => { if (b === D.winner) award('r6', id, 1); }); }
+        if (D && D.winner && !D.scored) { D.scored = true; award('r6', D.winner, 3); Object.entries(D.bets).forEach(([id, b]) => { if (b === D.winner) award('r6', id, 1); }); }
         break;
       }
       case 'awvote': setTimer(T.awvote); break;
@@ -498,7 +498,7 @@ module.exports = function attachGame(io, ctx) {
         const R = g.retos[st.i] || {}; d.ids = retoList(st.i); d.spin = R.spin; d.respins = R.respins || 0; d.retos = C().retos; d.retosCorto = C().retosCorto || []; break;
       }
       case 'rank': case 'podio': {
-        const rk = ranking(); d.rank = rk.slice(0, 15); d.prev = g.rankSnap; d.round = st.i; d.rs = (g.rs[st.i] || {}); break;
+        const rk = ranking(); d.rank = rk.slice(0, 15); d.prev = g.rankSnap; d.round = st.i; d.rs = Object.fromEntries(Object.entries(g.rs[st.i] || {}).map(([k, v]) => [k, v * PTS])); break;
       }
       case 'r2pair': case 'r2talk': case 'r2spot': {
         d.pairs = g.r2.pairs; d.found = Object.keys(g.r2.found).length; d.guide = C().guide;

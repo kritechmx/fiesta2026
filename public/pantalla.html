@@ -364,7 +364,7 @@ function render() {
       }
       h = `<div class="t-title neontxt t-violet" style="font-size:54px;margin:-20px 0 4px">${d.round ? 'Así van después de la ronda ' + st.rounds[d.round].n : 'Ranking'}</div><div class="lb">${rk.map((x, i) => {
         const prev = d.prev.indexOf(x.id), mv = prev < 0 ? '' : prev - i;
-        return `<div class="lbrow ${i === 0 ? 'top1' : ''}" style="animation-delay:${(rk.length - i) * .18}s"><div class="pos">${i + 1}</div>${F(x.id, 'f80')}<div class="nm">${esc(P(x.id).name)}<small>${esc(P(x.id).company)}${d.rs[x.id] ? ` · +${d.rs[x.id]} esta ronda` : ''}</small></div>
+        return `<div class="lbrow ${i === 0 ? 'top1' : ''}" style="animation-delay:${(rk.length - i) * .18}s"><div class="pos">${i + 1}</div>${F(x.id, 'f80')}<div class="nm">${esc(P(x.id).name)}<small>${esc(P(x.id).company)}${d.rs[x.id] ? ` · +${d.rs[x.id].toLocaleString("es-MX")} esta ronda` : ''}</small></div>
           <div class="mv" style="color:${mv > 0 ? 'var(--lime)' : mv < 0 ? 'var(--red)' : 'var(--muted)'}">${mv === '' ? '' : mv > 0 ? '▲' + mv : mv < 0 ? '▼' + (-mv) : '•'}</div><div class="pts">${x.pts.toLocaleString("es-MX")}</div></div>`;
       }).join('')}</div>`;
       break;
