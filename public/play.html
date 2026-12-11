@@ -290,5 +290,6 @@ function openPicker(title, onPick) {
   el.querySelector('#pk-l').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; S.vibe(40); onPick(b.dataset.id); close(); };
 }
 </script>
+<script src="/tap.js"></script>
 </body>
 </html>

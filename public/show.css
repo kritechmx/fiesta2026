@@ -61,19 +61,25 @@ b,strong{font-family:var(--display);font-weight:400;letter-spacing:.01em}
   font-family:var(--display);font-size:25px;letter-spacing:.02em;color:#fff;padding:4px 10px 8px;
   border-style:solid;border-width:0 32px;border-image:url(/assets/btn-pink.webp) 0 115 fill / 0 32px stretch;--bd:#8a0058;
   text-shadow:0 3px 0 var(--bd),0 0 2px var(--bd);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));transition:transform .08s ease}
-.btn:active{transform:translateY(3px) scale(.98)}
 .btn.cyan,.btn.violet{border-image-source:url(/assets/btn-cyan.webp);--bd:#0a2a9a}
 .btn.yellow{border-image-source:url(/assets/btn-yellow.webp);--bd:#a04a00}
 .btn.lime{border-image-source:url(/assets/btn-lime.webp);--bd:#0b6a0e}
 .btn.red{border-image-source:url(/assets/btn-pink.webp);--bd:#8a0058;filter:hue-rotate(-25deg) drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 .btn.ghost{background:none;box-shadow:none;border:0;border-image:none;filter:none;font-family:var(--body);font-weight:700;letter-spacing:0;font-size:17px;color:var(--muted);text-shadow:none;min-height:52px}
-.btn.ghost:active{transform:scale(.96)}
 .btn[disabled]{opacity:.4;pointer-events:none;filter:grayscale(.6)}
 .btn img{height:30px}
 .row{display:flex;gap:10px;align-items:center}
 .row>*{flex:1}
 .row>.btn.ghost{flex:0 0 auto;width:auto;padding:0 12px}
 .link{background:none;border:0;color:var(--gold);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px}
+
+/* ---------- efecto de botón de juego: se apachurra y rebota (tap.js) ---------- */
+button,.btn,.opt,.choice,.sbtn,.co,.person,.chip,.link{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.press{transform:scale(.9,.84) translateY(3px)!important;transition:transform .07s ease-out!important}
+.bounce{animation:squish .42s cubic-bezier(.3,1.6,.5,1)!important}
+@keyframes squish{0%{transform:scale(.9,.84) translateY(3px)}45%{transform:scale(1.06,1.08) translateY(-2px)}75%{transform:scale(.98,.97)}100%{transform:none}}
+.opt.sel.bounce{animation-name:squishsel}
+@keyframes squishsel{0%{transform:scale(.9,.84) translateY(3px)}45%{transform:scale(1.08,1.1) translateY(-2px)}75%{transform:scale(1,.99)}100%{transform:scale(1.02)}}
 
 /* ---------- formularios ---------- */
 label.lbl{display:block;font-family:var(--display);font-weight:400;letter-spacing:.02em;margin:16px 0 7px;font-size:19px;color:var(--acc)}

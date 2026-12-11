@@ -21,7 +21,6 @@ body{font-size:17px;background-attachment:fixed}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .sbtn{font:inherit;font-family:var(--display);font-size:17px;color:#fff;padding:12px 8px 10px;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#2547ff,#0c1d8c);border:3px solid var(--c,rgba(140,165,255,.55));box-shadow:0 4px 0 rgba(5,7,46,.85)}
-.sbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(5,7,46,.85)}
 .sbtn.on{background:color-mix(in srgb,var(--c,#ffc400) 45%,#0c1d8c)}
 .ansrow{display:flex;align-items:center;gap:10px;margin:6px 0}
 .ansrow .sbtn{flex:1;text-align:left;font-family:var(--body);font-size:18px}
@@ -201,5 +200,6 @@ function bind() {
   const rg = $('#rgame'); if (rg) rg.onclick = () => { const v = prompt('Esto borra el JUEGO (puntos, rondas, tragos). Los registros se quedan. Escribe BORRAR para confirmar'); if (v === 'BORRAR') send({ t: 'resetGame', confirm: 'BORRAR' }); };
 }
 </script>
+<script src="/tap.js"></script>
 </body>
 </html>
