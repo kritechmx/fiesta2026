@@ -86,7 +86,7 @@ $('#list').onclick = async e => {
   const p = data.people.find(x => x.id === b.dataset.id);
   const a = b.dataset.a;
   if (a === 'ver') return view(p);
-  if (a === 'link') { const l = location.origin + '/p/' + p.token; try{ await navigator.clipboard.writeText(l); toast('Link copiado'); }catch(err){ prompt('Link', l); } return; }
+  if (a === 'link') { const l = location.origin + '/' + (p.slug || ('p/' + p.token)); try{ await navigator.clipboard.writeText(l); toast('Link copiado'); }catch(err){ prompt('Link', l); } return; }
   if (a === 'pin') {
     const pin = prompt(`Nuevo PIN para ${p.name} (4 números)`, String(Math.floor(1000+Math.random()*9000)));
     if (!pin) return; if (!/^\d{4}$/.test(pin)) return toast('Tienen que ser 4 números');
@@ -98,7 +98,7 @@ $('#list').onclick = async e => {
 function view(p){
   const dlg = $('#dlg');
   dlg.innerHTML = `<div style="display:flex;gap:14px;align-items:center">${p.photo?`<img src="${esc(p.photo)}" style="width:90px;height:90px;border-radius:50%;object-fit:cover">`:''}
-    <div><h2 style="margin:0">${esc(p.name)}</h2><div class="muted">${esc(p.nick||'')} · ${esc(p.company)}</div></div></div>
+    <div><h2 style="margin:0">${esc(p.name)}</h2><div class="muted">${esc(p.nick||'')} · ${esc(p.company)} · /${esc(p.slug||'')}</div></div></div>
     <dl><dt>Anécdotas ${p.consent?'<span class="ok small">(autorizó)</span>':'<span class="warn small">(no autorizó)</span>'}</dt>${(p.anecdotes||[]).map((a,i)=>`<dd>${i+1}) ${esc(a)}</dd>`).join('')||'<dd class="muted">—</dd>'}
     <dt>Dato curioso</dt><dd>${esc(p.fact||'—')}</dd>
     <dt>Encuesta</dt>${SURVEY.map((q,i)=>`<dd><span class="muted">${esc(q)}</span><br>${esc((p.survey||[])[i]||'—')}</dd>`).join('')}</dl>
@@ -109,7 +109,8 @@ function view(p){
     const name = prompt('Nombre', p.name); if (name === null) return;
     const nick = prompt('Cómo le dicen', p.nick||''); if (nick === null) return;
     const company = prompt('Empresa (KRITECH, Shipsei, Studio Aroma, PilloBox, MT Logistics)', p.company); if (company === null) return;
-    try { await api('/api/admin/people/'+p.id, { method:'PATCH', body:JSON.stringify({ name, nick, company }) }); dlg.close(); load(); } catch(e){ toast(e.message); }
+    const slug = prompt('Link corto (fiesta.kritech.mx/…)', p.slug||''); if (slug === null) return;
+    try { await api('/api/admin/people/'+p.id, { method:'PATCH', body:JSON.stringify({ name, nick, company, slug }) }); dlg.close(); load(); } catch(e){ toast(e.message); }
   };
 }
 
@@ -141,7 +142,7 @@ $('#bAdd').onclick = async () => {
   const name = prompt('Nombre y apellido'); if (!name) return;
   const company = prompt('Empresa (KRITECH, Shipsei, Studio Aroma, PilloBox, MT Logistics)', 'KRITECH'); if (!company) return;
   const pin = String(Math.floor(1000+Math.random()*9000));
-  try { const p = await api('/api/admin/people', { method:'POST', body:JSON.stringify({ name, company, pin }) }); toast(`Agregado. PIN: ${pin}`); await load(); prompt(`Link de ${name} (PIN ${pin})`, location.origin + '/p/' + p.token); }
+  try { const p = await api('/api/admin/people', { method:'POST', body:JSON.stringify({ name, company, pin }) }); toast(`Agregado. PIN: ${pin}`); await load(); prompt(`Link de ${name} (PIN ${pin})`, location.origin + '/' + (p.slug || ('p/' + p.token))); }
   catch(e){ toast(e.message); }
 };
 $('#bToggle').onclick = async () => { data.settings = await api('/api/admin/settings', { method:'POST', body:JSON.stringify({ registrationOpen: !data.settings.registrationOpen }) }); draw(); };

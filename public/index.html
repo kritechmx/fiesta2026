@@ -236,9 +236,10 @@ async function submit(){
   } catch(e){ toast(e.message); b.disabled=false; b.textContent='Reintentar'; }
 }
 
-function myLink(){ return location.origin + '/p/' + me.token; }
+function myLink(){ return location.origin + '/' + (me.slug || ('p/' + me.token)); }
 function done(fresh){
-  if (location.pathname !== '/p/'+me.token) history.replaceState(null,'','/p/'+me.token);
+  const mine = me.slug ? '/'+me.slug : '/p/'+me.token;
+  if (location.pathname !== mine) history.replaceState(null,'',mine);
   const name = me.nick || me.name.split(' ')[0];
   show(`${fresh?'<div class="confetti"></div>':''}${hero(true)}<div class="panel center">
     ${me.photo?`<img class="done-face pop" src="${esc(me.photo)}" alt="">`:''}
@@ -315,6 +316,16 @@ function hiddenAdmin(){
   try { const c = await api('/api/config'); companies = c.companies; } catch(e){}
   const m = location.pathname.match(/^\/p\/([\w-]+)/);
   if (m) localStorage.setItem('f26-token', m[1]);
+  const sl = !m && location.pathname.match(/^\/([A-Za-z0-9]+)\/?$/);
+  if (sl) {
+    // link corto con apodo: si este cel ya es de esa persona entra directo; si no, pide su PIN
+    let who = null; try { who = await api('/api/slug/' + sl[1]); } catch(e){}
+    if (who) {
+      if (token()) { try { me = await api('/api/me'); if (me.id === who.id) return done(false); } catch(e){} }
+      return askPin(who);
+    }
+    history.replaceState(null,'','/');
+  }
   if (token()) {
     try { me = await api('/api/me'); return done(false); }
     catch(e){ localStorage.removeItem('f26-token'); if (m) history.replaceState(null,'','/'); }

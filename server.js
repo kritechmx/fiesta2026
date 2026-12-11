@@ -38,11 +38,23 @@ function publicPerson(p) {
   return { id: p.id, name: p.name, nick: p.nick, company: p.company, photo: p.photoV ? `/photos/${p.id}.jpg?v=${p.photoV}` : null };
 }
 function ownPerson(p) {
-  return Object.assign(publicPerson(p), { anecdotes: p.anecdotes, consent: p.consent, fact: p.fact, survey: p.survey, token: p.token, complete: isComplete(p) });
+  return Object.assign(publicPerson(p), { slug: p.slug, anecdotes: p.anecdotes, consent: p.consent, fact: p.fact, survey: p.survey, token: p.token, complete: isComplete(p) });
 }
 function isComplete(p) {
   return !!(p.name && p.company && p.photoV && p.anecdotes && p.anecdotes.length && p.survey && p.survey.filter(Boolean).length === 4);
 }
+const RESERVED = new Set(['admin','api','assets','fonts','photos','p','pantalla','host','presentador','index','neon']);
+function slugify(x) {
+  return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20);
+}
+function uniqueSlug(base, selfId) {
+  let b = slugify(base) || 'jugador'; if (RESERVED.has(b)) b += '1';
+  let s = b, n = 2;
+  while (Object.values(db.people).some(p => p.id !== selfId && p.slug === s)) s = b + n++;
+  return s;
+}
+function ensureSlug(p) { if (!p.slug) p.slug = uniqueSlug(p.nick || (p.name || '').split(' ')[0], p.id); }
+Object.values(db.people).forEach(ensureSlug);
 function byToken(t) { return t ? Object.values(db.people).find(p => p.token === t) : null; }
 
 function savePhoto(p, dataUrl) {
@@ -64,6 +76,7 @@ function applyFields(p, b, isNew) {
   if (b.fact !== undefined) p.fact = cleanLong(b.fact, 300);
   if (Array.isArray(b.survey)) p.survey = [0, 1, 2, 3].map(i => clean(b.survey[i], 40));
   if (b.photo) savePhoto(p, b.photo);
+  if (b.slug !== undefined && slugify(b.slug)) p.slug = uniqueSlug(b.slug, p.id);
   if (b.pin) { if (!/^\d{4}$/.test(b.pin)) throw new Error('PIN inválido'); p.salt = rid(6); p.pin = hashPin(b.pin, p.salt); }
   p.updatedAt = Date.now();
 }
@@ -82,7 +95,7 @@ app.post('/api/register', (req, res) => {
   if (!clean(b.name, 60) || !COMPANIES.includes(b.company) || !/^\d{4}$/.test(b.pin || '')) return res.status(400).json({ error: 'Faltan datos' });
   const p = { id: rid(5), token: rid(12), createdAt: Date.now() };
   try { applyFields(p, b, true); } catch (e) { return res.status(400).json({ error: e.message }); }
-  db.people[p.id] = p; save();
+  db.people[p.id] = p; ensureSlug(p); save();
   res.json(ownPerson(p));
 });
 
@@ -132,7 +145,7 @@ app.post('/api/admin/people', admin, (req, res) => {
   if (!clean(b.name, 60) || !COMPANIES.includes(b.company)) return res.status(400).json({ error: 'Nombre y empresa' });
   const p = { id: rid(5), token: rid(12), createdAt: Date.now() };
   try { applyFields(p, b, true); } catch (e) { return res.status(400).json({ error: e.message }); }
-  db.people[p.id] = p; save(); res.json(ownPerson(p));
+  db.people[p.id] = p; ensureSlug(p); save(); res.json(ownPerson(p));
 });
 app.patch('/api/admin/people/:id', admin, (req, res) => {
   const p = db.people[req.params.id];
@@ -153,6 +166,17 @@ app.post('/api/admin/settings', admin, (req, res) => {
 app.get('/api/admin/backup', admin, (req, res) => {
   res.setHeader('Content-Disposition', 'attachment; filename="fiesta2026-respaldo.json"');
   res.json(db);
+});
+
+// link corto: fiesta.kritech.mx/<apodo>
+app.get('/api/slug/:slug', (req, res) => {
+  const p = Object.values(db.people).find(x => x.slug === slugify(req.params.slug));
+  if (!p) return res.status(404).json({ error: 'No encontrado' });
+  res.json(publicPerson(p));
+});
+app.get('/:slug([A-Za-z0-9]+)', (req, res, next) => {
+  if (RESERVED.has(req.params.slug.toLowerCase())) return next();
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // SPA: link personal /p/<token>
