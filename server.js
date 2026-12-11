@@ -242,10 +242,12 @@ const ctx = { db, save, publicPerson, byToken, ADMIN_KEY, HOST_KEY };
 game = require('./game')(io, ctx);
 // música incluida (jingles y fondos de Yshai): se copia una vez al volumen con su uso asignado
 (function seedMusic() {
-  const SEED = path.join(__dirname, 'seed', 'music'), V = 3;
+  const SEED = path.join(__dirname, 'seed', 'music'), V = 4;
   if ((db.settings.seedMusic || 0) >= V || !fs.existsSync(SEED)) return;
   const role = f => /^Jingle R(\d)/.test(f) ? 'r' + f.match(/^Jingle R(\d)/)[1] : /^La Gran Peda/.test(f) ? 'tema' : /^Suspenso/.test(f) ? 'suspenso' : 'fondo';
   const M = db.settings.media;
+  // canciones reemplazadas por versiones nuevas
+  ['Suspenso tenso.mp3'].forEach(f => { M.music = M.music.filter(x => x !== f); delete M.roles[f]; try { fs.unlinkSync(path.join(MEDIA, 'music', f)); } catch (e) { } });
   fs.readdirSync(SEED).forEach(f => {
     const dst = path.join(MEDIA, 'music', f);
     if (!fs.existsSync(dst)) fs.copyFileSync(path.join(SEED, f), dst);
