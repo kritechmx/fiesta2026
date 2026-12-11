@@ -180,6 +180,8 @@ body.idle{cursor:none}
 .stamp{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-14deg);font-family:var(--display);font-size:40px;line-height:1.05;text-align:center;padding:10px 18px;border:7px solid;border-radius:16px;background:rgba(0,0,0,.55);animation:stampin .45s cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap}
 .stamp.si{color:#7dff4a;border-color:#7dff4a}.stamp.no{color:#5fe3ff;border-color:#5fe3ff}
 @keyframes stampin{from{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
+.r3flag{margin-top:18px;font-family:var(--display);font-size:56px;padding:10px 40px;border-radius:24px;border:5px solid var(--gold);animation:slam .6s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 0 5px rgba(5,7,46,.9)}
+.r3flag.steal{background:linear-gradient(180deg,#ff5a6a,#c40020);text-shadow:0 5px 0 #70000f}.r3flag.win{background:linear-gradient(180deg,#ffe56b,#ffb800 55%,#ff8a00);color:#fff;text-shadow:0 5px 0 #9a4a00}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -391,8 +393,9 @@ function render() {
       h = `<div class="t-title neontxt" style="font-size:66px">Los equipos</div><div class="row2" style="gap:24px;align-items:stretch">${(d.teams || []).map(T => `<div class="team" style="--tc:${T.color};width:410px"><div class="tn">${esc(T.name)}</div><div class="grid-faces mt" style="gap:8px">${T.ids.map(id => F(id, '')).join('')}</div></div>`).join('')}</div>`;
       break;
     case 'r3m': {
+      if (!d.match || !d.teams) break;
       const M = d.match, A = d.teams[M.a], B = d.teams[M.b];
-      const tm = (T, k) => `<div class="team ${M.control === k ? 'ctrl' : ''}" style="--tc:${T.color}"><div class="tn">${esc(T.name)}</div>${M.control == null && M.winner == null && (M.reps || {})[k] ? `<div style="margin:8px 0">${F(M.reps[k], 'f110')}<div style="font-family:var(--display);font-size:24px">${esc(nm(M.reps[k]))}</div>${M.buzz && M.buzz.team === k ? '<div class="first" style="font-size:22px">🔔 ¡PRIMERO!</div>' : ''}</div>` : ''}<div class="sc">${M.pts[k] || 0}</div>${M.control === k ? '<div style="font-family:var(--display);color:var(--yellow);font-size:26px">▶ CONTROL</div>' : ''}${M.winner === k ? '<img src="/assets/ic-trofeo.webp" style="height:90px" class="pop">' : ''}</div>`;
+      const tm = (T, k) => `<div class="team ${M.control === k && M.winner == null ? 'ctrl' : ''}" style="--tc:${T.color}"><div class="tn">${esc(T.name)}</div>${M.control == null && M.winner == null && (M.reps || {})[k] ? `<div style="margin:8px 0">${F(M.reps[k], 'f110')}<div style="font-family:var(--display);font-size:24px">${esc(nm(M.reps[k]))}</div>${M.buzz && M.buzz.team === k ? '<div class="first" style="font-size:22px">🔔 ¡PRIMERO!</div>' : ''}</div>` : ''}<div class="sc">${M.pts[k] || 0}</div>${M.control === k && M.winner == null ? '<div style="font-family:var(--display);color:var(--yellow);font-size:26px">▶ CONTROL</div>' : ''}${M.winner === k ? '<img src="/assets/ic-trofeo.webp" style="height:90px" class="pop">' : ''}</div>`;
       const R = M.reps || {}, bz = M.buzz, fo = M.control == null && M.winner == null;
       if (fo && !d.q) {   // cara a cara: la pregunta todavía no se enseña
         const side = k => `<div class="fo ${bz ? (bz.team === k ? 'win' : 'lose') : ''}" style="--tc:${d.teams[k].color}">${bz && bz.team === k ? '<span class="bwrap"><span class="burst" style="--bs:620px"></span>' : ''}${R[k] ? F(R[k], 'f220') : ''}${bz && bz.team === k ? '</span>' : ''}<div class="nm">${R[k] ? esc(nm(R[k])) : '—'}</div><div class="tn">${esc(d.teams[k].name)}</div>${bz && bz.team === k ? '<div class="first">¡CONTESTA PRIMERO!</div>' : ''}</div>`;
@@ -403,7 +406,8 @@ function render() {
       }
       h = `<div class="row" style="width:100%;justify-content:center;gap:22px;margin:-30px 0 6px">${logoR('r3', 200)}<div class="qtext" style="flex:0 1 auto">${d.final ? '<span style="color:var(--yellow)">🏆 GRAN FINAL</span><br>' : ''}${esc(d.q || '')}</div></div>
         <div class="row2" style="align-items:flex-start;gap:40px">${tm(A, M.a)}<div class="board"><div class="bgrid ${d.answers.length > 5 ? 'two' : ''}" style="--rows:${Math.ceil(d.answers.length / 2)}">${d.answers.map((x, k) => `<div class="ans ${x.a ? 'on' : 'hid'}"><div class="k">${k + 1}</div><div class="a">${esc(x.a || '·')}</div><div class="n">${x.n != null ? x.n : ''}</div></div>`).join('')}</div>
-        <div class="strikes">${Array.from({ length: M.strikes }, () => '<img src="/assets/big-x.webp">').join('')}</div></div>${tm(B, M.b)}</div>`;
+        <div class="strikes">${Array.from({ length: M.strikes }, () => '<img src="/assets/big-x.webp">').join('')}</div></div>${tm(B, M.b)}</div>
+        ${M.phase === 'steal' ? `<div class="r3flag steal">🚨 ¡${esc(d.teams[M.control === M.a ? M.b : M.a].name)} pueden ROBAR!</div>` : M.phase === 'done' ? `<div class="r3flag win" style="--tc:${d.teams[M.winner].color}">🏆 ¡GANA ${esc(d.teams[M.winner].name)}!${M.steal === 'ok' ? ' (robaron 😎)' : ''}</div>` : ''}`;
       if (M.winner != null) ex = '<div class="confetti"></div>';
       break;
     }

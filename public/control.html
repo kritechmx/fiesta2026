@@ -49,6 +49,23 @@ select.in{appearance:auto;font-size:16px;padding:10px 12px;color:#fff;background
 .kpi{display:flex;gap:10px;flex-wrap:wrap}
 .kpi .pill{font-size:14px}
 .login{max-width:420px;margin:20vh auto;text-align:center}
+.r3prog{display:flex;gap:4px;margin-bottom:10px}.r3prog span{flex:1;text-align:center;font-size:12px;padding:5px 2px;border-radius:8px;background:rgba(255,255,255,.06);color:#8f9ad6;font-weight:700}
+.r3prog .ok{color:var(--lime)}.r3prog .now{background:var(--gold);color:#3a1a00}
+.r3score{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}.r3score>div{flex:1;border-radius:14px;padding:6px 10px;background:color-mix(in srgb,var(--tc,#333) 35%,#0a1270);border:3px solid transparent;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.r3score>div.ctl{border-color:var(--gold)}.r3score b{font-size:14px}.r3score span{font-family:var(--display);font-size:30px}.r3score i{font-style:normal;font-size:12px;color:var(--gold);font-weight:800}
+.r3score .xs{flex:0 0 auto;background:none;justify-content:center;font-size:18px;padding:0}
+.r3ask{font-family:var(--display);font-size:25px;line-height:1.2;text-align:center;margin:8px 0 12px}.r3ask small{font-family:var(--body);font-size:16px;color:#c4cdff}.r3ask.steal{color:#ff8a96}.r3ask.done{color:var(--gold);font-size:30px}
+.r3q{font-size:22px;font-weight:800;text-align:center;background:rgba(255,255,255,.06);border-radius:14px;padding:12px}
+.r3ans{display:flex;flex-direction:column;gap:8px}
+.r3a{display:flex;align-items:center;gap:10px;font:inherit;font-size:20px;font-weight:800;color:#fff;text-align:left;padding:14px 14px;border-radius:14px;background:linear-gradient(180deg,#2547ff,#0c1d8c);border:3px solid rgba(255,196,0,.7);box-shadow:0 4px 0 rgba(5,7,46,.8)}
+.r3a span{flex:0 0 30px;height:30px;border-radius:50%;background:var(--gold);color:#3a1a00;display:grid;place-items:center;font-family:var(--display);font-size:17px}.r3a b{margin-left:auto;font-family:var(--display);color:var(--gold)}
+.r3a.done{opacity:.45;background:#0a1250;border-color:rgba(255,255,255,.15);box-shadow:none}.r3a.done.off{opacity:.25}
+.sbtn.big{padding:14px 8px;font-size:19px}
+details summary{font-family:var(--display);color:#c4cdff;font-size:16px;cursor:pointer;padding:6px 0}
+.howto h3.ph{font-family:var(--display);color:var(--gold);margin:16px 0 6px;font-weight:400}
+.pstep{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:17px;color:#fff;background:#0c1d8c;border:2px solid rgba(140,165,255,.35);border-radius:12px;padding:11px 12px;margin:5px 0}
+.pstep span{flex:0 0 38px;font-family:var(--display);color:#8f9ad6;font-size:15px}.pstep.past{opacity:.55}.pstep.cur{background:var(--gold);color:#3a1a00;border-color:#fff}.pstep.cur span{color:#3a1a00}.pstep b{margin-left:auto}
+.r3help{font-size:15px;color:#c4cdff;text-align:center;margin:-4px 0 12px;line-height:1.3}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -61,6 +78,7 @@ const { $, esc, face, nm, P } = S;
 const app = $('#app');
 S.bg({ sparks: 8, fly: 0 });
 let key = localStorage.getItem('f26-ctl') || localStorage.getItem('f26-admin') || '';
+const ADM = () => role === 'admin' || role === 'host';
 let role = null, st = null, lastKey = '', prize = '';
 function start() {
   S.connect(() => ({ role: 'ctl', key }), s => { st = s; render(); }, r => {
@@ -91,7 +109,7 @@ function soundPanel() {
       <select class="in mt" id="mtrack"><option value="">— Elegir canción a mano —</option>${ml.map((f, i) => `<option value="${i}" ${M.mode === 'manual' && i === (M.idx || 0) % ml.length ? 'selected' : ''}>${esc(nmF(f))}${roles[f] ? ' · ' + RLAB[roles[f]] : ''}</option>`).join('')}</select>
       <div class="row mt" style="gap:12px"><span class="small" style="flex:0 0 auto">🔈</span><input type="range" id="mvol" min="0" max="100" value="${Math.round((M.vol ?? .5) * 100)}" style="flex:1"><span class="small" style="flex:0 0 auto">🔊</span></div>
       <p class="small muted" style="margin:6px 0 0">${!M.on ? 'En pausa' : M.mode === 'manual' ? '🎧 Modo manual (pica "DJ automático" para regresar)' : '🤖 El DJ pone fondo, suspenso mientras contestan y el jingle de cada ronda'} · baja sola cuando suena un efecto</p>`
-      : `<p class="small muted">Todavía no hay canciones. ${role === 'admin' ? 'Súbelas en <a href="/admin" style="color:var(--gold)">/admin</a>.' : 'Pídele a Yshai que las suba.'}</p>`}</div>
+      : `<p class="small muted">Todavía no hay canciones. ${ADM() ? 'Súbelas en <a href="/admin" style="color:var(--gold)">/admin</a>.' : 'Pídele a Yshai que las suba.'}</p>`}</div>
     <div class="sec"><h3>🔊 Efectos de sonido</h3><div class="g3 sfxg">${SFXB.map(([k, l]) => `<button class="sbtn" data-a='${esc(JSON.stringify({ t: 'sfx', v: k }))}'>${l}</button>`).join('')}${extra.map(f => `<button class="sbtn" style="--c:var(--pink)" data-a='${esc(JSON.stringify({ t: 'sfx', v: 'u:' + f }))}'>🎙 ${esc(nmF(f))}</button>`).join('')}</div></div>`;
 }
 const RN = r => st.rounds[r] ? `R${st.rounds[r].n} · ${st.rounds[r].name}` : r === 'fin' ? 'Cierre' : '';
@@ -129,7 +147,7 @@ function script() {
     case 'r2talk': return 'Tienen <b>5 minutos</b>. Cuando suene a la mitad, cambian y habla el otro. En su cel hay ideas de qué preguntar.';
     case 'r2spot': { const s = d.spot; if (!s) return ''; const o = d.pairs[s.pair].ids.filter(x => x !== s.who); return `Pasen al frente: <b>${esc(P(s.who).name)}</b> y ${o.map(x => esc(P(x).name)).join(' y ')}. ${esc(nm(s.who))}: dinos <b>3 cosas</b> que aprendiste de ${o.map(nm).join(' y ')}. ¿Le atinó?`; }
     case 'r3teams': return 'Estos son los equipos. ¡Júntense! Cada equipo pase a su zona.';
-    case 'r3m': return `<b>${esc(d.q)}</b><br>Pasan al frente los 2 que salen abajo, cada uno con su cel: tiene un botón rojo. Lee la pregunta: el que apriete primero contesta primero. El que diga la respuesta más alta se queda con el control. 3 taches y el otro equipo puede robar.`;
+    case 'r3m': return '';
     case 'r4q': return d.prod ? `¿Cuánto cuesta… <b>${esc(d.prod.name)}</b>? Escriban su precio. <span class="muted small">Real: ${S.money(d.prod.price)}</span>` : '';
     case 'r4rev': return d.prod ? `El precio real es… <b>${S.money(d.prod.price)}</b>. ${d.top && d.top[0] ? `El más cerca: <b>${esc(P(d.top[0].id).name)}</b>, que ya puede regalar un trago 😈` : ''}` : '';
     case 'r5teams': return 'Estos son los equipos con su producto. Cada quien ve su papel en el cel. ¡Júntense!';
@@ -165,16 +183,11 @@ function nextbar() {
   } else if (t === 'retos' && d.ids.length && !d.spin) { hint = 'Pasen al frente los del reto'; acts = [A('🎯 Girar ruleta', { t: 'spin' }, 'pink')]; skip = true; }
   else if (t === 'dato' && !d.missing && d.items.length < d.n) { hint = 'Cuando terminen de leerlo…'; acts = [`<button class="btn cyan js-next">💡 Siguiente dato (${d.items.length + 1}/${d.n})</button>`]; skip = true; }
   else if (t === 'r2spot' && d.spot && d.spot.ok == null) { hint = '¿Dijo bien las 3 cosas?'; acts = [A('✅ Atinó', { t: 'r2ok', v: true }, 'lime'), A('❌ Falló', { t: 'r2ok', v: false }, 'red')]; skip = true; }
-  else if (t === 'r3m' && d.match) {
-    const M = d.match, T = d.teams, other = M.control === M.a ? M.b : M.a, allRev = M.rev.every(Boolean);
-    if (M.winner != null) { if (!allRev) { hint = '¿Enseñamos las que nadie dijo?'; acts = [A('👀 Revelar las que faltaron', { t: 'r3', v: 'revealAll' }, 'cyan'), NEXT()]; } else acts = [NEXT()]; }
-    else if (M.control == null && !M.qShown) { hint = M.buzz ? `🔔 Apretó primero ${esc(nm(M.buzz.pid))}. Enseña la pregunta:` : 'Lee la pregunta en voz alta (arriba ☝️). Los 2 del frente aprietan su botón'; acts = [A('📢 Mostrar pregunta', { t: 'r3', v: 'showq' }, 'pink')]; }
-    else if (M.control == null) { hint = M.buzz ? `Contesta primero ${esc(nm(M.buzz.pid))}. ¿Quién dijo la respuesta MÁS ALTA?` : 'Nadie ha apretado… ¿quién dijo la respuesta más alta?'; acts = [A(esc(T[M.a].name), { t: 'r3', v: 'control', team: M.a }, 'yellow'), A(esc(T[M.b].name), { t: 'r3', v: 'control', team: M.b }, 'cyan')]; }
-    else if (M.steal) { const w = M.steal === 'ok' ? other : M.control; hint = M.steal === 'ok' ? '¡Robaron!' : 'No robaron'; acts = [A('🏆 Gana ' + esc(T[w].name), { t: 'r3', v: 'winner', team: w }, 'yellow')]; }
-    else if (M.strikes >= 3) { hint = `3 taches: ${esc(T[other].name)} tiene UNA oportunidad de robar`; acts = [A('✅ Robó', { t: 'r3', v: 'steal', ok: true }, 'lime'), A('❌ No robó', { t: 'r3', v: 'steal', ok: false }, 'red')]; }
-    else if (allRev) { hint = '¡Sacaron todo el tablero!'; acts = [A('🏆 Gana ' + esc(T[M.control].name), { t: 'r3', v: 'winner', team: M.control }, 'yellow')]; }
-    else { hint = `Contesta ${esc(T[M.control].name)}: si le atinan, toca la respuesta arriba ☝️`; acts = [A('❌ Tache (' + M.strikes + '/3)', { t: 'r3', v: 'strike' }, 'red')]; }
-    if (M.winner == null) skip = true;
+  else if (t === 'r3m' && d.match && d.teams) {
+    const M = d.match, ph = M.phase, allRev = M.rev.every(Boolean);
+    if (ph === 'q') { hint = 'Lee la pregunta en voz alta y enséñala'; acts = [A('📢 Mostrar pregunta', { t: 'r3', v: 'showq' }, 'pink')]; skip = true; }
+    else if (ph === 'fo' || ph === 'play' || ph === 'steal') { const w = r3who(M, d); hint = w.ask ? w.hint : 'Toca arriba ☝️ la respuesta que dijo'; acts = w.ask ? [] : [A(ph === 'play' ? `❌ No está · tache ${M.strikes + 1}/3` : ph === 'steal' ? '❌ No está · no robaron' : '❌ No está en el tablero', { t: 'r3', v: ph === 'fo' ? 'fo' : 'miss', k: -1 }, 'red')]; skip = true; }
+    else { hint = allRev ? '¡Listo! Pasen a lo que sigue' : '¿Enseñamos las que nadie dijo?'; acts = allRev ? [NEXT()] : [A('👀 Revelar las que faltaron', { t: 'r3', v: 'revealAll' }, 'cyan'), NEXT()]; }
   }
   else if (t === 'r6play' && d.duel && !d.duel.winner) { hint = '¿Quién ganó el duelo?'; acts = d.duel.ids.map(id => `<button class="btn yellow" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>${esc(nm(id))}</button>`); skip = true; }
   else if (t === 'raffle') { hint = d.drawn.length ? `${d.drawn.length} boleto(s) sacados` : ''; acts = [A('🎟️ Sacar boleto', { t: 'draw' }, 'yellow')]; skip = true; }
@@ -196,6 +209,19 @@ const HOWTO = {
   fin: ['Cierre', ['Votación de premios en el cel, luego se revela cada premio con redoble.', 'Podio con los 3 primeros y al final la rifa: pica 🎟️ Sacar boleto por cada premio.', 'Solo participan en la rifa los que jugaron y siguen en la fiesta.']],
   tomas: ['¡A tomar! (castigos)', ['Los que pierden eligen en su cel: trago, reto o vaso de agua en 10 seg (si no eligen, toman).', 'Abajo te sale el orden: 🍻 Ronda de tragos → 💧 Ronda de agua.', 'Los del reto se juntan y pasan al final de la ronda a girar la ruleta 🎯 (se vale 1 cambio).']],
 };
+function planList() {
+  const el = document.createElement('div'); el.className = 'howto';
+  let last = null, html = '';
+  st.plan.forEach((s, k) => {
+    if (s.round !== last) { last = s.round; html += `<h3 class="ph">${esc(RN(s.round) || 'Inicio')}</h3>`; }
+    html += `<button class="pstep ${k === st.idx ? 'cur' : k < st.idx ? 'past' : ''}" data-k="${k}"><span>${k + 1}</span>${esc(label({ type: s.type, i: +String(s.id).split(':')[1] || 0 }))}${k === st.idx ? ' <b>◀ ahora</b>' : ''}</button>`;
+  });
+  el.innerHTML = `<div class="row" style="position:sticky;top:-16px;background:#03051e;padding:6px 0;z-index:2"><h2 class="display" style="flex:1;margin:0">🗺️ Pasos del show</h2><button class="btn ghost" style="flex:0 0 auto;width:auto" id="px">✕</button></div><p class="small muted">Toca un paso para ir directo.</p>${html}`;
+  el.querySelector('#px').onclick = () => el.remove();
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { send({ t: 'goto', v: +b.dataset.k }); el.remove(); });
+  document.body.appendChild(el);
+  const c = el.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'center' });
+}
 function howto(r) {
   const el = document.createElement('div'); el.className = 'howto';
   const draw = k => { const [ti, li] = HOWTO[k] || HOWTO.r1; el.innerHTML = `<div class="row"><h2 class="display" style="flex:1">📖 ${esc(ti)}</h2><button class="btn ghost" style="flex:0 0 auto;width:auto" id="hx">✕</button></div>
@@ -205,41 +231,70 @@ function howto(r) {
   draw(HOWTO[r] ? r : 'r1'); document.body.appendChild(el);
 }
 
+// R3: qué sigue (la lógica la lleva la app, Elias solo dice qué pasó)
+function r3who(M, d) {
+  const T = d.teams, R = M.reps || {}, nmT = k => esc(T[k].name), rep = k => R[k] ? `<b>${esc(P(R[k]).name)}</b>` : nmT(k);
+  const other = k => k === M.a ? M.b : M.a, O = M.fo || [];
+  switch (M.phase) {
+    case 'q': return { big: `Pasan al frente ${rep(M.a)} y ${rep(M.b)}`, script: `Que pasen al frente ${rep(M.a)} (${nmT(M.a)}) y ${rep(M.b)} (${nmT(M.b)}) con su cel. Lee la pregunta en voz alta y luego pica <b>📢 Mostrar pregunta</b>. El que apriete primero su botón contesta.` };
+    case 'fo': {
+      if (!O.length && !M.buzz) return { ask: true, hint: '¿Quién contestó primero?', big: '¿Quién apretó / contestó primero?', script: 'Si nadie apretó el botón, toca quién contestó primero.' };
+      const k = O.length ? other(O[0].team) : M.buzz.team, prev = O[0];
+      return { big: `${O.length ? 'Ahora contesta' : 'Contesta'} ${rep(k)} <small>(${nmT(k)})</small>. ¿Qué dijo?`, hint: '',
+        script: O.length ? (prev.k < 0 ? `${nmT(prev.team)} no le atinó. Ahora contesta ${rep(k)}: si le atina, su equipo se queda con el control.` : `${nmT(prev.team)} dijo la #${prev.k + 1}. Ahora ${rep(k)}: si dice una más alta, se queda con el control.`) : 'Toca la respuesta que dijo. Si es la #1, su equipo gana el control directo.' };
+    }
+    case 'play': return { big: `Juega <span style="color:${T[M.control].color}">${nmT(M.control)}</span>. ¿Qué dijeron?`, script: `Pregúntale al siguiente de ${nmT(M.control)} (van por turnos). Si le atinan, toca la respuesta; si no, ❌ No está. Llevan ${M.strikes}/3 taches.` };
+    case 'steal': return { big: `🚨 ¡${nmT(other(M.control))} pueden ROBAR!`, script: `3 taches. ${nmT(other(M.control))} se pone de acuerdo y da UNA sola respuesta. Si está en el tablero, se roban todos los puntos.` };
+    default: { const p = M.pts[M.winner] || 0; return { big: `🏆 ¡Ganó ${nmT(M.winner)}!`, script: `¡${nmT(M.winner)} gana con ${p} puntos!${M.steal === 'ok' ? ' (robaron 😎)' : ''}${d.final ? ' Ganaron la GRAN FINAL: 5,000 pts cada uno.' : ' Pasa a la final.'}` }; }
+  }
+}
 function ctx() {
   const t = st.step.type, d = st.d;
   const b = (txt, a, c = '', on = false) => `<button class="sbtn ${on ? 'on' : ''}" style="${c ? '--c:' + c : ''}" data-a='${esc(JSON.stringify(a))}'>${txt}</button>`;
   switch (t) {
     case 'title': return jingleBtn(st.step.round, true);
     case 'retos': return `<div class="g2">${b('🎯 Girar ruleta', { t: 'spin' }, 'var(--pink)')}${b('🔁 Cambiar reto' + (d.respins ? ' (usado)' : ''), { t: 'spin', re: true }, 'var(--yellow)')}</div>`;
-    case 'r2pair': return role === 'admin' ? `<div class="g2">${b('Rehacer parejas', { t: 'r2repair' }, 'var(--orange)')}</div>` : '';
+    case 'r2pair': return ADM() ? `<div class="g2">${b('Rehacer parejas', { t: 'r2repair' }, 'var(--orange)')}</div>` : '';
     case 'r2spot': { const s = d.spot; return `<div class="g3">${b('✅ Atinó', { t: 'r2ok', v: true }, 'var(--lime)', s && s.ok === true)}${b('❌ Falló', { t: 'r2ok', v: false }, 'var(--red)', s && s.ok === false)}${b('🔀 Otra pareja', { t: 'r2reroll' }, 'var(--cyan)')}</div>`; }
-    case 'r3teams': return role === 'admin' ? b('Rehacer equipos', { t: 'r3', v: 'reteams' }, 'var(--orange)') : '';
+    case 'r3teams': return ADM() ? b('Rehacer equipos', { t: 'r3', v: 'reteams' }, 'var(--orange)') : '';
     case 'r3m': {
-      const M = d.match, A = d.teams[M.a], B = d.teams[M.b];
-      const R = M.reps || {};
-      const fo = M.control == null && M.winner == null ? `<h3>🔴 Cara a cara</h3>${[M.a, M.b].map(k => `<div class="ansrow">${R[k] ? face(R[k], 'mini-face') : ''}<span style="flex:1"><b>${R[k] ? esc(P(R[k]).name) : '—'}</b> · ${esc(d.teams[k].name)}${M.buzz && M.buzz.team === k ? ' · 🔔 <b style="color:var(--gold)">¡PRIMERO!</b>' : ''}</span><button class="sbtn" style="--c:var(--orange);flex:0 0 auto;padding:10px 12px" data-a='${esc(JSON.stringify({ t: 'r3', v: 'rep', team: k }))}'>🔄 Al azar</button></div><select class="in repsel" data-team="${k}" style="margin:0 0 10px"><option value="">Elegir quién pasa de ${esc(d.teams[k].name)}…</option>${d.teams[k].ids.map(id => `<option value="${esc(id)}" ${R[k] === id ? 'selected' : ''}>${esc(P(id).name)}</option>`).join('')}</select>`).join('')}
-        <div class="g2 mt">${b('📢 Mostrar pregunta', { t: 'r3', v: 'showq' }, 'var(--pink)', M.qShown)}${b('↩️ Repetir botón', { t: 'r3', v: 'rebuzz' }, 'var(--cyan)')}</div><div class="mt"></div>` : '';
-      return fo + `<h3>Control</h3><div class="g2">${b(esc(A.name), { t: 'r3', v: 'control', team: M.a }, A.color, M.control === M.a)}${b(esc(B.name), { t: 'r3', v: 'control', team: M.b }, B.color, M.control === M.b)}</div>
-        <h3 class="mt">Respuestas (toca para revelar)</h3>${d.answers.map((x, k) => `<div class="ansrow"><button class="sbtn ${M.rev[k] ? 'on' : ''}" style="--c:var(--yellow)" data-a='${esc(JSON.stringify({ t: 'r3', v: 'reveal', k }))}'>${k + 1}. ${esc(x.a)} <b style="float:right">${x.n} pts</b></button></div>`).join('')}
-        <div class="g3 mt">${b('❌ Tache (' + M.strikes + ')', { t: 'r3', v: 'strike' }, 'var(--red)')}${b('↩️ Quitar tache', { t: 'r3', v: 'unstrike' })}${b('👀 Revelar todo', { t: 'r3', v: 'revealAll' }, 'var(--cyan)')}</div>
-        <h3 class="mt">Robo (tras 3 taches)</h3><div class="g2">${b('✅ Robó', { t: 'r3', v: 'steal', ok: true }, 'var(--lime)', M.steal === 'ok')}${b('❌ No robó', { t: 'r3', v: 'steal', ok: false }, 'var(--red)', M.steal === 'fail')}</div>
-        <h3 class="mt">¿Quién ganó? (${M.pts[M.a] || 0} vs ${M.pts[M.b] || 0})</h3><div class="g2">${b('🏆 ' + esc(A.name), { t: 'r3', v: 'winner', team: M.a }, A.color, M.winner === M.a)}${b('🏆 ' + esc(B.name), { t: 'r3', v: 'winner', team: M.b }, B.color, M.winner === M.b)}</div>`;
+      if (!d.match || !d.teams) return '';
+      const M = d.match, T = d.teams, R = M.reps || {}, ph = M.phase, w = r3who(M, d);
+      const STEPS = [['q', 'Pregunta'], ['fo', 'Cara a cara'], ['play', 'Juega'], ['steal', 'Robo'], ['done', 'Ganador']], cur = STEPS.findIndex(x => x[0] === ph);
+      const prog = `<div class="r3prog">${STEPS.map(([k, l], i) => `<span class="${i < cur ? 'ok' : i === cur ? 'now' : ''}">${i < cur ? '✓' : i + 1} ${l}</span>`).join('')}</div>`;
+      const score = `<div class="r3score">${[M.a, M.b].map(k => `<div style="--tc:${T[k].color}" class="${M.control === k ? 'ctl' : ''}"><b>${esc(T[k].name)}</b><span>${M.pts[k] || 0}</span>${M.control === k && ph !== 'done' ? '<i>▶ control</i>' : ''}${M.winner === k ? '<i>🏆 ganó</i>' : ''}</div>`).join('')}<div class="xs">${'❌'.repeat(M.strikes)}${'▫️'.repeat(Math.max(0, 3 - M.strikes))}</div></div>`;
+      const big = `<div class="r3ask ${ph}">${w.big}</div><p class="r3help">${w.script}</p>`;
+      let main = '';
+      if (ph === 'q') main = `<div class="r3q">“${esc(d.q || '')}”</div>`;
+      if (w.ask) main = `<div class="g2">${[M.a, M.b].map(k => `<button class="sbtn big" style="--c:${T[k].color}" data-a='${esc(JSON.stringify({ t: 'r3', v: 'first', team: k }))}'>${R[k] ? face(R[k], 'mini-face') : ''}<br>${esc(R[k] ? P(R[k]).name : T[k].name)}<br><small>${esc(T[k].name)}</small></button>`).join('')}</div>`;
+      else if (ph === 'fo' || ph === 'play' || ph === 'steal') main = `<div class="r3ans">${d.answers.map((x, k) => M.rev[k]
+          ? `<div class="r3a done"><span>${k + 1}</span>${esc(x.a)}<b>${x.n}</b></div>`
+          : `<button class="r3a" data-a='${esc(JSON.stringify({ t: 'r3', v: ph === 'fo' ? 'fo' : 'ans', k }))}'><span>${k + 1}</span>${esc(x.a)}<b>${x.n}</b></button>`).join('')}</div>`;
+      else if (ph === 'done') main = `<div class="r3ans">${d.answers.map((x, k) => `<div class="r3a done ${M.rev[k] ? '' : 'off'}"><span>${k + 1}</span>${esc(x.a)}<b>${x.n}</b></div>`).join('')}</div>`;
+      const undo = M.undo ? `<button class="sbtn" style="--c:var(--orange);width:100%;margin-top:12px" data-a='{"t":"r3","v":"undo"}'>↩️ Deshacer lo último</button>` : '';
+      const adj = `<details class="mt" id="r3adj" ${window._adj ? 'open' : ''}><summary>🛠 Ajustar (solo si algo salió mal)</summary>
+        <h3 class="mt">Quién pasa al frente</h3>${[M.a, M.b].map(k => `<div class="ansrow">${R[k] ? face(R[k], 'mini-face') : ''}<select class="in repsel" data-team="${k}" style="flex:1;margin:0"><option value="">${esc(T[k].name)}: elegir…</option>${T[k].ids.map(id => `<option value="${esc(id)}" ${R[k] === id ? 'selected' : ''}>${esc(P(id).name)}</option>`).join('')}</select><button class="sbtn" style="--c:var(--orange);flex:0 0 auto;padding:10px 12px" data-a='${esc(JSON.stringify({ t: 'r3', v: 'rep', team: k }))}'>🔄</button></div>`).join('')}
+        <div class="g2 mt">${b('🔔 Reiniciar botones', { t: 'r3', v: 'rebuzz' }, 'var(--cyan)')}${b('↩️ Quitar un tache', { t: 'r3', v: 'unstrike' })}</div>
+        <h3 class="mt">¿Quién tiene el control?</h3><div class="g2">${[M.a, M.b].map(k => b(esc(T[k].name), { t: 'r3', v: 'control', team: k }, T[k].color, M.control === k)).join('')}</div>
+        <h3 class="mt">Prender / apagar respuestas</h3>${d.answers.map((x, k) => `<div class="ansrow"><button class="sbtn ${M.rev[k] ? 'on' : ''}" style="--c:var(--yellow)" data-a='${esc(JSON.stringify({ t: 'r3', v: 'reveal', k }))}'>${k + 1}. ${esc(x.a)} <b style="float:right">${x.n}</b></button></div>`).join('')}
+        <h3 class="mt">Elegir ganador a mano</h3><div class="g2">${[M.a, M.b].map(k => b('🏆 ' + esc(T[k].name), { t: 'r3', v: 'winner', team: k }, T[k].color, M.winner === k)).join('')}</div></details>`;
+      return prog + score + big + main + undo + adj;
     }
-    case 'r5teams': return role === 'admin' ? b('Rehacer equipos', { t: 'r5reteams' }, 'var(--orange)') : '';
+    case 'r5teams': return ADM() ? b('Rehacer equipos', { t: 'r5reteams' }, 'var(--orange)') : '';
     case 'pedos': return d.top.length ? `<h3>¿De verdad están pedos?</h3>${d.top.map((x, k) => { const v = d.v[x.id], sb = (txt, val, c) => `<button class="sbtn" style="--c:${c};flex:0 0 auto;padding:10px 12px;${v === val ? 'outline:3px solid #fff' : v ? 'opacity:.45' : ''}" data-a='${esc(JSON.stringify({ t: 'pedo', id: x.id, v: val }))}'>${txt}</button>`;
       return `<div class="ansrow">${face(x.id, 'mini-face')}<span style="flex:1"><b>${k + 1}°</b> ${esc(P(x.id).name)} <span class="muted small">🥃 ${x.n}</span></span>${sb('🥴 Sí', 'si', 'var(--lime)')}${sb('😇 Se hace', 'no', 'var(--cyan)')}</div>`; }).join('')}` : '';
     case 'r6pick': case 'r6bet': return d.duel ? `<h3>¿Alguien no puede o no está? Cámbialo</h3>${d.duel.ids.map(id => `<div class="ansrow">${face(id, 'mini-face')}<span style="flex:1">${esc(P(id).name)}</span><button class="sbtn" style="--c:var(--orange);flex:0 0 auto;padding:10px 14px" data-a='${esc(JSON.stringify({ t: 'r6swap', pid: id }))}'>🔄 Cambiar</button></div>`).join('')}<div class="mt">${b('🔀 Cambiar a los 4', { t: 'r6reroll' }, 'var(--cyan)')}</div>` : '';
     case 'r6play': case 'r6res': return d.duel ? `<h3>¿Quién ganó?</h3><div class="g2">${d.duel.ids.map(id => `<button class="sbtn ${d.duel.winner === id ? 'on' : ''}" style="--c:var(--lime);display:flex;align-items:center;gap:8px" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>${face(id, 'mini-face')}${esc(nm(id))}</button>`).join('')}</div>` : '';
-    case 'raffle': return `<input class="in" id="prize" placeholder="Premio (opcional)" value="${esc(prize)}"><div class="g2 mt">${b('🎟️ Sacar boleto', { t: 'draw' }, 'var(--yellow)')}${role === 'admin' ? b('↩️ Deshacer último', { t: 'undraw' }, 'var(--red)') : ''}</div>
+    case 'raffle': return `<input class="in" id="prize" placeholder="Premio (opcional)" value="${esc(prize)}"><div class="g2 mt">${b('🎟️ Sacar boleto', { t: 'draw' }, 'var(--yellow)')}${ADM() ? b('↩️ Deshacer último', { t: 'undraw' }, 'var(--red)') : ''}</div>
       <div class="mt small">${d.drawn.map(x => `#${String(x.num).padStart(3, '0')} · ${esc(P(x.pid).name)}${x.prize ? ' · ' + esc(x.prize) : ''}`).join('<br>')}</div>`;
   }
   return '';
 }
 
 function adminPanel() {
-  if (role !== 'admin') return '';
+  if (!ADM()) return '';
   const people = Object.values(S.people).sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  return `<div class="sec"><h3>Ir a cualquier paso</h3><select class="in" id="jump">${st.plan.map((s, k) => `<option value="${k}" ${k === st.idx ? 'selected' : ''}>${k + 1}. ${esc(RN(s.round) ? RN(s.round) + ' · ' : '')}${esc(label({ type: s.type, i: +String(s.id).split(':')[1] || 0 }))}</option>`).join('')}</select></div>
+  return `<div class="sec"><h3>Ir a cualquier paso</h3><button class="sbtn" id="jumpbtn" style="--c:var(--cyan);width:100%;padding:14px">🗺️ Ver todos los pasos del show (${st.idx + 1}/${st.total})</button></div>
     <div class="sec"><h3>Admin</h3><div class="g3">
       <button class="sbtn" data-a='{"t":"drinks","v":1}'>🍻 +1</button><button class="sbtn" data-a='{"t":"drinks","v":-1}'>🍻 −1</button><button class="sbtn" id="regen1">Regenerar R1</button>
       <button class="sbtn" id="regen3">Regenerar R3</button><button class="sbtn" id="rround" style="--c:var(--orange)">Reiniciar ronda…</button><button class="sbtn" id="rgame" style="--c:var(--red)">Borrar juego…</button>
@@ -258,11 +313,11 @@ function render() {
   if (k === lastKey) return tick(); lastKey = k;
   const focus = document.activeElement && document.activeElement.id;
   app.innerHTML = `
-    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><button class="sbtn" id="howbtn" style="--c:var(--gold);flex:0 0 auto;padding:8px 12px">📖 Cómo se juega</button><div class="kpi" style="justify-content:flex-end"><span class="pill">${role === 'admin' ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span><span class="pill" style="--acc:var(--pink)">🍻 ${st.drinks}</span></div></div>
+    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><button class="sbtn" id="howbtn" style="--c:var(--gold);flex:0 0 auto;padding:8px 12px">📖 Cómo se juega</button><button class="sbtn" id="jumptop" style="--c:var(--cyan);flex:0 0 auto;padding:8px 12px">🗺️ Pasos</button><div class="kpi" style="justify-content:flex-end"><span class="pill">${ADM() ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span><span class="pill" style="--acc:var(--pink)">🍻 ${st.drinks}</span></div></div>
     <div class="sec ${({ r1: 't-pink', r2: 't-orange', r3: 't-blue', r4: 't-yellow', r5: 't-cyan', r6: 't-red', fin: 't-violet' })[st.step.round] || 't-pink'}" style="border-color:var(--acc)">
       <div class="muted small">${st.idx + 1}/${st.total} · ${esc(RN(st.step.round))}</div><div class="stepname">${esc(label(st.step))}</div>
       ${st.endsAt ? `<div class="tbar"><i id="tb"></i></div>` : ''}<div class="row small" style="margin-top:4px"><span id="tl" class="muted"></span></div>
-      <div class="script mt">${script()}</div><div class="small mt" id="livec" style="color:var(--yellow);font-family:var(--display)"></div>
+      ${script() ? `<div class="script mt">${script()}</div>` : ''}<div class="small mt" id="livec" style="color:var(--yellow);font-family:var(--display)"></div>
     </div>
     ${ctx() ? `<div class="sec">${ctx()}</div>` : ''}
     <div class="sec"><div class="g3"><button class="sbtn" style="--c:var(--yellow)" data-a='{"t":"salud"}'>🍻 ¡SALUD!</button><button class="sbtn ${st.paused ? 'on' : ''}" style="--c:var(--cyan)" data-a='{"t":"pause"}'>${st.paused ? '▶️ Seguir' : '⏸ Pausa'}</button>
@@ -299,7 +354,9 @@ function bind() {
   const mt = $('#mtrack'); if (mt) mt.onchange = () => mt.value !== '' && send({ t: 'music', v: 'track', i: +mt.value });
   const mv = $('#mvol'); if (mv) mv.onchange = () => send({ t: 'music', v: 'vol', vol: mv.value / 100 });
   app.querySelectorAll('.repsel').forEach(sel => sel.onchange = () => sel.value && send({ t: 'r3', v: 'rep', team: +sel.dataset.team, pid: sel.value }));
-  const j = $('#jump'); if (j) j.onchange = () => send({ t: 'goto', v: +j.value });
+  const ad = $('#r3adj'); if (ad) ad.ontoggle = () => window._adj = ad.open;
+  const jb = $('#jumpbtn'); if (jb) jb.onclick = planList;
+  const jt = $('#jumptop'); if (jt) jt.onclick = planList;
   const pq = $('#pq'); if (pq) pq.oninput = () => { window._pq = pq.value; lastKey = ''; render(); };
   const r1 = $('#regen1'); if (r1) r1.onclick = () => confirm('¿Regenerar las preguntas de la Ronda 1 al azar con las anécdotas?') && send({ t: 'regen', v: 'r1' });
   const r3 = $('#regen3'); if (r3) r3.onclick = () => confirm('¿Regenerar los tableros de la Ronda 3 con la encuesta? OJO: borra lo que hayan editado a mano en el admin.') && send({ t: 'regen', v: 'r3' });

@@ -27,15 +27,26 @@
     const socket = io({ transports: ['websocket', 'polling'], reconnectionDelay: 500, reconnectionDelayMax: 3000 });
     S.socket = socket;
     const sync = () => { const t0 = Date.now(); socket.emit('ping2', t0, srv => { const t1 = Date.now(); S.offset = srv - (t0 + t1) / 2; }); };
-    socket.on('connect', () => {
-      document.body.classList.remove('offline');
-      socket.emit('hello', hello(), r => {
-        if (!r || !r.ok) { onReady && onReady(r); return; }
-        (r.people || []).forEach(p => S.people[p.id] = p);
-        S.offset = r.now - Date.now();
-        sync(); onReady && onReady(r);
-      });
+    const sayHello = () => socket.emit('hello', hello(), r => {
+      if (!r || !r.ok) { onReady && onReady(r); return; }
+      (r.people || []).forEach(p => S.people[p.id] = p);
+      S.offset = r.now - Date.now();
+      sync(); onReady && onReady(r);
     });
+    socket.on('connect', () => { document.body.classList.remove('offline'); sayHello(); });
+    // al regresar de una llamada / bloquear el cel / cambiar de app: el socket puede quedar "zombie".
+    // Lo probamos y si no contesta, reconectamos y pedimos el estado de nuevo.
+    let hiddenAt = 0, reviving = false;
+    const revive = () => {
+      if (document.hidden || reviving) return; reviving = true; setTimeout(() => reviving = false, 1500);
+      if (!socket.connected) { socket.connect(); return; }
+      const long = hiddenAt && Date.now() - hiddenAt > 8000; hiddenAt = 0;
+      if (long) { socket.disconnect(); socket.connect(); return; }
+      socket.timeout(2500).emit('ping2', Date.now(), (err) => { if (err) { document.body.classList.add('offline'); socket.disconnect(); socket.connect(); } else sayHello(); });
+    };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else revive(); });
+    window.addEventListener('pageshow', revive); window.addEventListener('focus', revive); window.addEventListener('online', revive);
+    setInterval(() => { if (!document.hidden && !socket.connected) socket.connect(); }, 5000);
     socket.on('disconnect', () => document.body.classList.add('offline'));
     socket.on('roster', list => { S.people = {}; list.forEach(p => S.people[p.id] = p); });
     socket.on('state', st => { S.st = st; onState(st); });
@@ -61,12 +72,12 @@
   let ac = null, master = null, sfxBus = null, musBus = null, duckUntil = 0;
   const BUF = {}, LOADING = {};
   // nombre: cuántas versiones hay (se turnan: nombre, nombre2, nombre3…)
-  S.VAR = { aplausos: 1, aplauso: 1, fanfarria: 1, ganador: 2, atino: 1, celebra: 1, correcto: 2, incorrecto: 1, tache: 1, redoble: 2, suspenso: 1, revelar: 1, whoosh: 1, pop: 1, ruleta: 1, salud: 1, confeti: 1, fuegos: 1, caja: 2, tictac: 1, tick: 1, tiempo: 1, cuenta: 1, boom: 1, campana: 1, corneta: 2, trombon: 2, grillos: 2, entrada: 2, intro: 1, noticias: 1, anuncio: 1, risas: 2, abucheo: 1, ohhh: 2 };
+  S.VAR = { aplausos: 1, aplauso: 1, fanfarria: 1, ganador: 2, atino: 1, celebra: 1, correcto: 2, incorrecto: 1, tache: 1, redoble: 2, suspenso: 1, revelar: 1, whoosh: 1, pop: 1, ruleta: 1, salud: 1, confeti: 1, fuegos: 1, caja: 2, tictac: 1, tick: 1, tiempo: 1, cuenta: 1, boom: 1, campana: 1, corneta: 2, trombon: 1, grillos: 2, entrada: 2, intro: 1, noticias: 1, anuncio: 1, risas: 2, abucheo: 1, ohhh: 2 };
   S.SFX = [].concat(...Object.entries(S.VAR).map(([k, n]) => Array.from({ length: n }, (_, i) => i ? k + (i + 1) : k)));
   const TURN = {};
   const pickVar = n => { const c = S.VAR[n]; if (!c || c < 2) return n; TURN[n] = ((TURN[n] || 0) + 1) % c; return TURN[n] ? n + (TURN[n] + 1) : n; };
   const ALIAS = { ding: 'correcto', x: 'tache', tock: 'tick', reveal: 'revelar', fanfare: 'fanfarria', drum: 'redoble', applause: 'aplausos', buzz: 'corneta', win: 'ganador', spin: 'ruleta' };
-  const urlOf = n => n.startsWith('u:') ? '/media/sfx/' + encodeURIComponent(n.slice(2)) : '/sfx/' + n + '.mp3';
+  const urlOf = n => n.startsWith('u:') ? '/media/sfx/' + encodeURIComponent(n.slice(2)) : '/sfx/' + n + '.mp3?v=5';
   const load = n => {
     if (BUF[n] || LOADING[n] || !ac) return LOADING[n];
     return LOADING[n] = fetch(urlOf(n)).then(r => r.arrayBuffer()).then(b => new Promise((ok, ko) => ac.decodeAudioData(b, ok, ko))).then(b => (BUF[n] = b)).catch(() => { delete LOADING[n]; });

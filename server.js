@@ -238,7 +238,7 @@ process.on('unhandledRejection', e => console.error('unhandled', e));
 const http = require('http');
 const server = http.createServer(app);
 const { Server } = require('socket.io');
-const io = new Server(server, { pingInterval: 10000, pingTimeout: 20000, perMessageDeflate: { threshold: 2048 } });
+const io = new Server(server, { pingInterval: 10000, pingTimeout: 12000, perMessageDeflate: { threshold: 2048 } });
 const ctx = { db, save, publicPerson, byToken, ADMIN_KEY, HOST_KEY };
 game = require('./game')(io, ctx);
 // música incluida (jingles y fondos de Yshai): se copia una vez al volumen con su uso asignado
