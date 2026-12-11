@@ -559,6 +559,7 @@ function remote() {
   director();
 }
 // ---------- DJ automático: fondo / suspenso mientras contestan / jingle de cada ronda / tema en el podio ----------
+const R5S = new Set(['r5teams', 'r5prep', 'r5pitch', 'r5vote', 'r5res']); let sIdx = 0;
 const SUSP = new Set(['r1q', 'r4q', 'r5vote', 'r6bet', 'awvote', 'toma', 'r2pair']);
 let jDone = {}, lastOne = 0, oneOn = false, fIdx = 0, mIdx = null, lastSkip = 0;
 const roleFiles = r => { const m = (st && st.media) || {}; return (m.music || []).filter(f => (m.roles || {})[f] === r); };
@@ -586,6 +587,8 @@ function director() {
   }
   const t = st.step.type, r = st.step.round, sid = st.step.id;
   const left = S.left(st.endsAt), susp = roleFiles('suspenso');
+  // Shark Tank: suspenso TODO el tiempo (si hay varias canciones de suspenso, se turnan)
+  if (susp.length && r === 'r5' && R5S.has(t)) { const f = susp[sIdx % susp.length]; return S.mplay(f, { resume: true, loop: susp.length === 1, onend: susp.length > 1 ? () => { sIdx++; director(); } : null }); }
   if (susp.length && left > 0 && SUSP.has(t) && !(t === 'toma' && st.d.phase)) return S.mplay(susp[0], { loop: true });
   let fondo = roleFiles('fondo'); if (!fondo.length) fondo = list.filter(f => !roles[f] && !/jingle|tema|suspenso/i.test(f));
   if (!fondo.length) return S.mstop();
