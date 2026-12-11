@@ -1,5 +1,7 @@
 /* Componentes del juego (cel, pantalla y control) */
 .face{width:56px;height:56px;border-radius:50%;object-fit:cover;display:inline-block;background:#1630c9;border:3px solid var(--fc,#fff);box-shadow:0 0 0 2px rgba(5,7,46,.7),0 4px 8px rgba(0,0,0,.35);flex:none}
+.has-av .face.ph{background:#1630c9 url(/assets/avatar.webp) center/cover;color:transparent!important;text-shadow:none}
+.gimg.emo{display:inline-grid;place-items:center;line-height:1}
 .face.ph{display:inline-grid;place-items:center;font-family:var(--display);color:#fff;font-size:22px}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;
   background:linear-gradient(180deg,rgba(5,7,46,.95),rgba(5,7,46,.6) 70%,transparent)}

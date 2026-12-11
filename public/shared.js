@@ -13,6 +13,13 @@
   S.nm = id => { const p = S.P(id); return p.nick || (p.name || '').split(' ')[0]; };
   S.face = (id, cls = '') => { const p = S.P(id); return p.photo ? `<img class="face ${cls}" src="${S.esc(p.photo)}" alt="" loading="lazy">` : `<span class="face ph ${cls}">${S.esc((p.name || '?')[0])}</span>`; };
   S.CO = { 'KRITECH': '#22e6ff', 'Shipsei': '#7dff5a', 'Studio Aroma': '#d27bff', 'PilloBox': '#ffd83d', 'MT Logistics': '#ff8a1f' };
+  // imagen de GPT con respaldo de emoji si todavía no existe el archivo
+  S.img = (src, emoji, style = '', cls = 'gimg') => `<img class="${cls}" src="${src}" style="${style}" alt="" onerror="this.outerHTML='<span class=&quot;${cls} emo&quot; style=&quot;${style}&quot;>${emoji || ''}</span>'">`;
+  S.cp = (e) => [...(e || '')].map(c => c.codePointAt(0).toString(16)).filter(h => h !== 'fe0f').join('-');
+  S.duelImg = (ch, style) => ch ? S.img(`/assets/duel-${ch.id}.webp`, ch.emoji, style) : '';
+  S.awImg = (a, style) => a ? S.img(`/assets/aw-${a.id}.webp`, a.emoji, style) : '';
+  S.pairImg = (e, style) => S.img(`/assets/pair-${S.cp(e)}.webp`, e, style);
+  { const im = new Image(); im.onload = () => document.documentElement.classList.add('has-av'); im.src = '/assets/avatar.webp'; }
   S.COLOGO = { 'KRITECH': 'kritech', 'Shipsei': 'shipsei', 'Studio Aroma': 'studioaroma', 'PilloBox': 'pillobox', 'MT Logistics': 'mtlogistics' };
 
   // ---------- conexión con reconexión automática ----------

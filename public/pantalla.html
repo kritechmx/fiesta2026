@@ -228,7 +228,7 @@ function render() {
     }
     case 'r2pair':
       h = `<div class="t-title neontxt">¡Encuentra a tu pareja!</div><div class="sub">Levanta tu cel: tu pareja tiene el mismo color y emoji</div>
-        <div class="grid-faces" style="margin-top:30px;max-width:1600px;gap:18px">${(d.pairs || []).map(p => `<div style="width:96px;height:96px;border-radius:50%;background:${p.color};box-shadow:0 0 26px ${p.color};display:grid;place-items:center;font-size:52px">${esc(p.emoji)}</div>`).join('')}</div>`;
+        <div class="grid-faces" style="margin-top:30px;max-width:1600px;gap:18px">${(d.pairs || []).map(p => `<div style="width:96px;height:96px;border-radius:50%;background:${p.color};box-shadow:0 0 26px ${p.color};display:grid;place-items:center;font-size:52px">${S.pairImg(p.emoji, 'height:64px')}</div>`).join('')}</div>`;
       ex = `<div class="counter"><b id="found">${d.found}</b> ya se encontraron</div>`;
       break;
     case 'r2talk':
@@ -287,7 +287,7 @@ function render() {
     }
     case 'r6pick': case 'r6bet': case 'r6play': case 'r6res': {
       const D = d.duel; if (!D) break; const tot = d.betTotal || 1, showW = t === 'r6play' || t === 'r6res';
-      h = `<div class="row" style="justify-content:center;gap:24px;margin-top:-30px">${logoR('r6', 170)}<div style="flex:0 1 auto;max-width:1200px"><div class="t-title neontxt t-red" style="font-size:64px;margin:0;text-align:left">${esc(D.ch ? D.ch.emoji + ' ' + D.ch.name : '')}</div><div class="sub" style="text-align:left;font-size:32px">${esc(D.ch ? D.ch.desc : '')}</div></div></div>
+      h = `<div class="row" style="justify-content:center;gap:24px;margin-top:-30px">${logoR('r6', 170)}<div style="flex:0 1 auto;max-width:1200px"><div class="row" style="gap:18px;justify-content:flex-start">${S.duelImg(D.ch, 'height:110px;font-size:80px;flex:none')}<div class="t-title neontxt t-red" style="font-size:64px;margin:0;text-align:left;flex:0 1 auto">${esc(D.ch ? D.ch.name : '')}</div></div><div class="sub" style="text-align:left;font-size:32px">${esc(D.ch ? D.ch.desc : '')}</div></div></div>
         <div class="duel" style="margin-top:26px;align-items:flex-end">${D.ids.map(id => `<div class="c ${showW && D.winner ? (D.winner === id ? 'win' : 'lose') : ''}">${showW && D.winner === id ? '<img src="/assets/ic-corona.webp" style="height:80px" class="float"><br>' : ''}${F(id, 'f220')}<div class="nm">${esc(nm(id))}</div>${t !== 'r6pick' ? `<div class="bt" data-bet="${esc(id)}">${Math.round((d.bets[id] || 0) / tot * 100)}% apuesta</div>` : ''}</div>`).join('')}</div>`;
       if (t === 'r6pick') ex = `<div class="counter" style="font-size:40px">¡Al frente! Duelo ${D.n + 1} de 4</div>`;
       if (t === 'r6bet') ex = `<div class="counter"><b id="bt">${d.betTotal}</b> ya apostaron</div>`;
@@ -295,13 +295,13 @@ function render() {
       break;
     }
     case 'awvote':
-      h = `<img src="/assets/ic-trofeo.webp" style="height:150px" class="float"><div class="t-title neontxt t-yellow">Premios de la noche</div><div class="sub">Vota desde tu cel por quien se lo merece</div>
-        <div class="row2 mt" style="gap:26px">${d.awards.map(a => `<div class="box center" style="--acc:var(--yellow);width:380px;padding:26px"><div style="font-size:90px">${a.emoji}</div><div style="font-family:var(--display);font-size:32px">${esc(a.name)}</div></div>`).join('')}</div>`;
+      h = `<img src="/assets/logo-premios.webp" style="height:300px;margin-top:-40px" class="float" onerror="this.outerHTML='<img src=/assets/ic-trofeo.webp style=height:150px class=float><div class=&quot;t-title neontxt t-yellow&quot;>Premios de la Peda</div>'"><div class="sub">Vota desde tu cel por quien se lo merece</div>
+        <div class="row2 mt" style="gap:26px">${d.awards.map(a => `<div class="box center" style="--acc:var(--yellow);width:380px;padding:26px"><div style="font-size:90px;height:120px">${S.awImg(a, 'height:120px')}</div><div style="font-family:var(--display);font-size:32px">${esc(a.name)}</div></div>`).join('')}</div>`;
       ex = `<div class="counter"><b id="awv">${d.voted}</b> ya votaron</div>`;
       break;
     case 'aw': {
       const w = d.top && d.top[0];
-      h = `<div style="font-family:var(--display);color:var(--yellow);font-size:40px;letter-spacing:.1em">🏆 PREMIO A</div><div class="t-title neontxt t-yellow">${esc(d.award.emoji + ' ' + d.award.name)}</div>
+      h = `<div style="font-family:var(--display);color:var(--yellow);font-size:40px;letter-spacing:.1em">🏆 PREMIO A</div><div class="row" style="gap:20px;justify-content:center;flex:0 0 auto">${S.awImg(d.award, 'height:120px;font-size:90px')}<div class="t-title neontxt t-yellow" style="margin:0;flex:0 1 auto">${esc(d.award.name)}</div></div>
         <div id="awbox"><div class="env">✉️</div><div class="sub">Y el premio es para…</div></div>`;
       setTimeout(() => { const b = $('#awbox'); if (!b || st.step.type !== 'aw') return; S.sfx('fanfare'); b.innerHTML = w ? `<div class="pop center">${F(w.id, 'f300')}<div class="t-title neontxt t-yellow" style="margin-top:14px">${esc(P(w.id).name)}</div><div class="sub">${w.n} votos</div></div>` : '<div class="sub">Nadie votó 😅</div>'; extra.innerHTML = '<div class="confetti"></div>'; }, 3200);
       break;
@@ -309,7 +309,7 @@ function render() {
     case 'raffle': {
       const sp = d.spin, done = sp && S.now() - sp.at > 4200;
       const wins = d.drawn.filter(x => !sp || x.num !== sp.num || done);
-      h = `<div class="t-title neontxt t-yellow">🎟️ La gran rifa</div>
+      h = `<img src="/assets/logo-rifa.webp" style="height:260px;margin-top:-50px" onerror="this.outerHTML='<div class=&quot;t-title neontxt t-yellow&quot;>🎟️ La gran rifa</div>'">
         ${sp ? (done ? `<div class="pop center"><div class="ticket" style="width:640px;font-size:110px">${String(sp.num).padStart(3, '0')}</div>${F(sp.pid, 'f220')}<div class="t-title neontxt t-lime" style="margin-top:10px">¡${esc(P(sp.pid).name)}!</div></div>` : `<div class="roll" id="roll">000</div><div class="sub">Sacando boleto…</div>`)
           : `<div class="sub">${d.total} boletos en la tómbola · revisa tus números en el cel</div><img src="/assets/ic-boleto.webp" style="height:260px" class="float mt">`}
         ${wins.length ? `<div class="grid-faces mt" style="gap:14px">${wins.slice(-8).map(x => `<div class="chip" style="width:120px;font-size:20px">${F(x.pid, 'f80')}${String(x.num).padStart(3, '0')}</div>`).join('')}</div>` : ''}`;

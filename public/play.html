@@ -121,7 +121,7 @@ function render() {
         <div class="me-rank"><span class="pill">⭐ ${me.pts} puntos</span><span class="pill" style="--acc:var(--pink)"><img src="/assets/ic-boleto.webp">${Math.min(5, 1 + Math.floor(me.pts / 4))} boletos</span></div></div>`, 't-violet'); break;
     case 'r2pair': {
       if (!me.pair) { h = panel(`<p class="center">Esta ronda la ves desde afuera 🙌</p>`); break; }
-      h = `<div class="pair-bg" style="background:radial-gradient(circle at 50% 30%,${me.pair.color}cc,#05030b 75%)"></div>` + panel(`<div class="pair-emoji">${esc(me.pair.emoji)}</div>
+      h = `<div class="pair-bg" style="background:radial-gradient(circle at 50% 30%,${me.pair.color}cc,#05030b 75%)"></div>` + panel(`<div class="pair-emoji">${S.pairImg(me.pair.emoji, 'height:130px')}</div>
         <h2 class="display center">Encuentra a tu pareja</h2><p class="center">Levanta tu cel: tu pareja tiene el mismo color y emoji.</p>
         ${me.pair.others.map(o => `<div class="pair-card">${face(o)}<div><b style="font-size:22px">${esc(P(o).name)}</b><br><span class="muted">${esc(P(o).company)}</span></div></div>`).join('')}
         ${timerBar()}
@@ -195,14 +195,14 @@ function render() {
         break;
       }
       if (t === 'r6res' && D.winner) { const ok = me.bet === D.winner; h = panel(`<div class="center"><img class="result-ico pop" src="/assets/big-${ok ? 'ok' : 'x'}.webp"><h2 class="display">${ok ? '¡Bien apostado! +1' : me.bet ? 'Perdiste la apuesta 🍻' : 'No apostaste 🍻'}</h2><p>Ganó <b>${esc(P(D.winner).name)}</b></p></div>`, ok ? 't-lime' : 't-red'); break; }
-      h = panel(`<div class="center"><div class="prod-emoji">${D.ch ? D.ch.emoji : '🔥'}</div><h2 class="display">¡En vivo!</h2><p>${me.bet ? `Apostaste por <b>${esc(nm(me.bet))}</b>` : 'No apostaste'}</p></div>`, 't-red');
+      h = panel(`<div class="center"><div class="prod-emoji">${D.ch ? S.duelImg(D.ch, 'height:120px') : '🔥'}</div><h2 class="display">¡En vivo!</h2><p>${me.bet ? `Apostaste por <b>${esc(nm(me.bet))}</b>` : 'No apostaste'}</p></div>`, 't-red');
       break;
     }
     case 'awvote':
-      h = panel(`<h2 class="display center">Premios de la noche 🏆</h2><p class="center">Vota por quien se lo merece</p>${timerBar()}
-        ${d.awards.map(a => `<button class="opt ${me.aw && me.aw[a.id] ? 'sel' : ''}" data-aw="${a.id}"><span style="font-size:36px">${a.emoji}</span><span>${esc(a.name)}<small>${me.aw && me.aw[a.id] ? 'Votaste por ' + esc(P(me.aw[a.id]).name) : 'Toca para votar'}</small></span>${me.aw && me.aw[a.id] ? face(me.aw[a.id]) : ''}</button>`).join('')}`, 't-violet');
+      h = panel(`<h2 class="display center">Premios de la Peda 🏆</h2><p class="center">Vota por quien se lo merece</p>${timerBar()}
+        ${d.awards.map(a => `<button class="opt ${me.aw && me.aw[a.id] ? 'sel' : ''}" data-aw="${a.id}"><span style="font-size:36px">${S.awImg(a, 'width:56px;height:56px;object-fit:contain')}</span><span>${esc(a.name)}<small>${me.aw && me.aw[a.id] ? 'Votaste por ' + esc(P(me.aw[a.id]).name) : 'Toca para votar'}</small></span>${me.aw && me.aw[a.id] ? face(me.aw[a.id]) : ''}</button>`).join('')}`, 't-violet');
       break;
-    case 'aw': h = panel(`<div class="center"><div class="prod-emoji">${d.award ? d.award.emoji : '🏆'}</div><h2 class="display">${esc(d.award ? d.award.name : '')}</h2><div class="waiting">Y el premio es para…</div></div>`, 't-violet'); break;
+    case 'aw': h = panel(`<div class="center"><div class="prod-emoji">${d.award ? S.awImg(d.award, 'height:130px') : '🏆'}</div><h2 class="display">${esc(d.award ? d.award.name : '')}</h2><div class="waiting">Y el premio es para…</div></div>`, 't-violet'); break;
     case 'raffle': {
       const ts = me.tickets || [];
       h = panel(`<div class="center"><h2 class="display">${me.won ? '¡GANASTE! 🎉' : 'La gran rifa'}</h2>
