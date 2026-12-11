@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Monoton&family=Tilt+Neon&family=Outfit:wght@400;600;800&display=swap');
+
+:root{
+  --bg:#07040f; --pink:#ff2bd6; --cyan:#22e6ff; --yellow:#ffe94d; --lime:#7dff5a; --orange:#ff8a1f; --violet:#a46bff;
+  --text:#f6f0ff; --muted:#b9a9d9; --line:rgba(185,169,217,.28); --card:rgba(20,10,38,.72);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  color:var(--text); font-family:'Outfit',system-ui,sans-serif; font-size:17px; line-height:1.45;
+  background:
+    radial-gradient(900px 520px at 0% -8%, rgba(255,43,214,.20), transparent 60%),
+    radial-gradient(800px 480px at 105% 8%, rgba(34,230,255,.17), transparent 60%),
+    radial-gradient(700px 500px at 50% 115%, rgba(164,107,255,.18), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body.has-bg{background:url(/assets/bg.webp) center/cover fixed, var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
+  background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);
+  background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent,#000 40%,#000 70%,transparent)}
+
+.neon{font-family:'Monoton',cursive;font-weight:400;color:#fff;letter-spacing:.04em;
+  text-shadow:0 0 3px #fff,0 0 9px var(--glow,var(--pink)),0 0 20px var(--glow,var(--pink)),0 0 42px var(--glow,var(--pink)),0 0 80px var(--glow,var(--pink))}
+.neon-soft{font-family:'Tilt Neon',sans-serif;color:#fff;text-shadow:0 0 6px var(--glow,var(--cyan)),0 0 16px var(--glow,var(--cyan))}
+.flicker{animation:flicker 6s infinite}
+@keyframes flicker{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.55}}
+
+.wrap{max-width:520px;margin:0 auto;padding:22px 18px 40px;position:relative}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px 18px;backdrop-filter:blur(6px);
+  box-shadow:0 0 0 1px rgba(255,255,255,.03),0 20px 50px rgba(0,0,0,.45)}
+h1,h2,h3{margin:0 0 10px}
+h2{font-family:'Tilt Neon',sans-serif;font-weight:400;font-size:26px;line-height:1.15}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+.btn{display:block;width:100%;appearance:none;cursor:pointer;font:inherit;font-family:'Tilt Neon',sans-serif;font-size:20px;
+  color:#fff;padding:15px 18px;border-radius:16px;border:2px solid var(--c,var(--cyan));background:rgba(255,255,255,.03);
+  text-shadow:0 0 8px var(--c,var(--cyan));box-shadow:0 0 12px var(--c,var(--cyan)),inset 0 0 14px color-mix(in srgb,var(--c,var(--cyan)) 35%,transparent);
+  transition:transform .08s ease,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.pink{--c:var(--pink)} .btn.yellow{--c:var(--yellow)} .btn.lime{--c:var(--lime)} .btn.violet{--c:var(--violet)}
+.btn.ghost{border-color:var(--line);box-shadow:none;text-shadow:none;color:var(--muted);font-size:17px}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.link{background:none;border:0;color:var(--cyan);font:inherit;text-decoration:underline;cursor:pointer;padding:6px}
+
+label.lbl{display:block;font-weight:600;margin:14px 0 6px}
+input.in,textarea.in{width:100%;font:inherit;color:#fff;background:rgba(255,255,255,.05);border:1.5px solid var(--line);
+  border-radius:14px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea.in{min-height:120px;resize:vertical}
+input.in:focus,textarea.in:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,230,255,.18),0 0 14px rgba(34,230,255,.35)}
+.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:15px;color:var(--muted)}
+.check input{width:22px;height:22px;accent-color:var(--pink);flex:none;margin-top:1px}
+
+.progress{height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin:0 0 18px;overflow:hidden}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));box-shadow:0 0 12px var(--pink);transition:width .35s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#160b2b;border:1.5px solid var(--pink);
+  box-shadow:0 0 18px var(--pink);padding:12px 18px;border-radius:14px;z-index:50;max-width:90vw;text-align:center}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

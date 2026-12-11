@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Fiesta 2026</title>
+<link rel="stylesheet" href="/neon.css">
+<style>
+.wrap{max-width:980px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.top h1{font-size:28px;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.stat{border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14px}
+.stat b{font-size:22px;display:block;font-family:'Tilt Neon'}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.tools .btn{font-size:16px;padding:11px}
+.list{display:grid;gap:10px}
+.p{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}
+.p img,.p .ph{width:56px;height:56px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.08)}
+.p .n{font-weight:600}
+.p .meta{font-size:13px;color:var(--muted)}
+.p .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mini{font:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,.06);border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.mini.red{border-color:#ff4d6d;color:#ff9db0}
+.ok{color:var(--lime)} .warn{color:var(--orange)}
+dialog{background:#12082a;color:var(--text);border:1.5px solid var(--pink);border-radius:18px;box-shadow:0 0 30px rgba(255,43,214,.4);max-width:620px;width:92vw;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog dt{color:var(--pink);font-weight:600;margin-top:12px}
+dialog dd{margin:3px 0 0;white-space:pre-wrap}
+textarea.out{width:100%;height:300px;font:13px/1.4 ui-monospace,monospace;background:#0b0618;color:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+input.filter{max-width:260px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 class="neon" style="--glow:var(--cyan)">ADMIN</h1><input class="in filter" id="q" placeholder="Buscar…"></div>
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+    <button class="btn pink" id="bAnec">Copiar anécdotas</button>
+    <button class="btn yellow" id="bSurvey">Copiar encuesta</button>
+    <button class="btn lime" id="bAdd">Agregar persona</button>
+    <button class="btn violet" id="bToggle">Registro…</button>
+    <button class="btn" id="bBackup">Descargar respaldo</button>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SURVEY = ['¿Qué objeto nunca puede faltar en una oficina?','¿Qué es lo primero que haces cuando llega la quincena?','¿Cuál es la excusa más utilizada para llegar tarde al trabajo?','¿Qué no puede faltar en una buena fiesta?'];
+let key = localStorage.getItem('f26-admin') || '';
+let data = { people:[], settings:{} };
+
+function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2600); }
+async function api(url, opts={}){
+  const r = await fetch(url, Object.assign({ headers:{'Content-Type':'application/json','x-admin-key':key} }, opts));
+  if (r.status === 401) { key = prompt('Código de admin') || ''; localStorage.setItem('f26-admin', key); if (!key) throw new Error('Sin acceso'); return api(url, opts); }
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(j.error || 'Error');
+  return j;
+}
+async function load(){ data = await api('/api/admin/people'); draw(); }
+
+function draw(){
+  const ps = data.people;
+  const by = {}; ps.forEach(p => by[p.company] = (by[p.company]||0) + 1);
+  $('#stats').innerHTML = `<div class="stat"><b>${ps.length}</b>registrados</div><div class="stat"><b class="ok">${ps.filter(p=>p.complete).length}</b>completos</div>`
+    + Object.entries(by).map(([c,n])=>`<div class="stat"><b>${n}</b>${esc(c)}</div>`).join('');
+  $('#bToggle').textContent = data.settings.registrationOpen ? 'Cerrar registro' : 'Abrir registro';
+  const q = $('#q').value.trim().toLowerCase();
+  $('#list').innerHTML = ps.filter(p => !q || (p.name+' '+p.nick+' '+p.company).toLowerCase().includes(q)).map(p => {
+    const miss = [];
+    if (!p.photo) miss.push('foto'); if (!p.anecdotes?.length) miss.push('anécdota'); if (!(p.survey||[]).filter(Boolean).length) miss.push('encuesta');
+    return `<div class="p">${p.photo?`<img src="${esc(p.photo)}">`:'<span class="ph"></span>'}
+      <div><div class="n">${esc(p.name)}${p.nick?` <span class="muted">“${esc(p.nick)}”</span>`:''}</div>
+      <div class="meta">${esc(p.company)} · ${p.complete?'<span class="ok">completo</span>':'<span class="warn">falta '+miss.join(', ')+'</span>'} · ${new Date(p.updatedAt).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div>
+      <div class="acts"><button class="mini" data-a="ver" data-id="${p.id}">Ver</button><button class="mini" data-a="pin" data-id="${p.id}">PIN</button><button class="mini" data-a="link" data-id="${p.id}">Link</button><button class="mini red" data-a="del" data-id="${p.id}">Borrar</button></div></div>`;
+  }).join('') || '<p class="muted">Todavía no hay registros.</p>';
+}
+
+$('#q').oninput = draw;
+$('#list').onclick = async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const p = data.people.find(x => x.id === b.dataset.id);
+  const a = b.dataset.a;
+  if (a === 'ver') return view(p);
+  if (a === 'link') { const l = location.origin + '/p/' + p.token; try{ await navigator.clipboard.writeText(l); toast('Link copiado'); }catch(err){ prompt('Link', l); } return; }
+  if (a === 'pin') {
+    const pin = prompt(`Nuevo PIN para ${p.name} (4 números)`, String(Math.floor(1000+Math.random()*9000)));
+    if (!pin) return; if (!/^\d{4}$/.test(pin)) return toast('Tienen que ser 4 números');
+    await api('/api/admin/people/'+p.id, { method:'PATCH', body:JSON.stringify({ pin }) }); toast(`PIN de ${p.name}: ${pin}`); return;
+  }
+  if (a === 'del') { if (!confirm(`¿Borrar a ${p.name}? No se puede deshacer.`)) return; await api('/api/admin/people/'+p.id, { method:'DELETE' }); load(); }
+};
+
+function view(p){
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<div style="display:flex;gap:14px;align-items:center">${p.photo?`<img src="${esc(p.photo)}" style="width:90px;height:90px;border-radius:50%;object-fit:cover">`:''}
+    <div><h2 style="margin:0">${esc(p.name)}</h2><div class="muted">${esc(p.nick||'')} · ${esc(p.company)}</div></div></div>
+    <dl><dt>Anécdotas ${p.consent?'<span class="ok small">(autorizó)</span>':'<span class="warn small">(no autorizó)</span>'}</dt>${(p.anecdotes||[]).map((a,i)=>`<dd>${i+1}) ${esc(a)}</dd>`).join('')||'<dd class="muted">—</dd>'}
+    <dt>Dato curioso</dt><dd>${esc(p.fact||'—')}</dd>
+    <dt>Encuesta</dt>${SURVEY.map((q,i)=>`<dd><span class="muted">${esc(q)}</span><br>${esc((p.survey||[])[i]||'—')}</dd>`).join('')}</dl>
+    <div class="row" style="margin-top:18px"><button class="btn ghost" id="dEdit">Editar nombre/empresa</button><button class="btn" id="dClose">Cerrar</button></div>`;
+  dlg.showModal();
+  $('#dClose').onclick = () => dlg.close();
+  $('#dEdit').onclick = async () => {
+    const name = prompt('Nombre', p.name); if (name === null) return;
+    const nick = prompt('Cómo le dicen', p.nick||''); if (nick === null) return;
+    const company = prompt('Empresa (KRITECH, Shipsei, Studio Aroma, PilloBox, MT Logistics)', p.company); if (company === null) return;
+    try { await api('/api/admin/people/'+p.id, { method:'PATCH', body:JSON.stringify({ name, nick, company }) }); dlg.close(); load(); } catch(e){ toast(e.message); }
+  };
+}
+
+function showText(title, text){
+  const dlg = $('#dlg');
+  dlg.innerHTML = `<h2>${esc(title)}</h2><textarea class="out" readonly>${esc(text)}</textarea><div class="row" style="margin-top:12px"><button class="btn pink" id="dCopy">Copiar</button><button class="btn ghost" id="dClose">Cerrar</button></div>`;
+  dlg.showModal();
+  $('#dClose').onclick = () => dlg.close();
+  $('#dCopy').onclick = async () => { try{ await navigator.clipboard.writeText(text); toast('Copiado ✅'); }catch(e){ dlg.querySelector('textarea').select(); } };
+}
+
+$('#bAnec').onclick = () => {
+  const t = data.people.filter(p => p.anecdotes?.length).map(p =>
+    `[${p.id}] ${p.name}${p.nick?` ("${p.nick}")`:''} · ${p.company}${p.consent?'':' · NO AUTORIZÓ'}\n` + p.anecdotes.map((a,i)=>`  ${i+1}) ${a}`).join('\n') + (p.fact?`\n  Dato curioso: ${p.fact}`:'')
+  ).join('\n\n');
+  showText(`Anécdotas (${data.people.filter(p=>p.anecdotes?.length).length} personas)`, t || 'Sin anécdotas todavía');
+};
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\s]/g,'').trim();
+$('#bSurvey').onclick = () => {
+  const t = SURVEY.map((q,i) => {
+    const c = {}; const label = {};
+    data.people.forEach(p => { const v = (p.survey||[])[i]; if (!v) return; const k = norm(v); c[k]=(c[k]||0)+1; label[k] = label[k] || v; });
+    const rows = Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`  ${n} · ${label[k]}`).join('\n');
+    return `${q}\n${rows || '  —'}`;
+  }).join('\n\n');
+  showText('Encuesta 40 chingones', t);
+};
+$('#bAdd').onclick = async () => {
+  const name = prompt('Nombre y apellido'); if (!name) return;
+  const company = prompt('Empresa (KRITECH, Shipsei, Studio Aroma, PilloBox, MT Logistics)', 'KRITECH'); if (!company) return;
+  const pin = String(Math.floor(1000+Math.random()*9000));
+  try { const p = await api('/api/admin/people', { method:'POST', body:JSON.stringify({ name, company, pin }) }); toast(`Agregado. PIN: ${pin}`); await load(); prompt(`Link de ${name} (PIN ${pin})`, location.origin + '/p/' + p.token); }
+  catch(e){ toast(e.message); }
+};
+$('#bToggle').onclick = async () => { data.settings = await api('/api/admin/settings', { method:'POST', body:JSON.stringify({ registrationOpen: !data.settings.registrationOpen }) }); draw(); };
+$('#bBackup').onclick = async () => {
+  const j = await api('/api/admin/backup'); const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'})); a.download = 'fiesta2026-respaldo.json'; a.click();
+};
+load().catch(e => toast(e.message));
+setInterval(() => { if (!$('#dlg').open) load().catch(()=>{}); }, 15000);
+</script>
+</body>
+</html>

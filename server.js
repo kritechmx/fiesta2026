@@ -1,0 +1,161 @@
+// Fiesta 2026 · servidor del juego
+// Datos en DATA_DIR (en Railway: un Volume montado en /data)
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = process.env.PORT || 3000;
+const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
+const ADMIN_KEY = process.env.ADMIN_KEY || 'dev';
+const PHOTOS = path.join(DATA, 'photos');
+const DB_FILE = path.join(DATA, 'db.json');
+fs.mkdirSync(PHOTOS, { recursive: true });
+
+const COMPANIES = ['KRITECH', 'Shipsei', 'Studio Aroma', 'PilloBox', 'MT Logistics'];
+
+// ---------- base de datos (JSON en disco, escritura atómica) ----------
+let db = { people: {}, settings: { registrationOpen: true } };
+try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) {}
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const tmp = DB_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(db));
+    fs.renameSync(tmp, DB_FILE);
+  }, 150);
+}
+function saveNow() { clearTimeout(saveTimer); const tmp = DB_FILE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(db)); fs.renameSync(tmp, DB_FILE); }
+process.on('SIGTERM', () => { try { saveNow(); } catch (e) {} process.exit(0); });
+
+const rid = (n = 8) => crypto.randomBytes(n).toString('base64url');
+const hashPin = (pin, salt) => crypto.createHash('sha256').update(salt + ':' + pin).digest('hex');
+const clean = (s, max) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, max);
+const cleanLong = (s, max) => String(s == null ? '' : s).trim().slice(0, max);
+
+function publicPerson(p) {
+  return { id: p.id, name: p.name, nick: p.nick, company: p.company, photo: p.photoV ? `/photos/${p.id}.jpg?v=${p.photoV}` : null };
+}
+function ownPerson(p) {
+  return Object.assign(publicPerson(p), { anecdotes: p.anecdotes, consent: p.consent, fact: p.fact, survey: p.survey, token: p.token, complete: isComplete(p) });
+}
+function isComplete(p) {
+  return !!(p.name && p.company && p.photoV && p.anecdotes && p.anecdotes.length && p.survey && p.survey.filter(Boolean).length === 4);
+}
+function byToken(t) { return t ? Object.values(db.people).find(p => p.token === t) : null; }
+
+function savePhoto(p, dataUrl) {
+  const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(dataUrl || '');
+  if (!m) return false;
+  const buf = Buffer.from(m[2], 'base64');
+  if (buf.length > 900 * 1024) return false;
+  fs.writeFileSync(path.join(PHOTOS, p.id + '.jpg'), buf);
+  p.photoV = Date.now().toString(36);
+  return true;
+}
+
+function applyFields(p, b, isNew) {
+  if (b.name !== undefined) p.name = clean(b.name, 60);
+  if (b.nick !== undefined) p.nick = clean(b.nick, 30);
+  if (b.company !== undefined && COMPANIES.includes(b.company)) p.company = b.company;
+  if (Array.isArray(b.anecdotes)) p.anecdotes = b.anecdotes.map(a => cleanLong(a, 600)).filter(a => a.length).slice(0, 2);
+  if (b.consent !== undefined) p.consent = !!b.consent;
+  if (b.fact !== undefined) p.fact = cleanLong(b.fact, 300);
+  if (Array.isArray(b.survey)) p.survey = [0, 1, 2, 3].map(i => clean(b.survey[i], 40));
+  if (b.photo) savePhoto(p, b.photo);
+  if (b.pin) { if (!/^\d{4}$/.test(b.pin)) throw new Error('PIN inválido'); p.salt = rid(6); p.pin = hashPin(b.pin, p.salt); }
+  p.updatedAt = Date.now();
+}
+
+// ---------- app ----------
+const app = express();
+app.use(express.json({ limit: '2mb' }));
+app.use('/photos', express.static(PHOTOS, { maxAge: '30d' }));
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+
+app.get('/api/config', (req, res) => res.json({ companies: COMPANIES, registrationOpen: db.settings.registrationOpen }));
+
+app.post('/api/register', (req, res) => {
+  if (!db.settings.registrationOpen) return res.status(403).json({ error: 'El registro ya cerró. Avísale a Yshai.' });
+  const b = req.body || {};
+  if (!clean(b.name, 60) || !COMPANIES.includes(b.company) || !/^\d{4}$/.test(b.pin || '')) return res.status(400).json({ error: 'Faltan datos' });
+  const p = { id: rid(5), token: rid(12), createdAt: Date.now() };
+  try { applyFields(p, b, true); } catch (e) { return res.status(400).json({ error: e.message }); }
+  db.people[p.id] = p; save();
+  res.json(ownPerson(p));
+});
+
+app.get('/api/me', (req, res) => {
+  const p = byToken(req.get('x-token'));
+  if (!p) return res.status(404).json({ error: 'No encontrado' });
+  res.json(ownPerson(p));
+});
+
+app.put('/api/me', (req, res) => {
+  const p = byToken(req.get('x-token'));
+  if (!p) return res.status(404).json({ error: 'No encontrado' });
+  try { applyFields(p, req.body || {}); } catch (e) { return res.status(400).json({ error: e.message }); }
+  save(); res.json(ownPerson(p));
+});
+
+// Recuperar sesión: elegir tu foto + PIN
+app.get('/api/people', (req, res) => {
+  res.json(Object.values(db.people).filter(p => !p.deleted).map(publicPerson).sort((a, b) => a.name.localeCompare(b.name, 'es')));
+});
+const tries = {};
+app.post('/api/recover', (req, res) => {
+  const { id, pin } = req.body || {};
+  const p = db.people[id];
+  if (!p) return res.status(404).json({ error: 'No encontrado' });
+  const t = tries[id] = (tries[id] || []).filter(x => Date.now() - x < 10 * 60e3);
+  if (t.length >= 6) return res.status(429).json({ error: 'Muchos intentos. Pídele tu PIN a Yshai.' });
+  if (!p.pin || hashPin(String(pin), p.salt) !== p.pin) { t.push(Date.now()); return res.status(401).json({ error: 'PIN incorrecto' }); }
+  tries[id] = [];
+  res.json(ownPerson(p));
+});
+
+// ---------- admin ----------
+function admin(req, res, next) {
+  if (req.get('x-admin-key') !== ADMIN_KEY) return res.status(401).json({ error: 'No autorizado' });
+  next();
+}
+app.get('/api/admin/people', admin, (req, res) => {
+  res.json({
+    settings: db.settings,
+    people: Object.values(db.people).map(p => Object.assign(ownPerson(p), { createdAt: p.createdAt, updatedAt: p.updatedAt }))
+      .sort((a, b) => b.updatedAt - a.updatedAt),
+  });
+});
+app.post('/api/admin/people', admin, (req, res) => {
+  const b = req.body || {};
+  if (!clean(b.name, 60) || !COMPANIES.includes(b.company)) return res.status(400).json({ error: 'Nombre y empresa' });
+  const p = { id: rid(5), token: rid(12), createdAt: Date.now() };
+  try { applyFields(p, b, true); } catch (e) { return res.status(400).json({ error: e.message }); }
+  db.people[p.id] = p; save(); res.json(ownPerson(p));
+});
+app.patch('/api/admin/people/:id', admin, (req, res) => {
+  const p = db.people[req.params.id];
+  if (!p) return res.status(404).json({ error: 'No encontrado' });
+  try { applyFields(p, req.body || {}); } catch (e) { return res.status(400).json({ error: e.message }); }
+  save(); res.json(ownPerson(p));
+});
+app.delete('/api/admin/people/:id', admin, (req, res) => {
+  const p = db.people[req.params.id];
+  if (!p) return res.status(404).json({ error: 'No encontrado' });
+  delete db.people[p.id];
+  try { fs.unlinkSync(path.join(PHOTOS, p.id + '.jpg')); } catch (e) {}
+  save(); res.json({ ok: true });
+});
+app.post('/api/admin/settings', admin, (req, res) => {
+  Object.assign(db.settings, req.body || {}); save(); res.json(db.settings);
+});
+app.get('/api/admin/backup', admin, (req, res) => {
+  res.setHeader('Content-Disposition', 'attachment; filename="fiesta2026-respaldo.json"');
+  res.json(db);
+});
+
+// SPA: link personal /p/<token>
+app.get('/p/:token', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+
+app.listen(PORT, () => console.log('Fiesta 2026 en puerto ' + PORT));

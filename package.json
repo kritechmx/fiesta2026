@@ -1,0 +1,25 @@
+{
+  "name": "fiesta2026",
+  "version": "1.0.0",
+  "description": "Juego de la fiesta de fin de año 2026",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kritechmx/fiesta2026.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/kritechmx/fiesta2026/issues"
+  },
+  "homepage": "https://github.com/kritechmx/fiesta2026#readme",
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
