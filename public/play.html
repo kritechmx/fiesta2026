@@ -199,13 +199,13 @@ function render() {
       break;
     }
     case 'awvote':
-      h = panel(`<h2 class="display center">Premios de la Peda 🏆</h2><p class="center">Vota por quien se lo merece</p>${timerBar()}
+      h = panel(`<img src="/assets/logo-premios.webp" alt="Premios de la Peda" style="display:block;width:88%;margin:-6px auto 6px"><p class="center">Vota por quien se lo merece</p>${timerBar()}
         ${d.awards.map(a => `<button class="opt ${me.aw && me.aw[a.id] ? 'sel' : ''}" data-aw="${a.id}"><span style="font-size:36px">${S.awImg(a, 'width:56px;height:56px;object-fit:contain')}</span><span>${esc(a.name)}<small>${me.aw && me.aw[a.id] ? 'Votaste por ' + esc(P(me.aw[a.id]).name) : 'Toca para votar'}</small></span>${me.aw && me.aw[a.id] ? face(me.aw[a.id]) : ''}</button>`).join('')}`, 't-violet');
       break;
     case 'aw': h = panel(`<div class="center"><div class="prod-emoji">${d.award ? S.awImg(d.award, 'height:130px') : '🏆'}</div><h2 class="display">${esc(d.award ? d.award.name : '')}</h2><div class="waiting">Y el premio es para…</div></div>`, 't-violet'); break;
     case 'raffle': {
       const ts = me.tickets || [];
-      h = panel(`<div class="center"><h2 class="display">${me.won ? '¡GANASTE! 🎉' : 'La gran rifa'}</h2>
+      h = panel(`<div class="center">${me.won ? '<h2 class="display">¡GANASTE! 🎉</h2>' : '<img src="/assets/logo-rifa.webp" alt="La gran rifa" style="display:block;width:80%;margin:-6px auto 6px">'}
         <p>${ts.length ? `Tienes <b>${ts.length}</b> boleto${ts.length > 1 ? 's' : ''}:` : 'Esta vez no tienes boletos'}</p>
         ${ts.map(n => `<div class="ticket ${me.won && d.drawn.some(x => x.num === n && x.pid === me.id) ? 'won' : ''}">${String(n).padStart(3, '0')}</div>`).join('')}</div>`, me.won ? 't-lime' : 't-yellow');
       if (me.won) layer.insertAdjacentHTML('beforeend', '<div class="confetti"></div>');
