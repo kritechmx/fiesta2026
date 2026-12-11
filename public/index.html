@@ -7,34 +7,40 @@
 <title>Fiesta 2026 · Registro</title>
 <link rel="stylesheet" href="/neon.css">
 <style>
-.hero{text-align:center;padding:26px 0 18px;user-select:none}
-.hero .logo-img{max-width:100%;max-height:220px;display:block;margin:0 auto 6px}
-.hero .t1{font-size:clamp(40px,13vw,64px);line-height:1;margin:0}
-.hero .t2{font-size:clamp(30px,10vw,48px);line-height:1;--glow:var(--cyan);margin:6px 0 10px}
-.hero .tag{font-family:'Tilt Neon';--glow:var(--yellow);font-size:16px}
-.date{display:inline-block;margin-top:14px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--yellow);color:var(--yellow);box-shadow:0 0 10px rgba(255,233,77,.45);font-weight:600;font-size:15px}
-.step-n{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);font-weight:800;margin-bottom:6px}
-.companies{display:grid;gap:12px;margin-top:10px}
-.companies .btn.sel{background:color-mix(in srgb,var(--c) 22%,transparent);filter:brightness(1.15)}
-.photo-ring{width:210px;height:210px;margin:8px auto 18px;border-radius:50%;border:3px solid var(--pink);box-shadow:0 0 18px var(--pink),inset 0 0 18px rgba(255,43,214,.4);
-  display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.03);font-size:72px}
-.photo-ring img{width:100%;height:100%;object-fit:cover}
-.examples{border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;color:var(--muted)}
-.examples b{color:var(--yellow);font-weight:600}
-.ex-q{color:#fff;min-height:44px;transition:opacity .3s}
-.counter{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}
-.q{margin-top:16px}
+.hero{text-align:center;padding:4px 0 0;user-select:none}
+.hero .logo{width:min(84vw,340px);display:block;margin:0 auto -6px;filter:drop-shadow(0 0 30px rgba(255,43,214,.35))}
+.date{display:inline-flex;align-items:center;gap:8px;margin:6px 0 4px;padding:6px 16px 4px;border-radius:99px;background:rgba(0,0,0,.55);
+  border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 14px rgba(255,216,61,.55),inset 0 0 10px rgba(255,216,61,.25);font-family:var(--display);letter-spacing:.06em;font-size:17px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.head img{height:58px;flex:none}
+.head h2{margin:0}
+.round-teaser{display:block;width:150px;margin:-6px auto 6px}
+.companies{display:grid;gap:12px;margin-top:8px}
+.co{position:relative;display:flex;align-items:center;justify-content:center;height:86px;border-radius:20px;cursor:pointer;
+  background:rgba(0,0,0,.5);border:2px solid rgba(176,107,255,.3);transition:transform .1s,border-color .2s,box-shadow .2s}
+.co img{max-height:56px;max-width:82%}
+.co:active{transform:scale(.97)}
+.co.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,230,255,.3),0 0 26px rgba(34,230,255,.55);background:rgba(34,230,255,.08)}
+.co.sel::after{content:"";position:absolute;right:-8px;top:-10px;width:40px;height:40px;background:url(/assets/ic-check.webp) center/contain no-repeat;animation:pop .4s}
+.photo-ring{position:relative;width:216px;height:216px;margin:6px auto 16px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  border:4px solid var(--pink);box-shadow:0 0 0 3px rgba(255,43,214,.25),0 0 30px var(--pink),inset 0 0 22px rgba(255,43,214,.5);background:rgba(0,0,0,.5)}
+.photo-ring img.face{width:100%;height:100%;object-fit:cover}
+.photo-ring img.cam{width:96px;opacity:.9}
+.examples{border:2px dashed rgba(255,216,61,.45);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-size:16px;background:rgba(0,0,0,.35)}
+.examples b{color:var(--yellow);font-family:var(--display);font-weight:400;letter-spacing:.05em}
+.ex-q{min-height:46px;transition:opacity .3s}
+.q{margin-top:14px}
 .q .lbl{margin-top:0}
 .pin{display:flex;gap:12px;justify-content:center;margin:16px 0}
-.pin input{width:58px;height:70px;text-align:center;font-size:32px;font-family:'Tilt Neon';padding:0}
-.done-face{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid var(--lime);box-shadow:0 0 22px var(--lime);display:block;margin:6px auto 14px}
-.linkbox{word-break:break-all;font-size:14px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 12px;color:var(--cyan)}
+.pin input{width:60px;height:74px;text-align:center;font-size:36px;font-family:var(--display);padding:6px 0 0}
+.done-face{width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid var(--lime);box-shadow:0 0 30px var(--lime);display:block;margin:0 auto 12px}
+.confetti{position:fixed;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:url(/assets/confeti.webp) center/contain no-repeat;pointer-events:none;z-index:20;animation:burst 3.2s ease-out both}
+@keyframes burst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1.1) rotate(8deg)}}
+.linkbox{word-break:break-all;font-size:15px;font-weight:700;background:rgba(0,0,0,.5);border:2px solid rgba(34,230,255,.5);border-radius:14px;padding:10px 12px;margin:8px 0 14px;color:var(--cyan)}
 .people{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
-.person{background:none;border:1.5px solid var(--line);border-radius:16px;padding:8px 4px;color:#fff;font:inherit;font-size:13px;cursor:pointer}
-.person img,.person .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;background:rgba(255,255,255,.08)}
-.sum{font-size:15px}
-.sum dt{color:var(--pink);font-weight:600;margin-top:10px}
-.sum dd{margin:2px 0 0}
+.person{background:rgba(0,0,0,.45);border:2px solid rgba(176,107,255,.35);border-radius:18px;padding:10px 4px 8px;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;line-height:1.15}
+.person img,.person .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;background:rgba(255,255,255,.08);border:2px solid var(--pink)}
+.center{text-align:center}
 </style>
 </head>
 <body>
@@ -82,20 +88,18 @@ async function api(url, opts={}){
 }
 
 // ---------- pantallas ----------
-function hero(){
+const LOGOS = { 'KRITECH':'kritech', 'Shipsei':'shipsei', 'Studio Aroma':'studioaroma', 'PilloBox':'pillobox', 'MT Logistics':'mtlogistics' };
+function hero(small){
   return `<div class="hero" id="hero">
-    <img class="logo-img" src="/assets/logo.webp" alt="" onerror="this.remove();document.getElementById('heroText').hidden=false" onload="document.getElementById('heroText').hidden=true">
-    <div id="heroText" hidden>
-      <div class="neon flicker t1">FIESTA</div>
-      <div class="neon t2">2026</div>
-    </div>
-    <div class="neon-soft tag">Lo que pasa en esta fiesta, se queda en esta fiesta.</div>
-    <div class="date">${EVENT_DATE}</div>
+    <img class="logo ${small?'':'float'}" src="/assets/logo.webp" alt="Fiesta 2026" style="${small?'width:132px;margin-bottom:0':''}">
+    ${small?'':`<div class="date">★ ${EVENT_DATE} ★</div>`}
   </div>`;
 }
-function bar(n){ return `<div class="progress"><i style="width:${Math.round(n/TOTAL*100)}%"></i></div><div class="step-n">Paso ${n} de ${TOTAL}</div>`; }
+function bulbs(n){ return `<div class="bulbs">${Array.from({length:TOTAL},(_,i)=>`<i class="${i+1<n?'on':i+1===n?'now':''}"></i>`).join('')}</div>`; }
+function head(icon, title, cls=''){ return `<div class="head"><img src="/assets/${icon}.webp" alt=""><h2 class="display ${cls}">${title}</h2></div>`; }
+function frame(n, inner){ return `${hero(true)}${bulbs(n)}<div class="panel">${inner}</div>`; }
 function nav(nextLabel='Siguiente', ok=true){
-  return `<div class="row" style="margin-top:20px"><button class="btn ghost" id="back">Atrás</button><button class="btn pink" id="next" ${ok?'':'disabled'}>${nextLabel}</button></div>`;
+  return `<div class="row" style="margin-top:22px"><button class="btn ghost" id="back">‹ Atrás</button><button class="btn" id="next" ${ok?'':'disabled'}>${nextLabel}</button></div>`;
 }
 function bindNav(prev, next, valid){
   $('#back').onclick = prev;
@@ -109,45 +113,45 @@ function show(html){ clearInterval(exTimer); app.innerHTML = `<div class="fade">
 
 function intro(){
   show(`${hero()}
-  <div class="card">
-    <h2>¡Prepárate para el show! 🎤</h2>
-    <p>El miércoles vamos a jugar un concurso en vivo desde el celular, con pantalla gigante, retos y premios.</p>
-    <p class="muted">Para armar las preguntas necesitamos que contestes unas cositas. Toma <b style="color:#fff">5 minutos</b>.</p>
-    <button class="btn pink" id="go">¡Va, empiezo!</button>
-    <p class="small muted" style="text-align:center;margin:14px 0 0">¿Ya te registraste en otro cel? <button class="link" id="rec">Entra con tu PIN</button></p>
+  <div class="panel center">
+    <h2 class="display" style="font-size:34px">¡Prepárate para el show!</h2>
+    <p>Este año jugamos un <b class="hl">concurso en vivo</b> desde el cel, con pantalla gigante, retos, tragos y premios 🍻</p>
+    <p class="muted">Para armar las preguntas necesitamos unas cositas de ti. Son <b style="color:#fff">5 minutos</b>.</p>
+    <button class="btn" id="go" style="margin-top:16px">¡Va, empiezo!</button>
+    <p class="small muted" style="margin:16px 0 0">¿Ya te registraste en otro cel?<br><button class="link" id="rec">Entra con tu PIN</button></p>
   </div>`);
   $('#go').onclick = s1; $('#rec').onclick = recover;
 }
 
 function s1(){
-  show(`${bar(1)}<div class="card">
-    <h2>¿Quién eres?</h2>
+  show(frame(1, `${head('ic-personas','¿Quién eres?','cy')}
     <label class="lbl">Nombre y apellido</label>
     <input class="in" id="name" autocomplete="name" maxlength="60" value="${esc(d.name)}" placeholder="Ej. Juan Pérez">
     <label class="lbl">¿Cómo te dicen? <span class="muted small">(opcional)</span></label>
-    <input class="in" id="nick" maxlength="30" value="${esc(d.nick)}" placeholder="Ej. Juanito, El Ingeniero…">
-    ${nav()}</div>`);
+    <input class="in" id="nick" maxlength="30" value="${esc(d.nick)}" placeholder="Ej. Juanito, El Inge…">
+    ${nav()}`));
   bindNav(editing?done:intro, s2, () => { d.name=$('#name').value; d.nick=$('#nick').value; return d.name.trim().length>=3; });
 }
 
 function s2(){
-  show(`${bar(2)}<div class="card">
-    <h2>¿En qué empresa trabajas?</h2>
-    <div class="companies">${companies.map(c=>`<button class="btn ${d.company===c?'sel':''}" style="--c:${COMPANY_COLORS[c]||'var(--cyan)'}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    ${nav()}</div>`);
-  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { d.company=b.dataset.c; keep(); s2(); });
+  show(frame(2, `${head('ic-corona','¿Dónde trabajas?','ye')}
+    <div class="companies">${companies.map(c=>`<button class="co ${d.company===c?'sel':''}" data-c="${esc(c)}">${LOGOS[c]?`<img src="/assets/emp-${LOGOS[c]}.webp" alt="${esc(c)}">`:esc(c)}</button>`).join('')}</div>
+    ${nav()}`));
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+    d.company=b.dataset.c; keep();
+    app.querySelectorAll('.co').forEach(x=>x.classList.toggle('sel', x===b)); app.oninput();
+  });
   bindNav(s1, s3, () => !!d.company);
 }
 
 function s3(){
   const src = d.photo || d.photoUrl;
-  show(`${bar(3)}<div class="card" style="text-align:center">
-    <h2>Tu mejor selfie 📸</h2>
-    <p class="muted small">Sale en la pantalla gigante para que te encuentren. Que se te vea bien la cara.</p>
-    <div class="photo-ring">${src?`<img src="${esc(src)}" alt="">`:'🙂'}</div>
-    <label class="btn yellow" style="margin-bottom:10px">${src?'Tomar otra':'Tomar selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>
-    <label class="link small">o elegir de la galería<input type="file" accept="image/*" id="gal" hidden></label>
-    ${nav()}</div>`);
+  show(frame(3, `<div class="center">${head('ic-camara','Tu mejor selfie')}
+    <p class="muted small">Sale en la pantalla gigante para que te encuentren. Que se te vea bien la cara 😁</p>
+    <div class="photo-ring">${src?`<img class="face pop" src="${esc(src)}" alt="">`:'<img class="cam" src="/assets/ic-camara.webp" alt="">'}</div>
+    <label class="btn yellow" style="margin-bottom:6px">${src?'Tomar otra':'Tomar selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>
+    <label class="link small">o elegir de la galería<input type="file" accept="image/*" id="gal" hidden></label></div>
+    ${nav()}`));
   const onFile = async e => {
     const f = e.target.files[0]; if (!f) return;
     try { d.photo = await squareJpeg(f, 480); keep(); s3(); } catch(err){ toast('No se pudo leer la foto, intenta con otra'); }
@@ -170,16 +174,15 @@ function squareJpeg(file, size){
 }
 
 function s4(){
-  show(`${bar(4)}<div class="card">
-    <h2>Suelta el chisme 👀</h2>
-    <p>Cuéntanos <b>1 o 2 anécdotas reales</b> tuyas: chistosas, absurdas o inesperadas. En la fiesta todos van a tener que adivinar <b>de quién son</b>.</p>
-    <div class="examples"><b>Ideas:</b><div class="ex-q" id="exq">${EXAMPLES[0]}</div></div>
+  show(frame(4, `<img class="round-teaser pop" src="/assets/logo-r1.webp" alt="Suelta el chisme">
+    <p class="center">Cuéntanos <b class="hl">1 o 2 anécdotas reales</b> tuyas: chistosas, absurdas o inesperadas. En la fiesta todos van a adivinar <b>de quién son</b> 👀</p>
+    <div class="examples"><b>Ideas</b><div class="ex-q" id="exq">${EXAMPLES[0]}</div></div>
     <label class="lbl">Anécdota 1</label>
     <textarea class="in" id="a0" maxlength="600" placeholder="Cuéntala como si se la contaras a un amigo…">${esc(d.anecdotes[0])}</textarea>
     <div id="second">${d.showSecond||d.anecdotes[1] ? `<label class="lbl">Anécdota 2 <span class="muted small">(opcional)</span></label>
       <textarea class="in" id="a1" maxlength="600">${esc(d.anecdotes[1])}</textarea>` : `<button class="link" id="add2">+ Agregar otra anécdota</button>`}</div>
     <label class="check"><input type="checkbox" id="consent" ${d.consent?'checked':''}><span>Acepto que se cuente en el juego. Mi nombre solo se revela al final de la pregunta.</span></label>
-    ${nav()}</div>`);
+    ${nav()}`));
   let i = 0; exTimer = setInterval(() => { const e=$('#exq'); if(!e) return; e.style.opacity=0; setTimeout(()=>{ i=(i+1)%EXAMPLES.length; e.textContent=EXAMPLES[i]; e.style.opacity=1; },300); }, 3500);
   const add = $('#add2'); if (add) add.onclick = () => { d.showSecond = true; d.anecdotes[0]=$('#a0').value; keep(); s4(); setTimeout(()=>$('#a1')&&$('#a1').focus(),50); };
   bindNav(s3, s5, () => { d.anecdotes[0]=$('#a0').value; if ($('#a1')) d.anecdotes[1]=$('#a1').value; d.consent=$('#consent').checked; return d.anecdotes[0].trim().length>=15 && d.consent; });
@@ -187,30 +190,27 @@ function s4(){
 }
 
 function s5(){
-  show(`${bar(5)}<div class="card">
-    <h2>Dato curioso ✨</h2>
+  show(frame(5, `${head('ic-estrella','Dato curioso','ye')}
     <p>Algo que casi nadie sabe de ti: un talento inesperado, un récord, algo raro que coleccionas…</p>
     <textarea class="in" id="fact" maxlength="300" placeholder="Ej. Sé tocar el acordeón, me sé todos los países de África…">${esc(d.fact)}</textarea>
     <p class="small muted" style="margin-top:8px">Opcional, pero le da sabor al juego.</p>
-    ${nav()}</div>`);
+    ${nav()}`));
   bindNav(s4, s6, () => { d.fact=$('#fact').value; return true; });
 }
 
 function s6(){
-  show(`${bar(6)}<div class="card">
-    <h2>Encuesta relámpago ⚡</h2>
-    <p>Contesta con lo <b>primero que se te ocurra</b>, de 1 a 3 palabras. Es anónima: es para un juego tipo <i>100 Mexicanos Dijeron</i>.</p>
+  show(frame(6, `<img class="round-teaser pop" src="/assets/logo-r3.webp" alt="Chingones dijeron">
+    <p class="center">Contesta con lo <b class="hl">primero que se te ocurra</b>, de 1 a 3 palabras. Es <b>anónimo</b>.</p>
     ${SURVEY.map((q,i)=>`<div class="q"><label class="lbl">${q}</label><input class="in" id="q${i}" maxlength="40" value="${esc(d.survey[i])}" placeholder="1 a 3 palabras"></div>`).join('')}
-    ${nav()}</div>`);
+    ${nav()}`));
   bindNav(s5, s7, () => { SURVEY.forEach((q,i)=>d.survey[i]=$('#q'+i).value); return d.survey.every(x=>x.trim().length>=2); });
 }
 
 function s7(){
-  show(`${bar(7)}<div class="card" style="text-align:center">
-    <h2>Tu PIN secreto 🔐</h2>
-    <p class="muted">${editing?'Déjalo vacío para conservar el que ya tienes.':'Inventa 4 números. Lo usarás si cambias de celular o se te borra la sesión el día de la fiesta.'}</p>
-    <div class="pin">${[0,1,2,3].map(i=>`<input class="in" inputmode="numeric" maxlength="1" id="p${i}" autocomplete="off">`).join('')}</div>
-    ${nav(editing?'Guardar cambios':'¡Terminar!')}</div>`);
+  show(frame(7, `<div class="center">${head('ic-candado','Tu PIN secreto','cy')}
+    <p class="muted">${editing?'Déjalo vacío para conservar el que ya tienes.':'Inventa 4 números. Lo usas si cambias de cel o se te borra la sesión el día de la fiesta.'}</p>
+    <div class="pin">${[0,1,2,3].map(i=>`<input class="in" inputmode="numeric" maxlength="1" id="p${i}" autocomplete="off">`).join('')}</div></div>
+    ${nav(editing?'Guardar':'¡Terminar!')}`));
   const ins = [0,1,2,3].map(i=>$('#p'+i));
   ins.forEach((el,i)=>{
     el.oninput = () => { el.value = el.value.replace(/\D/g,'').slice(-1); if (el.value && ins[i+1]) ins[i+1].focus(); app.oninput(); };
@@ -240,15 +240,15 @@ function myLink(){ return location.origin + '/p/' + me.token; }
 function done(fresh){
   if (location.pathname !== '/p/'+me.token) history.replaceState(null,'','/p/'+me.token);
   const name = me.nick || me.name.split(' ')[0];
-  show(`${hero()}<div class="card" style="text-align:center">
-    ${me.photo?`<img class="done-face" src="${esc(me.photo)}" alt="">`:''}
-    <h2>${fresh?'¡Listo':'¡Hola'}, ${esc(name)}! 🎉</h2>
-    <p>${fresh?'Ya quedaste registrado.':'Ya estás registrado.'} Nos vemos el <b>${EVENT_DATE.toLowerCase()}</b>.</p>
+  show(`${fresh?'<div class="confetti"></div>':''}${hero(true)}<div class="panel center">
+    ${me.photo?`<img class="done-face pop" src="${esc(me.photo)}" alt="">`:''}
+    <h2 class="display" style="font-size:34px">${fresh?'¡Listo':'¡Hola'}, ${esc(name)}!</h2>
+    <p>${fresh?'Ya quedaste registrado 🎉':'Ya estás registrado ✅'} Nos vemos el <b class="hl">${EVENT_DATE.toLowerCase()}</b>.</p>
     <p class="muted small">Ese día entras al juego desde <b style="color:#fff">este mismo link</b>. Guárdalo:</p>
     <div class="linkbox">${esc(myLink())}</div>
-    <div class="row"><button class="btn" id="copy">Copiar</button><a class="btn lime" id="wa" style="text-decoration:none;text-align:center" target="_blank" rel="noopener">WhatsApp</a></div>
-    <p class="small muted" style="margin:12px 0 0">Tip: mándatelo a ti mismo por WhatsApp.</p>
-    <button class="btn ghost" id="edit" style="margin-top:16px">Ver o editar mis respuestas</button>
+    <a class="btn lime" id="wa" target="_blank" rel="noopener">A mi WhatsApp</a>
+    <button class="btn cyan" id="copy" style="margin-top:10px">Copiar link</button>
+    <button class="btn ghost" id="edit" style="margin:12px auto 0">Ver o editar mis respuestas</button>
   </div>`);
   $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent('Mi link para el juego de la fiesta 🎉 ' + myLink());
   $('#copy').onclick = async () => { try{ await navigator.clipboard.writeText(myLink()); toast('Link copiado ✅'); }catch(e){ toast(myLink()); } };
@@ -263,9 +263,9 @@ function startEdit(){
 
 // ---------- recuperar con PIN ----------
 async function recover(){
-  show(`<div class="card"><h2>Entra con tu PIN</h2><p class="muted small">Busca tu nombre y toca tu foto.</p>
+  show(`${hero(true)}<div class="panel">${head('ic-candado','Entra con tu PIN','cy')}<p class="muted small">Busca tu nombre y toca tu foto.</p>
     <input class="in" id="search" placeholder="Buscar nombre…"><div class="people" id="ppl"><p class="muted">Cargando…</p></div>
-    <button class="btn ghost" id="back" style="margin-top:18px">Atrás</button></div>`);
+    <button class="btn ghost" id="back" style="margin:18px auto 0">‹ Atrás</button></div>`);
   $('#back').onclick = intro;
   let list = [];
   try { list = await api('/api/people'); } catch(e){ toast(e.message); }
@@ -278,11 +278,11 @@ async function recover(){
   $('#search').oninput = draw; draw();
 }
 function askPin(p){
-  show(`<div class="card" style="text-align:center">${p.photo?`<img class="done-face" src="${esc(p.photo)}" alt="">`:''}
-    <h2>${esc(p.name)}</h2><p class="muted">Escribe tu PIN</p>
+  show(`${hero(true)}<div class="panel center">${p.photo?`<img class="done-face" src="${esc(p.photo)}" alt="">`:''}
+    <h2 class="display cy">${esc(p.name)}</h2><p class="muted">Escribe tu PIN</p>
     <div class="pin">${[0,1,2,3].map(i=>`<input class="in" inputmode="numeric" maxlength="1" id="p${i}" autocomplete="off">`).join('')}</div>
     <p class="small muted">¿No te acuerdas? Pídele a Yshai que te lo cambie.</p>
-    <button class="btn ghost" id="back">No soy yo</button></div>`);
+    <button class="btn ghost" id="back" style="margin:0 auto">No soy yo</button></div>`);
   $('#back').onclick = recover;
   const ins = [0,1,2,3].map(i=>$('#p'+i));
   ins.forEach((el,i)=>{
@@ -312,7 +312,6 @@ function hiddenAdmin(){
 
 // ---------- arranque ----------
 (async function start(){
-  fetch('/assets/bg.webp',{method:'HEAD'}).then(r=>{ if(r.ok) document.body.classList.add('has-bg'); }).catch(()=>{});
   try { const c = await api('/api/config'); companies = c.companies; } catch(e){}
   const m = location.pathname.match(/^\/p\/([\w-]+)/);
   if (m) localStorage.setItem('f26-token', m[1]);
