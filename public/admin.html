@@ -51,6 +51,7 @@ input.filter{max-width:260px}
     <button class="btn yellow" id="bChing">N° chingones</button>
     <button class="btn lime" id="bLive">Juego en vivo…</button>
     <button class="btn" id="bContent">Contenido del juego</button>
+    <button class="btn red" id="bR3">🔴 Tableros de Chingones</button>
     <a class="btn pink" href="/control" style="text-decoration:none">Control del show</a>
     <a class="btn" href="/pantalla" target="_blank" style="text-decoration:none">Pantalla</a>
   </div>
@@ -193,7 +194,7 @@ $('#bLive').onclick = async () => {
 };
 $('#bContent').onclick = async () => {
   const c = await api('/api/admin/content');
-  const keys = [['r1','Ronda 1 · chismes (author = id de la persona, opts = 4 ids)'],['r3','Ronda 3 · tableros'],['r4','Ronda 4 · productos'],['r5','Ronda 5 · productos absurdos'],['r6','Ronda 6 · duelos'],['retos','Ruleta de retos (10)'],['guide','Guía de conversación'],['awards','Premios'],['roles','Papeles Shark Tank']];
+  const keys = [['r1','Ronda 1 · chismes (author = id de la persona, opts = 4 ids)'],['r3','Ronda 3 · tableros'],['r4','Ronda 4 · productos'],['r5','Ronda 5 · productos absurdos'],['r6','Ronda 6 · duelos'],['retos','Ruleta de retos (9)'],['guide','Guía de conversación'],['awards','Premios'],['roles','Papeles Shark Tank']];
   const dlg = $('#dlg');
   dlg.innerHTML = `<h2>Contenido del juego</h2><select class="in" id="ck">${keys.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
     <textarea class="out mt" id="cv" spellcheck="false"></textarea>
@@ -205,6 +206,40 @@ $('#bContent').onclick = async () => {
   $('#dClose').onclick = () => dlg.close();
   $('#cs').onclick = async () => { try { const v = JSON.parse($('#cv').value); const r = await api('/api/admin/content', { method:'POST', body: JSON.stringify({ [$('#ck').value]: v }) }); Object.assign(c, r); toast('Guardado ✅'); } catch(e){ toast('JSON inválido: ' + e.message); } };
   $('#cg').onclick = async () => { const k = $('#ck').value === 'r3' ? 'r3' : 'r1'; if (!confirm('¿Generar ' + k.toUpperCase() + ' automáticamente? Reemplaza lo que hay.')) return; const r = await api('/api/admin/gen/' + k, { method:'POST' }); Object.assign(c, r); load(); toast('Generado ✅'); };
+};
+// ---------- editor de tableros de "Chingones dijeron" ----------
+$('#bR3').onclick = async () => {
+  const R = await api('/api/admin/r3raw'), N = R.n;
+  const B = R.qs.map(q => ({ q: q.q, raw: q.raw, ans: (q.board || []).map(x => ({ a: x.a, n: x.n })) }));
+  let qi = 0;
+  const dlg = $('#dlg'); dlg.style.maxWidth = '860px';
+  const pts = n => Math.max(1, Math.round((+n || 0) * 100 / N));
+  const draw = () => {
+    const Q = B[qi]; Q.ans.sort((a, b) => b.n - a.n);
+    const inBoard = new Set(Q.ans.map(x => x.a.toLowerCase()));
+    dlg.innerHTML = `<h2 style="margin:0 0 6px">🔴 Tableros de Chingones dijeron</h2>
+      <p class="small muted" style="margin:0 0 10px">${N} personas contestaron la encuesta. Los puntos = % de la gente que dijo eso (la #1 vale más). Ideal: 6 a 8 respuestas por tablero.</p>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${B.map((x, i) => `<button class="mini ${i === qi ? 'red' : ''}" data-q="${i}" style="${i === qi ? 'background:#ffc400;color:#3a1a00' : ''}">Pregunta ${i + 1}</button>`).join('')}</div>
+      <h3 style="margin:12px 0 4px">${esc(Q.q)}</h3>
+      <div class="mbox" style="margin:8px 0"><b>Tablero (${Q.ans.length}/8)</b>
+        ${Q.ans.map((x, k) => `<div class="mrow"><b style="width:22px">${k + 1}</b><input class="in" data-al="${k}" value="${esc(x.a)}" style="flex:1;padding:6px 10px;font-size:15px"><input class="in" data-an="${k}" type="number" min="0" value="${x.n}" style="width:70px;padding:6px;font-size:15px" title="personas"><span style="width:62px;text-align:right;color:var(--gold);font-family:var(--display)">${pts(x.n)} pts</span><button class="mini red" data-ad="${k}">✕</button></div>`).join('') || '<p class="small muted">Vacío</p>'}
+        <div class="mrow"><input class="in" id="newA" placeholder="➕ Respuesta de relleno (ej. Engrapadora)" style="flex:1;padding:6px 10px;font-size:15px"><input class="in" id="newN" type="number" min="0" value="2" style="width:70px;padding:6px;font-size:15px"><button class="mini" id="addA">Agregar</button></div></div>
+      <div class="mbox" style="max-height:300px;overflow:auto"><b>Lo que contestó la gente</b> <span class="small muted">· “Sumar a” une respuestas que dicen lo mismo con otras palabras</span>
+        ${Q.raw.map((x, k) => `<div class="mrow"><span style="flex:1"><b>${esc(x.a)}</b> <span class="small muted">(${x.n}) ${x.vars.length > 1 ? '· ' + x.vars.map(esc).join(', ') : ''}</span></span>
+          ${inBoard.has(x.a.toLowerCase()) ? '<span class="small ok">en tablero</span>' : `<button class="mini" data-ra="${k}">➕ Tablero</button>`}
+          ${Q.ans.length ? `<select class="mini" data-rs="${k}" style="max-width:150px"><option value="">Sumar a…</option>${Q.ans.map((y, j) => `<option value="${j}">${esc(y.a)}</option>`).join('')}</select>` : ''}</div>`).join('') || '<p class="small muted">Todavía nadie contesta.</p>'}</div>
+      <div class="row" style="margin-top:12px"><button class="btn pink" id="r3save">Guardar los 4 tableros</button><button class="btn ghost" id="dClose">Cerrar</button></div>`;
+    dlg.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qi = +b.dataset.q; draw(); });
+    dlg.querySelectorAll('[data-al]').forEach(i => i.onchange = () => { Q.ans[+i.dataset.al].a = i.value.trim(); });
+    dlg.querySelectorAll('[data-an]').forEach(i => i.onchange = () => { Q.ans[+i.dataset.an].n = Math.max(0, +i.value || 0); draw(); });
+    dlg.querySelectorAll('[data-ad]').forEach(b => b.onclick = () => { Q.ans.splice(+b.dataset.ad, 1); draw(); });
+    dlg.querySelectorAll('[data-ra]').forEach(b => b.onclick = () => { const x = Q.raw[+b.dataset.ra]; if (Q.ans.length >= 8) return toast('Máximo 8 respuestas'); Q.ans.push({ a: x.a, n: x.n }); draw(); });
+    dlg.querySelectorAll('[data-rs]').forEach(sl => sl.onchange = () => { if (sl.value === '') return; const x = Q.raw[+sl.dataset.rs]; Q.ans[+sl.value].n += x.n; toast(`Sumé ${x.n} a “${Q.ans[+sl.value].a}”`); draw(); });
+    $('#addA').onclick = () => { const a = $('#newA').value.trim(); if (!a) return; if (Q.ans.length >= 8) return toast('Máximo 8 respuestas'); Q.ans.push({ a, n: Math.max(0, +$('#newN').value || 0) }); draw(); };
+    $('#dClose').onclick = () => { dlg.close(); dlg.style.maxWidth = ''; };
+    $('#r3save').onclick = async () => { const r3 = B.map(x => ({ q: x.q, answers: x.ans.filter(y => y.a).sort((a, b) => b.n - a.n).slice(0, 8) })); await api('/api/admin/content', { method:'POST', body: JSON.stringify({ r3 }) }); toast('Tableros guardados ✅'); };
+  };
+  draw(); dlg.showModal();
 };
 $('#bBackup').onclick = async () => {
   const j = await api('/api/admin/backup'); const a = document.createElement('a');

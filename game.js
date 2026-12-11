@@ -183,12 +183,20 @@ module.exports = function attachGame(io, ctx) {
     order.forEach((id, k) => teams[k % n].ids.push(id));
     return teams;
   }
+  const R3Q = ['¿Qué objeto nunca puede faltar en una oficina?', '¿Qué es lo primero que haces cuando llega la quincena?', '¿Cuál es la excusa más utilizada para llegar tarde al trabajo?', '¿Qué no puede faltar en una buena fiesta?'];
+  // respuestas crudas de la encuesta agrupadas (para el editor del admin)
+  function r3raw() {
+    return R3Q.map((q, i) => {
+      const c = {}; people().forEach(p => { if (p.bot) return; const v = (p.survey || [])[i]; if (!v) return; const k = norm(v); if (!k) return; c[k] = c[k] || { a: v.trim().charAt(0).toUpperCase() + v.trim().slice(1), n: 0, vars: [] }; c[k].n++; if (c[k].vars.length < 6 && !c[k].vars.includes(v.trim())) c[k].vars.push(v.trim()); });
+      return { q, raw: Object.values(c).sort((a, b) => b.n - a.n), board: (C().r3[i] || { answers: [] }).answers };
+    });
+  }
   function genR3() {
-    const qs = ['¿Qué objeto nunca puede faltar en una oficina?', '¿Qué es lo primero que haces cuando llega la quincena?', '¿Cuál es la excusa más utilizada para llegar tarde al trabajo?', '¿Qué no puede faltar en una buena fiesta?'];
+    const qs = R3Q;
     C().r3 = qs.map((q, i) => {
       const c = {}, label = {};
       people().forEach(p => { if (p.bot) return; const v = (p.survey || [])[i]; if (!v) return; const k = norm(v); if (!k) return; c[k] = (c[k] || 0) + 1; label[k] = label[k] || v.trim(); });
-      const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => ({ a: label[k].charAt(0).toUpperCase() + label[k].slice(1), n }));
+      const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => ({ a: label[k].charAt(0).toUpperCase() + label[k].slice(1), n }));
       return { q, answers: top };
     });
     C().r3auto = true;
@@ -215,10 +223,13 @@ module.exports = function attachGame(io, ctx) {
     return pool[Math.floor(Math.random() * pool.length)] || null;
   }
   function r3ensureReps(M) { M.reps = M.reps || {}; [M.a, M.b].forEach(k => { if (M.reps[k] == null || !isActive(M.reps[k])) M.reps[k] = r3rep(M, k); }); }
+  const r3N = () => db.settings.chingones || 45;
+  const r3val = x => x && x.n != null ? Math.max(1, Math.round(x.n * 100 / r3N())) : null;
+  function r3fit(M, n) { while (M.rev.length < n) { M.rev.push(false); M.by.push(null); } }
   function r3points(M) {
     const b = C().r3[M.board] || { answers: [] };
     const pts = { [M.a]: 0, [M.b]: 0 };
-    M.rev.forEach((r, k) => { if (r && M.by[k] != null && b.answers[k]) pts[M.by[k]] += b.answers[k].n; });
+    M.rev.forEach((r, k) => { if (r && M.by[k] != null && b.answers[k]) pts[M.by[k]] += r3val(b.answers[k]); });
     return pts;
   }
   // ------------------------------------------------------------- R4
@@ -472,9 +483,9 @@ module.exports = function attachGame(io, ctx) {
         d.teams = g.r3.teams;
         if (st.type === 'r3m') {
           const M = r3match(st.i), b = C().r3[M.board] || { q: '—', answers: [] };
-          if (g.r3.teams) r3ensureReps(M);
+          if (g.r3.teams) r3ensureReps(M); r3fit(M, b.answers.length);
           d.match = { a: M.a, b: M.b, strikes: M.strikes, control: M.control, steal: M.steal, winner: M.winner, rev: M.rev, by: M.by, pts: r3points(M), fx: M.lastFx || null, reps: M.reps || {}, buzz: M.buzz || null, qShown: !!M.qShown };
-          d.q = (M.qShown || M.control != null || secret) ? b.q : null; d.answers = b.answers.map((x, k) => (M.rev[k] || secret) ? x : { a: null, n: null });
+          d.q = (M.qShown || M.control != null || secret) ? b.q : null; d.answers = b.answers.map((x, k) => (M.rev[k] || secret) ? { a: x.a, n: r3val(x), c: secret ? x.n : undefined } : { a: null, n: null });
           d.nAns = b.answers.length; d.final = st.i === 2;
         }
         break;
@@ -672,7 +683,7 @@ module.exports = function attachGame(io, ctx) {
           case 'r2reroll': if (st.type === 'r2spot') pickSpot(st.i, true); return done();
           case 'r2repair': makePairs(); return done();
           case 'r3': {
-            if (st.type !== 'r3m') return done(); const M = r3match(st.i);
+            if (st.type !== 'r3m') return done(); const M = r3match(st.i); r3fit(M, ((C().r3[M.board] || {}).answers || []).length);
             if (a.v === 'reveal') { if (!M.rev[a.k]) { M.rev[a.k] = true; M.by[a.k] = M.steal === 'ok' ? (M.control === M.a ? M.b : M.a) : M.control; } else { M.rev[a.k] = false; M.by[a.k] = null; } M.lastFx = { t: 'ding', at: Date.now() }; }
             else if (a.v === 'strike') { M.strikes = Math.min(3, M.strikes + 1); M.lastFx = { t: 'x', at: Date.now(), n: M.strikes }; }
             else if (a.v === 'unstrike') M.strikes = Math.max(0, M.strikes - 1);
@@ -745,7 +756,7 @@ module.exports = function attachGame(io, ctx) {
   return {
     content: () => db.content,
     setContent(c) { Object.keys(c).forEach(k => { if (k in DEFAULTS) { db.content[k] = c[k]; if (k === 'r1') db.content.r1auto = false; if (k === 'r3') db.content.r3auto = false; } }); buildPlan(); save(); emit(); },
-    genR1() { genR1(); buildPlan(); emit(); }, genR3() { genR3(); emit(); },
+    genR1() { genR1(); buildPlan(); emit(); }, genR3() { genR3(); emit(); }, r3raw,
     state: () => pub(true), plan: () => plan, emit,
   };
 };

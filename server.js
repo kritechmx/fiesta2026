@@ -192,6 +192,7 @@ app.get(['/pantalla', '/play', '/control', '/elias'], (req, res) => res.sendFile
 // contenido del juego (editable desde el admin)
 app.get('/api/admin/content', admin, (req, res) => res.json(game.content()));
 app.post('/api/admin/content', admin, (req, res) => { try { game.setContent(req.body || {}); res.json(game.content()); } catch (e) { res.status(400).json({ error: e.message }); } });
+app.get('/api/admin/r3raw', admin, (req, res) => res.json({ n: db.settings.chingones || 45, qs: game.r3raw() }));
 app.post('/api/admin/gen/:what', admin, (req, res) => { if (req.params.what === 'r1') game.genR1(); else game.genR3(); res.json(game.content()); });
 
 // música de fondo y efectos propios (se suben desde el admin, viven en el volumen)
