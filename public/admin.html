@@ -42,6 +42,7 @@ input.filter{max-width:260px}
     <button class="btn lime" id="bAdd">Agregar persona</button>
     <button class="btn violet" id="bToggle">Registro…</button>
     <button class="btn" id="bBackup">Descargar respaldo</button>
+    <button class="btn yellow" id="bChing">N° chingones</button>
   </div>
   <div class="list" id="list"></div>
 </div>
@@ -146,6 +147,11 @@ $('#bAdd').onclick = async () => {
   catch(e){ toast(e.message); }
 };
 $('#bToggle').onclick = async () => { data.settings = await api('/api/admin/settings', { method:'POST', body:JSON.stringify({ registrationOpen: !data.settings.registrationOpen }) }); draw(); };
+$('#bChing').onclick = async () => {
+  const n = prompt('Número para "N chingones dijeron" (los que contestaron la encuesta: ' + data.people.filter(p=>(p.survey||[]).filter(Boolean).length===4).length + ')', data.settings.chingones || 45);
+  if (!n || !/^\d+$/.test(n)) return;
+  data.settings = await api('/api/admin/settings', { method:'POST', body:JSON.stringify({ chingones: +n }) }); toast('Listo: ' + n + ' chingones dijeron');
+};
 $('#bBackup').onclick = async () => {
   const j = await api('/api/admin/backup'); const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'})); a.download = 'fiesta2026-respaldo.json'; a.click();

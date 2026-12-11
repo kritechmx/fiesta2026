@@ -15,8 +15,9 @@ fs.mkdirSync(PHOTOS, { recursive: true });
 const COMPANIES = ['KRITECH', 'Shipsei', 'Studio Aroma', 'PilloBox', 'MT Logistics'];
 
 // ---------- base de datos (JSON en disco, escritura atómica) ----------
-let db = { people: {}, settings: { registrationOpen: true } };
+let db = { people: {}, settings: { registrationOpen: true, chingones: 45 } };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (e) {}
+if (!db.settings.chingones) db.settings.chingones = 45;
 let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
@@ -87,7 +88,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use('/photos', express.static(PHOTOS, { maxAge: '30d' }));
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
-app.get('/api/config', (req, res) => res.json({ companies: COMPANIES, registrationOpen: db.settings.registrationOpen }));
+app.get('/api/config', (req, res) => res.json({ companies: COMPANIES, registrationOpen: db.settings.registrationOpen, chingones: db.settings.chingones }));
 
 app.post('/api/register', (req, res) => {
   if (!db.settings.registrationOpen) return res.status(403).json({ error: 'El registro ya cerró. Avísale a Yshai.' });

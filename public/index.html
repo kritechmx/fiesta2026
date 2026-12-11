@@ -72,6 +72,8 @@ const $ = s => document.querySelector(s);
 const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let companies = Object.keys(COMPANY_COLORS);
+let CHING = 45;
+const chingLogo = (style='') => `<span class="ching" style="${style}"><img src="/assets/logo-r3.webp" alt="${CHING} chingones dijeron"><span class="n">${CHING}</span></span>`;
 let me = null;            // perfil guardado
 let editing = false;
 let d = loadDraft();      // borrador del formulario
@@ -123,7 +125,7 @@ function intro(){
   <div class="panel center">
     <h2 class="display" style="font-size:34px">¡Prepárate para el show!</h2>
     <p>Este año jugamos un <b class="hl">concurso en vivo</b> desde el cel, con pantalla gigante, retos, tragos y premios 🍻</p>
-    <div class="marquee"><div class="track">${[1,2,3,4,5,6,1,2,3,4,5,6].map(n=>`<img src="/assets/logo-r${n}.webp" alt="">`).join('')}</div></div>
+    <div class="marquee"><div class="track">${[1,2,3,4,5,6,1,2,3,4,5,6].map(n=>n===3?chingLogo('width:93px;flex:none'):`<img src="/assets/logo-r${n}.webp" alt="">`).join('')}</div></div>
     <p class="muted">Para armar las preguntas necesitamos unas cositas de ti. Son <b style="color:#fff">5 minutos</b>.</p>
     <button class="btn" id="go" style="margin-top:16px">¡Va, empiezo!</button>
     <p class="small muted" style="margin:16px 0 0">¿Ya te registraste en otro cel?<br><button class="link" id="rec">Entra con tu PIN</button></p>
@@ -207,7 +209,7 @@ function s5(){
 }
 
 function s6(){
-  show(frame(6, `<img class="round-teaser pop" src="/assets/logo-r3.webp" alt="Chingones dijeron">
+  show(frame(6, `<div class="pop" style="text-align:center">${chingLogo('width:150px;margin:-6px auto 6px')}</div>
     <p class="center">Contesta con lo <b class="hl">primero que se te ocurra</b>, de 1 a 3 palabras. Es <b>anónimo</b>.</p>
     ${SURVEY.map((q,i)=>`<div class="q"><label class="lbl qq">${q}</label><input class="in" id="q${i}" maxlength="40" value="${esc(d.survey[i])}" placeholder="1 a 3 palabras"></div>`).join('')}
     ${nav()}`));
@@ -332,7 +334,7 @@ function hiddenAdmin(){
 
 // ---------- arranque ----------
 (async function start(){
-  try { const c = await api('/api/config'); companies = c.companies; } catch(e){}
+  try { const c = await api('/api/config'); companies = c.companies; CHING = c.chingones || 45; } catch(e){}
   const m = location.pathname.match(/^\/p\/([\w-]+)/);
   if (m) localStorage.setItem('f26-token', m[1]);
   const sl = !m && location.pathname.match(/^\/([A-Za-z0-9]+)\/?$/);
