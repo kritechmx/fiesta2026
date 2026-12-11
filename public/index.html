@@ -41,6 +41,11 @@ label.lbl.qq{font-family:var(--body);font-weight:700;font-size:17px;letter-spaci
 .person{background:linear-gradient(180deg,#2547ff,#0c1d8c);border:3px solid rgba(255,196,0,.45);border-radius:18px;padding:10px 4px 8px;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;line-height:1.15}
 .person img,.person .ph{width:64px;height:64px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;background:rgba(255,255,255,.08);border:3px solid #fff}
 .center{text-align:center}
+.cropper{position:fixed;inset:0;z-index:80;background:rgba(3,5,30,.94);display:grid;place-items:center;padding:16px;animation:fade .25s}
+.crop-box{width:100%;max-width:380px;text-align:center}
+.crop-view{position:relative;margin:0 auto;overflow:hidden;border-radius:18px;touch-action:none;background:#000;cursor:grab;box-shadow:0 0 0 4px var(--gold),0 12px 30px rgba(0,0,0,.5)}
+.crop-view img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crop-mask{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgba(3,5,30,.55);outline:3px dashed rgba(255,255,255,.8);outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -162,12 +167,54 @@ function s3(){
     ${nav()}`));
   const onFile = async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { d.photo = await squareJpeg(f, 480); keep(); s3(); } catch(err){ toast('No se pudo leer la foto, intenta con otra'); }
+    e.target.value = '';
+    try { const out = await cropFace(f, 480); if (out) { d.photo = out; keep(); s3(); } } catch(err){ toast('No se pudo leer la foto, intenta con otra'); }
   };
   $('#cam').onchange = onFile; $('#gal').onchange = onFile;
   bindNav(s2, s4, () => !!(d.photo || d.photoUrl));
 }
 
+// ---------- recortar la selfie: cuadrada, que se vea solo la cara ----------
+function cropFace(file, size){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const W = img.naturalWidth, H = img.naturalHeight, V = Math.min(Math.round(innerWidth * .82), 330);
+      const s0 = V / Math.min(W, H); let sc = s0, x = (V - W * sc) / 2, y = (V - H * sc) / 2;
+      const el = document.createElement('div'); el.className = 'cropper';
+      el.innerHTML = `<div class="crop-box"><h2 class="display" style="margin:0 0 4px">Acomoda tu cara</h2><p class="small" style="margin:0 0 12px">Arrastra la foto y haz zoom para que tu cara quede dentro del círculo</p>
+        <div class="crop-view" style="width:${V}px;height:${V}px"><img src="${url}" draggable="false"><div class="crop-mask"></div></div>
+        <div class="row" style="gap:10px;margin:14px 0 4px"><span style="flex:0 0 auto">➖</span><input type="range" id="cz" min="1" max="4" step="0.01" value="1" style="flex:1"><span style="flex:0 0 auto">➕</span></div>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" id="cc">Cancelar</button><button class="btn lime" id="cok">¡Así!</button></div></div>`;
+      document.body.appendChild(el);
+      const view = el.querySelector('.crop-view'), im = view.querySelector('img'), zr = el.querySelector('#cz');
+      const clamp = () => { x = Math.min(0, Math.max(V - W * sc, x)); y = Math.min(0, Math.max(V - H * sc, y)); };
+      const paint = () => { clamp(); im.style.width = W * sc + 'px'; im.style.height = H * sc + 'px'; im.style.transform = `translate(${x}px,${y}px)`; };
+      const zoomAt = (ns, cx, cy) => { ns = Math.max(s0, Math.min(s0 * 4, ns)); x = cx - (cx - x) * ns / sc; y = cy - (cy - y) * ns / sc; sc = ns; zr.value = sc / s0; paint(); };
+      paint();
+      const pts = new Map(); let last = null, lastD = 0;
+      view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = null; lastD = 0; });
+      view.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const P = [...pts.values()], r = view.getBoundingClientRect();
+        if (P.length === 1) { if (last) { x += P[0].x - last.x; y += P[0].y - last.y; paint(); } last = P[0]; }
+        else { const dd = Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y), mx = (P[0].x + P[1].x) / 2 - r.left, my = (P[0].y + P[1].y) / 2 - r.top; if (lastD) zoomAt(sc * dd / lastD, mx, my); lastD = dd; last = null; }
+      });
+      const up = e => { pts.delete(e.pointerId); last = null; lastD = 0; };
+      view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+      view.addEventListener('wheel', e => { e.preventDefault(); const r = view.getBoundingClientRect(); zoomAt(sc * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+      zr.oninput = () => zoomAt(s0 * +zr.value, V / 2, V / 2);
+      const close = v => { el.remove(); URL.revokeObjectURL(url); res(v); };
+      el.querySelector('#cc').onclick = () => close(null);
+      el.querySelector('#cok').onclick = () => {
+        const c = document.createElement('canvas'); c.width = c.height = size;
+        c.getContext('2d').drawImage(img, -x / sc, -y / sc, V / sc, V / sc, 0, 0, size, size);
+        close(c.toDataURL('image/jpeg', .85));
+      };
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
 function squareJpeg(file, size){
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file); const img = new Image();
