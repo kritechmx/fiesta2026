@@ -41,6 +41,10 @@ const app = $('#app'), layer = $('#layer');
 const token = localStorage.getItem('f26-token');
 if (!token) location.replace('/');
 S.bg({ sparks: 12, fly: 4 });
+// que la pantalla del cel no se apague durante el juego
+let wake = null;
+const keepAwake = async () => { try { if ('wakeLock' in navigator && !wake && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) {} };
+document.addEventListener('click', keepAwake); document.addEventListener('visibilitychange', keepAwake); keepAwake();
 
 const THEME = { lobby:'t-pink', r1:'t-pink', r2:'t-orange', r3:'t-blue', r4:'t-yellow', r5:'t-cyan', r6:'t-red', fin:'t-violet' };
 const RULES = {

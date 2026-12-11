@@ -141,7 +141,8 @@ function adminPanel() {
   return `<div class="sec"><h3>Ir a cualquier paso</h3><select class="in" id="jump">${st.plan.map((s, k) => `<option value="${k}" ${k === st.idx ? 'selected' : ''}>${k + 1}. ${esc(RN(s.round) ? RN(s.round) + ' · ' : '')}${esc(label({ type: s.type, i: +String(s.id).split(':')[1] || 0 }))}</option>`).join('')}</select></div>
     <div class="sec"><h3>Admin</h3><div class="g3">
       <button class="sbtn" data-a='{"t":"drinks","v":1}'>🍻 +1</button><button class="sbtn" data-a='{"t":"drinks","v":-1}'>🍻 −1</button><button class="sbtn" id="regen1">Regenerar R1</button>
-      <button class="sbtn" id="regen3">Regenerar R3</button><button class="sbtn" id="rround" style="--c:var(--orange)">Reiniciar ronda…</button><button class="sbtn" id="rgame" style="--c:var(--red)">Borrar todo…</button></div>
+      <button class="sbtn" id="regen3">Regenerar R3</button><button class="sbtn" id="rround" style="--c:var(--orange)">Reiniciar ronda…</button><button class="sbtn" id="rgame" style="--c:var(--red)">Borrar juego…</button>
+      <button class="sbtn" style="--c:var(--cyan)" data-a='{"t":"bots","v":20}'>🤖 +20 bots</button><button class="sbtn" style="--c:var(--cyan)" data-a='{"t":"bots","v":0}'>🤖 Quitar bots</button></div>
       <p class="small muted mt">Registro, contenido y PINs: <a href="/admin" style="color:var(--cyan)">/admin</a> · Pantalla: <a href="/pantalla" target="_blank" style="color:var(--cyan)">/pantalla</a></p></div>
     <div class="sec"><h3>Personas (${people.length})</h3><input class="in" id="pq" placeholder="Buscar…" value="${esc(window._pq || '')}"><div class="plist mt" id="plist">${people.filter(p => !window._pq || (p.name + ' ' + (p.nick || '')).toLowerCase().includes(window._pq.toLowerCase())).map(p => `<div class="prow">${face(p.id)}<div class="nmx">${esc(p.name)}<br><span class="muted">${esc(p.company)}</span></div>
       <button class="sbtn" data-a='${esc(JSON.stringify({ t: 'score', pid: p.id, v: 1 }))}'>+1</button><button class="sbtn" data-a='${esc(JSON.stringify({ t: 'score', pid: p.id, v: -1 }))}'>−1</button>
@@ -197,7 +198,7 @@ function bind() {
   const r1 = $('#regen1'); if (r1) r1.onclick = () => confirm('¿Regenerar las preguntas de la Ronda 1 al azar con las anécdotas?') && send({ t: 'regen', v: 'r1' });
   const r3 = $('#regen3'); if (r3) r3.onclick = () => confirm('¿Regenerar los tableros de la Ronda 3 con la encuesta?') && send({ t: 'regen', v: 'r3' });
   const rr = $('#rround'); if (rr) rr.onclick = () => { const v = prompt('¿Qué ronda reinicio? (r1, r2, r3, r4, r5, r6 o fin)'); if (v) send({ t: 'resetRound', v: v.trim() }); };
-  const rg = $('#rgame'); if (rg) rg.onclick = () => { const v = prompt('Esto borra TODO el juego (puntos, rondas). Escribe BORRAR para confirmar'); if (v === 'BORRAR') send({ t: 'resetGame', confirm: 'BORRAR' }); };
+  const rg = $('#rgame'); if (rg) rg.onclick = () => { const v = prompt('Esto borra el JUEGO (puntos, rondas, tragos). Los registros se quedan. Escribe BORRAR para confirmar'); if (v === 'BORRAR') send({ t: 'resetGame', confirm: 'BORRAR' }); };
 }
 </script>
 </body>

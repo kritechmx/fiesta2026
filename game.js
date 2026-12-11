@@ -352,6 +352,55 @@ module.exports = function attachGame(io, ctx) {
   }
   setInterval(onTimeout, 250);
 
+  // si ya contestaron todos los presentes, el tiempo se recorta a 2 s
+  function hurry() {
+    const st = step(); if (!g.endsAt || g.endsAt - Date.now() < 2500) return;
+    const act = active(); if (!act.length) return;
+    let n = 0;
+    if (st.type === 'r1q') n = Object.keys(g.r1.ans[st.i] || {}).length;
+    else if (st.type === 'r4q') n = Object.keys(g.r4.ans[st.i] || {}).length;
+    else if (st.type === 'r5vote') n = Object.keys(g.r5.votes).length;
+    else if (st.type === 'r6bet') { const D = g.r6.duels[st.i]; n = D ? Object.keys(D.bets).length + D.ids.length : 0; }
+    else if (st.type === 'toma') { const t = g.tomas[st.i]; if (t && t.list.length && Object.keys(t.choice).length >= t.list.length) g.endsAt = Date.now() + 2000; return; }
+    else return;
+    if (n >= act.length) g.endsAt = Date.now() + 2000;
+  }
+
+  // ------------------------------------------------------------- bots de prueba
+  const BOTN = ['Bot Pancho', 'Bot Lupita', 'Bot Chuy', 'Bot Mari', 'Bot Toño', 'Bot Conchita', 'Bot Beto', 'Bot Rosy', 'Bot Memo', 'Bot Paty', 'Bot Lalo', 'Bot Chela', 'Bot Pepe', 'Bot Nena', 'Bot Quique', 'Bot Tere', 'Bot Neto', 'Bot Vicky', 'Bot Fito', 'Bot Lola'];
+  function addBots(n) {
+    const cos = ['KRITECH', 'Shipsei', 'Studio Aroma', 'PilloBox', 'MT Logistics'];
+    for (let k = 0; k < n; k++) {
+      const id = 'bot' + Math.random().toString(36).slice(2, 7);
+      db.people[id] = { id, token: 'bot-' + id, name: BOTN[k % BOTN.length] + (k >= BOTN.length ? ' ' + k : ''), nick: '', company: cos[k % cos.length], bot: true, createdAt: Date.now(), updatedAt: Date.now(),
+        anecdotes: ['Soy un bot de prueba y una vez me desconecté en plena fiesta.'], consent: true, survey: ['Café', 'Pagar deudas', 'Tráfico', 'Música'], slug: id };
+      g.checkin[id] = Date.now();
+    }
+    save(); if (ctx.onPeopleChange) ctx.onPeopleChange();
+  }
+  function removeBots() {
+    Object.values(db.people).forEach(p => { if (p.bot) { delete db.people[p.id]; delete g.checkin[p.id]; } });
+    save(); if (ctx.onPeopleChange) ctx.onPeopleChange();
+  }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  setInterval(() => {
+    const bots = people().filter(p => p.bot && isActive(p.id)); if (!bots.length) return;
+    const st = step(); let changed = false;
+    for (const b of bots) {
+      if (Math.random() < .5) continue; const id = b.id;
+      Object.entries(g.tomas).forEach(([k, t]) => { if (t.list.includes(id) && !t.choice[id]) { const v = pick(['trago', 'trago', 'reto', 'agua']); t.choice[id] = v; if (v === 'trago') g.drinks++; changed = true; } });
+      Object.values(g.gifts).forEach(gf => { if (gf.to === id && !gf.seen) { gf.seen = true; g.drinks++; changed = true; } });
+      if (st.type === 'r1q') { const Q = r1q(st.i); const a = g.r1.ans[st.i] = g.r1.ans[st.i] || {}; if (Q && !a[id]) { a[id] = Math.random() < .45 ? Q.author : pick(Q.opts); changed = true; } }
+      if (st.type === 'r2pair' && !g.r2.found[id]) { g.r2.found[id] = true; changed = true; }
+      if (st.type === 'r4q') { const p = C().r4[st.i]; const a = g.r4.ans[st.i] = g.r4.ans[st.i] || {}; if (p && !a[id]) { a[id] = Math.max(1, Math.round(p.price * Math.exp((Math.random() - .5) * 2.4))); changed = true; } }
+      if (st.type === 'r4rev') { const gf = g.gifts[st.i]; if (gf && gf.from === id && !gf.to) { gf.to = pick(active().filter(x => x !== id)); changed = true; } }
+      if (st.type === 'r5vote' && g.r5.teams && g.r5.votes[id] == null) { const mine = g.r5.teams.findIndex(t => t.ids.includes(id)); g.r5.votes[id] = pick(g.r5.teams.map((t, k) => k).filter(k => k !== mine)); changed = true; }
+      if (st.type === 'r6bet') { const D = g.r6.duels[st.i]; if (D && !D.ids.includes(id) && !D.bets[id]) { D.bets[id] = pick(D.ids); changed = true; } }
+      if (st.type === 'awvote') C().awards.forEach(a => { const v = g.aw.votes[a.id] = g.aw.votes[a.id] || {}; if (!v[id]) { v[id] = pick(active().filter(x => x !== id)); changed = true; } });
+    }
+    if (changed) { hurry(); save(); emit(); }
+  }, 1200);
+
   // ------------------------------------------------------------- vistas
   const pubPeople = () => people().map(publicPerson);
   function stepData(st, secret) {
@@ -523,6 +572,7 @@ module.exports = function attachGame(io, ctx) {
         case 'bet': { const D = g.r6.duels[st.i]; if (st.type === 'r6bet' && open && D && D.ids.includes(a.v) && !D.ids.includes(pid)) D.bets[pid] = a.v; break; }
         case 'aw': if (st.type === 'awvote' && C().awards.find(x => x.id === a.cat) && P(a.v) && a.v !== pid) (g.aw.votes[a.cat] = g.aw.votes[a.cat] || {})[pid] = a.v; break;
       }
+      hurry();
       save(); emit(); ok();
     });
 
@@ -591,6 +641,7 @@ module.exports = function attachGame(io, ctx) {
           case 'drinks': if (isAdmin) g.drinks = Math.max(0, g.drinks + (+a.v || 0)); return done();
           case 'resetRound': if (isAdmin) { resetRound(a.v); } return done();
           case 'resetGame': if (isAdmin && a.confirm === 'BORRAR') { fresh(); buildPlan(); } return done();
+          case 'bots': if (isAdmin) { if (a.v > 0) addBots(Math.min(+a.v, 60)); else removeBots(); } return done();
           case 'regen': if (isAdmin) { if (a.v === 'r1') genR1(); if (a.v === 'r3') genR3(); buildPlan(); } return done();
         }
       } catch (e) { console.error(e); return cb && cb({ ok: false, msg: e.message }); }
