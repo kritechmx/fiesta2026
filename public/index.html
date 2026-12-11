@@ -9,8 +9,8 @@
 <style>
 .hero{text-align:center;padding:4px 0 0;user-select:none}
 .hero .logo{width:min(84vw,340px);display:block;margin:0 auto -6px;filter:drop-shadow(0 0 30px rgba(255,43,214,.35))}
-.date{display:inline-flex;align-items:center;gap:8px;margin:6px 0 4px;padding:6px 16px 4px;border-radius:99px;background:rgba(0,0,0,.55);
-  border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 14px rgba(255,216,61,.55),inset 0 0 10px rgba(255,216,61,.25);font-family:var(--display);letter-spacing:.06em;font-size:17px}
+.date{display:inline-flex;align-items:center;gap:8px;margin:6px 0 4px;padding:7px 16px 5px;border-radius:99px;background:rgba(0,0,0,.55);
+  border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 14px rgba(255,216,61,.55),inset 0 0 10px rgba(255,216,61,.25);font-family:var(--display);letter-spacing:.03em;font-size:15px}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .head img{height:58px;flex:none}
 .head h2{margin:0}
@@ -20,19 +20,21 @@
   background:rgba(0,0,0,.5);border:2px solid rgba(176,107,255,.3);transition:transform .1s,border-color .2s,box-shadow .2s}
 .co img{max-height:56px;max-width:82%}
 .co:active{transform:scale(.97)}
-.co.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(34,230,255,.3),0 0 26px rgba(34,230,255,.55);background:rgba(34,230,255,.08)}
+.co{--bc:var(--cyan)}.co[data-c='Shipsei']{--bc:var(--lime)}.co[data-c='Studio Aroma']{--bc:#e48bff}.co[data-c='PilloBox']{--bc:var(--yellow)}.co[data-c='MT Logistics']{--bc:var(--orange)}
+.co.sel{border-color:var(--bc);box-shadow:0 0 0 2px color-mix(in srgb,var(--bc) 30%,transparent),0 0 28px color-mix(in srgb,var(--bc) 65%,transparent);background:color-mix(in srgb,var(--bc) 10%,transparent)}
 .co.sel::after{content:"";position:absolute;right:-8px;top:-10px;width:40px;height:40px;background:url(/assets/ic-check.webp) center/contain no-repeat;animation:pop .4s}
 .photo-ring{position:relative;width:216px;height:216px;margin:6px auto 16px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
   border:4px solid var(--pink);box-shadow:0 0 0 3px rgba(255,43,214,.25),0 0 30px var(--pink),inset 0 0 22px rgba(255,43,214,.5);background:rgba(0,0,0,.5)}
 .photo-ring img.face{width:100%;height:100%;object-fit:cover}
 .photo-ring img.cam{width:96px;opacity:.9}
 .examples{border:2px dashed rgba(255,216,61,.45);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-size:16px;background:rgba(0,0,0,.35)}
-.examples b{color:var(--yellow);font-family:var(--display);font-weight:400;letter-spacing:.05em}
+.examples b{color:var(--yellow);font-family:var(--display);font-weight:400;font-size:14px}
 .ex-q{min-height:46px;transition:opacity .3s}
 .q{margin-top:14px}
 .q .lbl{margin-top:0}
+label.lbl.qq{font-family:var(--body);font-weight:800;font-size:17px;letter-spacing:0;color:#fff;text-shadow:none}
 .pin{display:flex;gap:12px;justify-content:center;margin:16px 0}
-.pin input{width:60px;height:74px;text-align:center;font-size:36px;font-family:var(--display);padding:6px 0 0}
+.pin input{width:60px;height:74px;text-align:center;font-size:34px;font-family:var(--display);padding:4px 0 0;color:var(--acc)}
 .done-face{width:160px;height:160px;border-radius:50%;object-fit:cover;border:4px solid var(--lime);box-shadow:0 0 30px var(--lime);display:block;margin:0 auto 12px}
 .confetti{position:fixed;left:50%;top:40%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:url(/assets/confeti.webp) center/contain no-repeat;pointer-events:none;z-index:20;animation:burst 3.2s ease-out both}
 @keyframes burst{0%{opacity:0;transform:scale(.2) rotate(-20deg)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:scale(1.1) rotate(8deg)}}
@@ -97,9 +99,12 @@ function hero(small){
 }
 function bulbs(n){ return `<div class="bulbs">${Array.from({length:TOTAL},(_,i)=>`<i class="${i+1<n?'on':i+1===n?'now':''}"></i>`).join('')}</div>`; }
 function head(icon, title, cls=''){ return `<div class="head"><img src="/assets/${icon}.webp" alt=""><h2 class="display ${cls}">${title}</h2></div>`; }
-function frame(n, inner){ return `${hero(true)}${bulbs(n)}<div class="panel">${inner}</div>`; }
+const THEMES=['t-cyan','t-yellow','t-pink','t-orange','t-lime','t-blue','t-violet'];
+const BTN=['pink','cyan','lime','yellow','pink','yellow','cyan'];
+let step=0;
+function frame(n, inner){ step=n; return `<div class="${THEMES[n-1]}">${hero(true)}${bulbs(n)}<div class="panel">${inner}</div></div>`; }
 function nav(nextLabel='Siguiente', ok=true){
-  return `<div class="row" style="margin-top:22px"><button class="btn ghost" id="back">‹ Atrás</button><button class="btn" id="next" ${ok?'':'disabled'}>${nextLabel}</button></div>`;
+  return `<div class="row" style="margin-top:22px"><button class="btn ghost" id="back">‹ Atrás</button><button class="btn ${step?BTN[step-1]:''}" id="next" ${ok?'':'disabled'}>${nextLabel}</button></div>`;
 }
 function bindNav(prev, next, valid){
   $('#back').onclick = prev;
@@ -112,14 +117,14 @@ function bindNav(prev, next, valid){
 function show(html){ clearInterval(exTimer); app.innerHTML = `<div class="fade">${html}</div>`; window.scrollTo(0,0); hiddenAdmin(); }
 
 function intro(){
-  show(`${hero()}
+  step=0; show(`<div class="t-pink">${hero()}
   <div class="panel center">
     <h2 class="display" style="font-size:34px">¡Prepárate para el show!</h2>
     <p>Este año jugamos un <b class="hl">concurso en vivo</b> desde el cel, con pantalla gigante, retos, tragos y premios 🍻</p>
     <p class="muted">Para armar las preguntas necesitamos unas cositas de ti. Son <b style="color:#fff">5 minutos</b>.</p>
     <button class="btn" id="go" style="margin-top:16px">¡Va, empiezo!</button>
     <p class="small muted" style="margin:16px 0 0">¿Ya te registraste en otro cel?<br><button class="link" id="rec">Entra con tu PIN</button></p>
-  </div>`);
+  </div></div>`);
   $('#go').onclick = s1; $('#rec').onclick = recover;
 }
 
@@ -201,7 +206,7 @@ function s5(){
 function s6(){
   show(frame(6, `<img class="round-teaser pop" src="/assets/logo-r3.webp" alt="Chingones dijeron">
     <p class="center">Contesta con lo <b class="hl">primero que se te ocurra</b>, de 1 a 3 palabras. Es <b>anónimo</b>.</p>
-    ${SURVEY.map((q,i)=>`<div class="q"><label class="lbl">${q}</label><input class="in" id="q${i}" maxlength="40" value="${esc(d.survey[i])}" placeholder="1 a 3 palabras"></div>`).join('')}
+    ${SURVEY.map((q,i)=>`<div class="q"><label class="lbl qq">${q}</label><input class="in" id="q${i}" maxlength="40" value="${esc(d.survey[i])}" placeholder="1 a 3 palabras"></div>`).join('')}
     ${nav()}`));
   bindNav(s5, s7, () => { SURVEY.forEach((q,i)=>d.survey[i]=$('#q'+i).value); return d.survey.every(x=>x.trim().length>=2); });
 }
@@ -240,16 +245,16 @@ function myLink(){ return location.origin + '/p/' + me.token; }
 function done(fresh){
   if (location.pathname !== '/p/'+me.token) history.replaceState(null,'','/p/'+me.token);
   const name = me.nick || me.name.split(' ')[0];
-  show(`${fresh?'<div class="confetti"></div>':''}${hero(true)}<div class="panel center">
+  show(`${fresh?'<div class="confetti"></div>':''}<div class="t-lime">${hero(true)}<div class="panel center">
     ${me.photo?`<img class="done-face pop" src="${esc(me.photo)}" alt="">`:''}
     <h2 class="display" style="font-size:34px">${fresh?'¡Listo':'¡Hola'}, ${esc(name)}!</h2>
     <p>${fresh?'Ya quedaste registrado 🎉':'Ya estás registrado ✅'} Nos vemos el <b class="hl">${EVENT_DATE.toLowerCase()}</b>.</p>
     <p class="muted small">Ese día entras al juego desde <b style="color:#fff">este mismo link</b>. Guárdalo:</p>
     <div class="linkbox">${esc(myLink())}</div>
-    <a class="btn lime" id="wa" target="_blank" rel="noopener">A mi WhatsApp</a>
+    <a class="btn yellow" id="wa" target="_blank" rel="noopener">A mi WhatsApp</a>
     <button class="btn cyan" id="copy" style="margin-top:10px">Copiar link</button>
     <button class="btn ghost" id="edit" style="margin:12px auto 0">Ver o editar mis respuestas</button>
-  </div>`);
+  </div></div>`);
   $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent('Mi link para el juego de la fiesta 🎉 ' + myLink());
   $('#copy').onclick = async () => { try{ await navigator.clipboard.writeText(myLink()); toast('Link copiado ✅'); }catch(e){ toast(myLink()); } };
   $('#edit').onclick = startEdit;
