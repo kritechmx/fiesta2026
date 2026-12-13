@@ -47,6 +47,12 @@ module.exports = {
     { id: 'demostrador', name: 'El demostrador', task: 'Hace la demostración en vivo.' },
     { id: 'cliente', name: 'El cliente satisfecho', task: 'Da un testimonio exageradísimo.' },
     { id: 'cerrador', name: 'El cerrador', task: 'Dice el precio, la promoción y el eslogan.' },
+    { id: 'antes', name: 'El del "antes"', task: 'Actúa el problema exagerado ANTES de tener el producto ("¿Te ha pasado que…?").' },
+    { id: 'jingle', name: 'El del jingle', task: 'Inventa y canta (o rapea) el jingle del producto. Todo el equipo hace los coros.' },
+    { id: 'modelo', name: 'El modelo / edecán', task: 'Presume el producto con poses de infomercial mientras los demás hablan.' },
+    { id: 'efectos', name: 'Efectos especiales', task: 'Hace los sonidos con la boca: explosiones, brillos, "¡wow!", lo que pida la demo.' },
+    { id: 'operadora', name: 'La operadora', task: 'Cierra gritando "¡Llame ya! ¡Las líneas están abiertas!" con el teléfono imaginario.' },
+    { id: 'abuelita', name: 'El testimonio sorpresa', task: 'Segundo testimonio: "Yo era escéptico… hasta que lo probé".' },
   ],
 
   // Ronda 6 · duelos (4 + respaldo)

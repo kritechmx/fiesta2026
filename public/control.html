@@ -89,7 +89,7 @@ function start() {
 if (key) start();
 else { $('#go').onclick = () => { key = $('#key').value.trim(); if (key) { app.innerHTML = '<div class="waiting">Conectando…</div>'; start(); } }; }
 
-const SFXB = [['desgraciado', '🫵 ¡Que pase el desgraciado!'], ['perdiste', '😭 ¡Perdiste, perdiste!'], ['mx100', '💯 100 Mexicanos: ¡a jugar!'], ['mxtriunfo', '💯 100 Mexicanos: triunfo'], ['precio', '💲 Atínale al precio (tema)'], ['colchones', '🛏️ Se compran colchones'], ['cielito', '🇲🇽 Cielito lindo'], ['mariachi', '🎺 Mariachi'], ['aplausos', '👏 Aplausos'], ['aplauso', '👏 Aplauso corto'], ['atino', '✅ ¡Atinó!'], ['correcto', '🔔 Correcto'], ['tache', '❌ Tache'], ['incorrecto', '🚫 Chicharra'], ['trombon', '🎷 Trombón triste'], ['redoble', '🥁 Redoble'], ['ganador', '🏆 Ganador'], ['celebra', '🎉 Celebración'], ['fanfarria', '🎺 Fanfarria'], ['anuncio', '📣 Trompetas de anuncio'], ['intro', '⚡ Intro emocionante'], ['noticias', '📰 Noticiero'], ['entrada', '🚪 Entrada'], ['corneta', '📯 Corneta'], ['risas', '😂 Risas'], ['ohhh', '😮 ¡Uuuh!'], ['abucheo', '👎 Abucheo'], ['grillos', '🦗 Grillos'], ['suspenso', '😰 Suspenso'], ['revelar', '✨ Revelar'], ['boom', '💥 Boom'], ['caja', '💰 Caja'], ['campana', '🔔 Campana'], ['cuenta', '⏱ 3, 2, 1'], ['confeti', '🎊 Confeti'], ['fuegos', '🎆 Fuegos']];
+const SFXB = [['desgraciado', '🫵 ¡Que pase el desgraciado!'], ['perdiste', '😭 ¡Perdiste, perdiste!'], ['mx100', '💯 100 Mexicanos: ¡a jugar!'], ['mxtriunfo', '💯 100 Mexicanos: triunfo'], ['precio', '💲 Atínale al precio (tema)'], ['colchones', '🛏️ Se compran colchones'], ['perturbador', '😳 Vaya dato perturbador'], ['cielito', '🇲🇽 Cielito lindo'], ['mariachi', '🎺 Mariachi'], ['aplausos', '👏 Aplausos'], ['aplauso', '👏 Aplauso corto'], ['atino', '✅ ¡Atinó!'], ['correcto', '🔔 Correcto'], ['tache', '❌ Tache'], ['incorrecto', '🚫 Chicharra'], ['trombon', '🎷 Trombón triste'], ['redoble', '🥁 Redoble'], ['ganador', '🏆 Ganador'], ['celebra', '🎉 Celebración'], ['fanfarria', '🎺 Fanfarria'], ['anuncio', '📣 Trompetas de anuncio'], ['intro', '⚡ Intro emocionante'], ['noticias', '📰 Noticiero'], ['entrada', '🚪 Entrada'], ['corneta', '📯 Corneta'], ['risas', '😂 Risas'], ['ohhh', '😮 ¡Uuuh!'], ['abucheo', '👎 Abucheo'], ['grillos', '🦗 Grillos'], ['suspenso', '😰 Suspenso'], ['revelar', '✨ Revelar'], ['boom', '💥 Boom'], ['caja', '💰 Caja'], ['campana', '🔔 Campana'], ['cuenta', '⏱ 3, 2, 1'], ['confeti', '🎊 Confeti'], ['fuegos', '🎆 Fuegos']];
 const RLAB = { fondo: 'fondo', suspenso: 'suspenso', tema: 'tema', r1: 'jingle R1', r2: 'jingle R2', r3: 'jingle R3', r4: 'jingle R4', r5: 'jingle R5', r6: 'jingle R6' };
 function jingleBtn(r, big) {
   const m = st.media || {}, has = (m.music || []).some(f => (m.roles || {})[f] === r);
@@ -114,7 +114,7 @@ function soundPanel() {
 }
 const RN = r => st.rounds[r] ? `R${st.rounds[r].n} · ${st.rounds[r].name}` : r === 'fin' ? 'Cierre' : '';
 function label(s) {
-  const L = { lobby: 'Bienvenida / lobby', title: 'Presentación de la ronda', r1q: 'Pregunta', r1res: 'Resultados de la votación', r1rev: 'Revelar quién fue', toma: '¡A tomar!', retos: 'Ruleta de retos', rank: 'Ranking',
+  const L = { lobby: 'Bienvenida / lobby', title: 'Presentación de la ronda', r1read: '📖 Leer el chisme', r1q: '🗳️ Votación', r1res: 'Resultados de la votación', r1rev: 'Revelar quién fue', toma: '¡A tomar!', retos: 'Ruleta de retos', rank: 'Ranking',
     r2pair: 'Encontrar pareja', r2talk: 'Plática (5 min)', r2spot: 'Pareja al frente', r3teams: 'Formar equipos', r3m: 'Enfrentamiento', r4q: 'Producto', r4rev: 'Precio real', r5teams: 'Equipos y productos', r5prep: 'Preparación (5 min)', r5pitch: 'Pitch del equipo', r5vote: 'Votación', r5res: 'Resultados',
     dato: '💡 Datos curiosos', pedos: '🥴 Los más pedos', r6pick: 'Elegir competidores', r6bet: 'Apuestas', r6play: '¡Duelo!', r6res: 'Ganador del duelo', awvote: 'Votación de premios', aw: 'Premio', podio: 'Podio final', raffle: 'Rifa', end: 'Fin' };
   let n = L[s.type] || s.type;
@@ -135,6 +135,7 @@ function script() {
       r4: '<b>¡Atínale al precio!</b> Les enseño un producto y escriben en su cel cuánto creen que cuesta. El que más se acerque, gana.',
       r5: '<b>Shark Tank: el vendedor de humo.</b> Cada equipo tiene que vender un producto absurdo. 5 minutos para preparar, 2 para vender.',
       r6: '<b>¿A que no puedes?</b> Duelos en vivo. Los demás apuestan desde su cel quién gana. Si fallan… toman.' })[r];
+    case 'r1read': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lee el chisme en voz alta (sin prisa, no hay tiempo corriendo): <b>“${esc(d.text)}”</b><br><span class="muted small">Es de: ${esc(P(d.author).name)} · cuando terminen de leer, abre la votación.</span>`;
     case 'r1q': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lean el chisme en la pantalla. ¿De quién será? <b>Tienen 20 segundos.</b><br><span class="muted small">Respuesta: ${esc(P(d.author).name)}</span>`;
     case 'r1res': return 'Así votaron… ¿quién creen que sea? 🤔';
     case 'dato': return d.missing || !d.items.length ? 'No hay datos curiosos. Sigan.' : `Lee en voz alta: “${esc(d.items[d.items.length - 1].text)}” — es de <b>${esc(P(d.items[d.items.length - 1].id).name)}</b> (que levante la mano 🙋). Dato ${d.items.length} de ${d.n}.`;
@@ -190,6 +191,7 @@ function nextbar() {
     else { hint = allRev ? '¡Listo! Pasen a lo que sigue' : '¿Enseñamos las que nadie dijo?'; acts = allRev ? [NEXT()] : [A('👀 Revelar las que faltaron', { t: 'r3', v: 'revealAll' }, 'cyan'), NEXT()]; }
   }
   else if (t === 'r6play' && d.duel && !d.duel.winner) { hint = '¿Quién ganó el duelo?'; acts = d.duel.ids.map(id => `<button class="btn yellow" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>${esc(nm(id))}</button>`); skip = true; }
+  else if (t === 'r1read') { hint = 'Cuando terminen de leerlo…'; acts = [NEXT('🗳️ Abrir votación ›')]; }
   else if (t === 'raffle') { hint = d.drawn.length ? `${d.drawn.length} boleto(s) sacados` : ''; acts = [A('🎟️ Sacar boleto', { t: 'draw' }, 'yellow')]; skip = true; }
   else acts = [NEXT()];
   const n = Math.min(acts.length, 2);
@@ -285,7 +287,7 @@ function ctx() {
       return `<div class="ansrow">${face(x.id, 'mini-face')}<span style="flex:1"><b>${k + 1}°</b> ${esc(P(x.id).name)} <span class="muted small">🥃 ${x.n}</span></span>${sb('🥴 Sí', 'si', 'var(--lime)')}${sb('😇 Se hace', 'no', 'var(--cyan)')}</div>`; }).join('')}` : '';
     case 'r6pick': case 'r6bet': return d.duel ? `<h3>¿Alguien no puede o no está? Cámbialo</h3>${d.duel.ids.map(id => `<div class="ansrow">${face(id, 'mini-face')}<span style="flex:1">${esc(P(id).name)}</span><button class="sbtn" style="--c:var(--orange);flex:0 0 auto;padding:10px 14px" data-a='${esc(JSON.stringify({ t: 'r6swap', pid: id }))}'>🔄 Cambiar</button></div>`).join('')}<div class="mt">${b('🔀 Cambiar a los 4', { t: 'r6reroll' }, 'var(--cyan)')}</div>` : '';
     case 'r6play': case 'r6res': return d.duel ? `<h3>¿Quién ganó?</h3><div class="g2">${d.duel.ids.map(id => `<button class="sbtn ${d.duel.winner === id ? 'on' : ''}" style="--c:var(--lime);display:flex;align-items:center;gap:8px" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>${face(id, 'mini-face')}${esc(nm(id))}</button>`).join('')}</div>` : '';
-    case 'raffle': return `<input class="in" id="prize" placeholder="Premio (opcional)" value="${esc(prize)}"><div class="g2 mt">${b('🎟️ Sacar boleto', { t: 'draw' }, 'var(--yellow)')}${ADM() ? b('↩️ Deshacer último', { t: 'undraw' }, 'var(--red)') : ''}</div>
+    case 'raffle': return `<input class="in" id="prize" placeholder="¿Qué se rifa? (sale en la pantalla)" value="${esc(prize)}"><div class="g2 mt">${b('🎟️ Sacar boleto', { t: 'draw' }, 'var(--yellow)')}${ADM() ? b('↩️ Deshacer último', { t: 'undraw' }, 'var(--red)') : ''}</div>
       <div class="mt small">${d.drawn.map(x => `#${String(x.num).padStart(3, '0')} · ${esc(P(x.pid).name)}${x.prize ? ' · ' + esc(x.prize) : ''}`).join('<br>')}</div>`;
   }
   return '';
@@ -302,14 +304,14 @@ function adminPanel() {
       <p class="small muted mt">Registro, contenido y PINs: <a href="/admin" style="color:var(--cyan)">/admin</a> · Pantalla: <a href="/pantalla" target="_blank" style="color:var(--cyan)">/pantalla</a></p></div>
     <div class="sec"><h3>Personas (${people.length})</h3><input class="in" id="pq" placeholder="Buscar…" value="${esc(window._pq || '')}"><div class="plist mt" id="plist">${people.filter(p => !window._pq || (p.name + ' ' + (p.nick || '')).toLowerCase().includes(window._pq.toLowerCase())).map(p => `<div class="prow">${face(p.id)}<div class="nmx">${esc(p.name)}<br><span class="muted">${esc(p.company)}</span></div>
       <button class="sbtn" data-a='${esc(JSON.stringify({ t: 'score', pid: p.id, v: 1 }))}'>+1,000</button><button class="sbtn" data-a='${esc(JSON.stringify({ t: 'score', pid: p.id, v: -1 }))}'>−1,000</button>
-      <button class="sbtn" style="--c:var(--red)" data-a='${esc(JSON.stringify({ t: 'gone', pid: p.id, v: true }))}'>Se fue</button><button class="sbtn" style="--c:var(--lime)" data-a='${esc(JSON.stringify({ t: 'gone', pid: p.id, v: false }))}'>Está</button></div>`).join('')}</div></div>`;
+      ${(st.gone || []).includes(p.id) ? `<button class="sbtn" style="--c:var(--lime)" data-a='${esc(JSON.stringify({ t: 'gone', pid: p.id, v: false }))}'>🔴 Se fue · regresar</button>` : `<button class="sbtn" style="--c:var(--red)" data-a='${esc(JSON.stringify({ t: 'gone', pid: p.id, v: true }))}'>🟢 Está · marcar que se fue</button>`}</div>`).join('')}</div></div>`;
 }
 
 function render() {
   if (!st || !role) return;
   const t = st.step.type, left = S.left(st.endsAt);
   const d = st.d;
-  const k = JSON.stringify([st.idx, st.paused, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media, d.phase, d.choice && Object.keys(d.choice).length, d.spin && d.spin.at, d.items && d.items.length, d.v && JSON.stringify(d.v)]);
+  const k = JSON.stringify([st.idx, st.paused, st.gone, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media, d.phase, d.choice && Object.keys(d.choice).length, d.spin && d.spin.at, d.items && d.items.length, d.v && JSON.stringify(d.v)]);
   if (k === lastKey) return tick(); lastKey = k;
   const focus = document.activeElement && document.activeElement.id;
   app.innerHTML = `
@@ -349,8 +351,8 @@ function bind() {
   app.querySelectorAll('.js-next').forEach(b => b.onclick = () => send({ t: 'next' }));
   const hb = $('#howbtn'); if (hb) hb.onclick = () => howto(st.step.round || 'r1');
   $('#prev').onclick = () => send({ t: 'prev' });
-  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = JSON.parse(b.dataset.a); if (a.t === 'draw') a.prize = ($('#prize') || {}).value || ''; send(a); });
-  const pz = $('#prize'); if (pz) pz.oninput = () => prize = pz.value;
+  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = JSON.parse(b.dataset.a); if (a.t === 'draw') { a.prize = ($('#prize') || {}).value || ''; prize = ''; const e = $('#prize'); if (e) e.value = ''; } send(a); });
+  const pz = $('#prize'); if (pz) pz.oninput = () => { prize = pz.value; clearTimeout(window._pzT); window._pzT = setTimeout(() => send({ t: 'prizeNext', v: prize }), 350); };
   const mt = $('#mtrack'); if (mt) mt.onchange = () => mt.value !== '' && send({ t: 'music', v: 'track', i: +mt.value });
   const mv = $('#mvol'); if (mv) mv.onchange = () => send({ t: 'music', v: 'vol', vol: mv.value / 100 });
   app.querySelectorAll('.repsel').forEach(sel => sel.onchange = () => sel.value && send({ t: 'r3', v: 'rep', team: +sel.dataset.team, pid: sel.value }));

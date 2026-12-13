@@ -29,6 +29,7 @@ module.exports = function attachGame(io, ctx) {
   if ((db.content.awards || []).some(x => x.id === 'dupla' || x.id === 'impro')) db.content.awards = JSON.parse(JSON.stringify(DEFAULTS.awards));
   // productos de Atínale: nombres/precios finales (v3) — solo si el contenido es el de fábrica
   if ((db.content._v || 0) < 3) { const D = {}; DEFAULTS.r4.forEach(p => D[p.id] = p); (db.content.r4 || []).forEach(p => { if (D[p.id]) Object.assign(p, { name: D[p.id].name, desc: D[p.id].desc, price: D[p.id].price }); }); db.content._v = 3; }
+  if ((db.content._v || 0) < 4) { if ((db.content.roles || []).length <= 5) db.content.roles = DEFAULTS.roles; db.content._v = 4; }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;
@@ -70,7 +71,7 @@ module.exports = function attachGame(io, ctx) {
     const nq = Math.max(C().r1.length, 6);
     add('title', 'r1', 1);
     for (let i = 0; i < nq; i++) {
-      add('r1q', 'r1', i); add('r1res', 'r1', i); add('r1rev', 'r1', i);
+      add('r1read', 'r1', i); add('r1q', 'r1', i); add('r1res', 'r1', i); add('r1rev', 'r1', i);
       if (i === 2) add('toma', 'r1', 'r1a', { from: 0, to: 2 });
     }
     add('toma', 'r1', 'r1b', { from: 3, to: nq - 1 });
@@ -173,7 +174,7 @@ module.exports = function attachGame(io, ctx) {
     const smallest = (list, co) => { let best = -1, bs = 1e9; list.forEach((t, k) => { const n = t.ids.filter(isActive).length + (co && t.ids.some(id => P(id) && P(id).company === co) ? .5 : 0); if (n < bs) { bs = n; best = k; } }); return best; };
     if (g.r2.pairs && g.r2.pairs.length && pairOf(pid) < 0) { const k = smallest(g.r2.pairs, P(pid).company); if (k >= 0) { g.r2.pairs[k].ids.push(pid); ch = true; } }
     if (g.r3.teams && !g.r3.teams.some(t => t.ids.includes(pid))) { const k = smallest(g.r3.teams); if (k >= 0) { g.r3.teams[k].ids.push(pid); ch = true; } }
-    if (g.r5.teams && !g.r5.teams.some(t => t.ids.includes(pid))) { const k = smallest(g.r5.teams); if (k >= 0) { const t = g.r5.teams[k]; t.ids.push(pid); t.roles = t.roles || {}; t.roles[pid] = 'porra'; ch = true; } }
+    if (g.r5.teams && !g.r5.teams.some(t => t.ids.includes(pid))) { const k = smallest(g.r5.teams); if (k >= 0) { const t = g.r5.teams[k]; t.ids.push(pid); t.roles = t.roles || {}; const used = new Set(Object.values(t.roles)); const free = (C().roles || []).find(r => !used.has(r.id)); t.roles[pid] = free ? free.id : 'porra'; ch = true; } }
     return ch;
   }
   function pairOf(pid) { return (g.r2.pairs || []).findIndex(p => p.ids.includes(pid)); }
@@ -499,7 +500,7 @@ module.exports = function attachGame(io, ctx) {
       case 'lobby': d.ids = active(); break;
       case 'dato': { const D = g.datos[st.i]; if (!D) { d.missing = true; break; } d.items = D.ids.slice(0, D.show).map(id => ({ id, text: String((P(id) || {}).fact || '').trim() })); d.n = D.ids.length; break; }
       case 'pedos': { d.top = pedosTop(); d.v = (g.pedos || {}).v || {}; break; }
-      case 'r1q': case 'r1res': case 'r1rev': {
+      case 'r1read': case 'r1q': case 'r1res': case 'r1rev': {
         const Q = r1q(st.i); if (!Q) { d.missing = true; break; }
         d.text = Q.text; d.opts = Q.opts; d.n = C().r1.length;
         const ans = g.r1.ans[st.i] || {};
@@ -561,7 +562,7 @@ module.exports = function attachGame(io, ctx) {
         } else { d.voted = Object.keys(Object.values(g.aw.votes).reduce((o, v) => Object.assign(o, v), {})).length; d.total = active().length; }
         break;
       }
-      case 'raffle': d.drawn = g.raffle.drawn; d.spin = g.raffle.spin; d.total = g.raffle.total || 0; break;
+      case 'raffle': d.drawn = g.raffle.drawn; d.spin = g.raffle.spin; d.total = g.raffle.total || 0; d.next = g.raffle.next || ''; break;
     }
     return d;
   }
@@ -573,6 +574,7 @@ module.exports = function attachGame(io, ctx) {
       endsAt: g.endsAt, timerSecs: g.timerSecs, paused: g.paused, overlay: g.overlay, drinks: g.drinks,
       fx, music: db.settings.music, media: db.settings.media,
       active: active().length, online: onlineCount(), chingones: db.settings.chingones || 45,
+      gone: secret ? Object.keys(g.gone).filter(k => g.gone[k]) : undefined,
       d: stepData(st, secret),
     };
   }
@@ -780,7 +782,7 @@ module.exports = function attachGame(io, ctx) {
             return done();
           }
           case 'r5reteams': g.r5.teams = null; g.r5.votes = {}; g.r5.done = false; enter({ type: 'r5teams' }); return done();
-          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; setTimer(0); fx = { n: 'ganador', at: Date.now(), then: 'perdiste' }; } return done(); }
+          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; setTimer(0); fx = { n: 'ganador', at: Date.now() }; } return done(); }
           case 'pedo': { if (st.type === 'pedos' && P(a.id)) { g.pedos = g.pedos || { v: {} }; if (g.pedos.v[a.id] === a.v) delete g.pedos.v[a.id]; else { g.pedos.v[a.id] = a.v; fx = { n: a.v === 'si' ? 'ganador' : 'trombon', at: Date.now() }; } } return done(); }
           case 'r6swap': {
             const D = g.r6.duels[st.i]; if (!['r6pick', 'r6bet'].includes(st.type) || !D || !D.ids.includes(a.pid)) return done();
@@ -799,9 +801,10 @@ module.exports = function attachGame(io, ctx) {
             if (!pool.length) return done({ ok: false, msg: 'Ya no hay boletos' });
             const w = pool[Math.floor(Math.random() * pool.length)];
             g.raffle.spin = { num: w.n, pid: w.id, at: Date.now() };
-            g.raffle.drawn.push({ num: w.n, pid: w.id, at: Date.now(), prize: a.prize || '' });
+            g.raffle.drawn.push({ num: w.n, pid: w.id, at: Date.now(), prize: String(a.prize || g.raffle.next || '').slice(0, 80) }); g.raffle.next = '';
             return done();
           }
+          case 'prizeNext': if (st.type === 'raffle') g.raffle.next = String(a.v || '').slice(0, 80); return done();
           case 'undraw': if (isAdmin) { g.raffle.drawn.pop(); g.raffle.spin = null; } return done();
           // ------- solo admin
           case 'score': if (isAdmin && P(a.pid)) award(a.round || 'admin', a.pid, +a.v || 0); return done();

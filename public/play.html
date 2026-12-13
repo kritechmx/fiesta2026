@@ -110,6 +110,7 @@ function render() {
       h = panel(k >= 0 ? `<div class="center"><div style="font-size:90px">🥴</div><h2 class="display">¡Eres el #${k + 1} más pedo!</h2><p>${d.top[k].n} shots… <b>pasa al frente</b> 🫵</p></div>` : '<div class="center"><div style="font-size:70px">🥴</div><h2 class="display">Los más pedos de la noche</h2><p>Mira la pantalla 👀</p></div>', k >= 0 ? 't-red' : 't-cyan');
       break;
     }
+    case 'r1read': h = panel(d.missing ? '<p class="center">Pregunta en preparación…</p>' : `<h2 class="display center" style="font-size:26px">👂 Escucha el chisme <span class="muted small">${st.step.i + 1}/${d.n}</span></h2><p class="center" style="font-size:19px;font-weight:700">“${esc(d.text)}”</p><div class="waiting">En un momento votas de quién es 🤔</div>`); break;
     case 'r1q': {
       if (d.missing) { h = panel(`<p class="center">Pregunta en preparación…</p>`); break; }
       h = panel(`<h2 class="display center" style="font-size:26px">¿De quién es el chisme? <span class="muted small">${st.step.i + 1}/${d.n}</span></h2>

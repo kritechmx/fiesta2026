@@ -182,6 +182,7 @@ body.idle{cursor:none}
 @keyframes stampin{from{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
 .r3flag{margin-top:18px;font-family:var(--display);font-size:56px;padding:10px 40px;border-radius:24px;border:5px solid var(--gold);animation:slam .6s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 0 5px rgba(5,7,46,.9)}
 .r3flag.steal{background:linear-gradient(180deg,#ff5a6a,#c40020);text-shadow:0 5px 0 #70000f}.r3flag.win{background:linear-gradient(180deg,#ffe56b,#ffb800 55%,#ff8a00);color:#fff;text-shadow:0 5px 0 #9a4a00}
+.prizebox{font-family:var(--display);font-size:64px;padding:14px 44px;border-radius:28px;background:linear-gradient(180deg,rgba(20,40,190,.96),rgba(8,16,100,.96));border:6px solid var(--gold);box-shadow:0 0 0 6px rgba(5,7,46,.9),0 18px 34px rgba(0,0,0,.5)}.prizebox b{color:#ffd21f}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -256,7 +257,7 @@ function keyOf() {
   if (t.startsWith('r5')) k += JSON.stringify(d.res || '') + (d.teams ? 1 : 0);
   if (t.startsWith('r6')) k += JSON.stringify(d.duel || '');
   if (t === 'r6bet' || t === 'r6play' || t === 'r6res') k += '';
-  if (t === 'raffle') k += JSON.stringify(d.spin) + d.drawn.length;
+  if (t === 'raffle') k += JSON.stringify(d.spin) + d.drawn.length + '|' + d.next;
   return k;
 }
 
@@ -306,6 +307,12 @@ function render() {
             <div class="pblk" style="height:${H[k] - 250}px"><b>${k + 1}°</b><span>🥃 ${x.n} shot${x.n === 1 ? '' : 's'}</span></div></div>`; }).join('')}</div>`
         : '<div class="t-title neontxt">Nadie tomó… ¿qué pasó? 🤨</div>'}`;
       if (Object.values(d.v).includes('si')) ex = '<div class="confetti" data-k="small"></div>';
+      break;
+    }
+    case 'r1read': {
+      if (d.missing) { h = `<div class="t-title neontxt">Pregunta en preparación</div>`; break; }
+      const fs = d.text.length > 420 ? 40 : d.text.length > 280 ? 48 : d.text.length > 160 ? 56 : 66;
+      h = `<div class="box chisme enter" style="font-size:${fs}px;width:1500px;max-width:none"><div class="q">👂 Escuchen el chisme · ${st.step.i + 1}/${d.n}</div>“${esc(d.text)}”</div>`;
       break;
     }
     case 'r1q': case 'r1res': case 'r1rev': {
@@ -464,10 +471,11 @@ function render() {
     case 'raffle': {
       const sp = d.spin, done = sp && S.now() - sp.at > 4200;
       const wins = d.drawn.filter(x => !sp || x.num !== sp.num || done);
+      const spPrize = sp ? ((d.drawn.find(x => x.num === sp.num) || {}).prize || '') : '';
       h = `<img src="/assets/logo-rifa.webp" style="height:260px;margin-top:-50px" onerror="this.outerHTML='<div class=&quot;t-title neontxt t-yellow&quot;>🎟️ La gran rifa</div>'">
-        ${sp ? (done ? `<div class="pop center"><span class="bwrap"><span class="burst" style="--bs:1000px"></span><div class="ticket" style="width:640px;font-size:110px">${String(sp.num).padStart(3, '0')}</div></span>${F(sp.pid, 'f220')}<div class="t-title neontxt t-lime" style="margin-top:10px">¡${esc(P(sp.pid).name)}!</div></div>` : `<div class="roll" id="roll">000</div><div class="sub">Sacando boleto…</div>`)
-          : `<div class="sub">${d.total} boletos en la tómbola · revisa tus números en el cel</div><img src="/assets/ic-boleto.webp" style="height:260px" class="float mt">`}
-        ${wins.length ? `<div class="grid-faces mt" style="gap:14px">${wins.slice(-8).map(x => `<div class="chip" style="width:120px;font-size:20px">${F(x.pid, 'f80')}${String(x.num).padStart(3, '0')}</div>`).join('')}</div>` : ''}`;
+        ${sp ? (done ? `<div class="pop center"><span class="bwrap"><span class="burst" style="--bs:1000px"></span><div class="ticket" style="width:640px;font-size:110px">${String(sp.num).padStart(3, '0')}</div></span>${F(sp.pid, 'f220')}<div class="t-title neontxt t-lime" style="margin-top:10px">¡${esc(P(sp.pid).name)}!</div>${spPrize ? `<div class="prizebox" style="margin-top:14px">🎁 Se lleva: <b>${esc(spPrize)}</b></div>` : ''}</div>` : `${spPrize ? `<div class="prizebox" style="margin-bottom:20px">🎁 Se rifa: <b>${esc(spPrize)}</b></div>` : ''}<div class="roll" id="roll">000</div><div class="sub">Sacando boleto…</div>`)
+          : `${d.next ? `<div class="prizebox pop">🎁 Se rifa: <b>${esc(d.next)}</b></div>` : `<div class="sub">${d.total} boletos en la tómbola · revisa tus números en el cel</div>`}<img src="/assets/ic-boleto.webp" style="height:${d.next ? 200 : 260}px" class="float mt">`}
+        ${wins.length ? `<div class="grid-faces mt" style="gap:14px">${wins.slice(-8).map(x => `<div class="chip" style="width:150px;font-size:20px">${F(x.pid, 'f80')}${String(x.num).padStart(3, '0')}${x.prize ? `<small style="display:block;font-size:15px;color:#ffd21f;line-height:1.1">${esc(x.prize)}</small>` : ''}</div>`).join('')}</div>` : ''}`;
       if (sp && !done) { rollNums(); setTimeout(() => { lastKey = ''; render(); S.sfx('celebra'); extra.innerHTML = '<div class="confetti"></div>'; }, Math.max(0, 4200 - (S.now() - sp.at))); }
       break;
     }
@@ -485,7 +493,7 @@ function live() {
   if (tn) { tn.textContent = left > 99 ? S.fmt(left) : left; tn.style.fontSize = left > 99 ? '44px' : ''; }
   if (tr && st.timerSecs) tr.style.strokeDashoffset = 276.5 * (1 - left / st.timerSecs);
   const tm = document.querySelector('.timer'); if (tm) tm.classList.toggle('urgent', left != null && left <= 5 && left > 0);
-  if (left != null && left <= 5 && left > 0 && left !== lastTick) { lastTick = left; S.sfx('tick'); ov.querySelectorAll('.bigcount').forEach(x => x.remove()); ov.insertAdjacentHTML('beforeend', `<div class="bigcount"><b>${left}</b></div>`); setTimeout(() => ov.querySelectorAll('.bigcount').forEach(x => x.remove()), 950); }
+  if (left != null && left <= 5 && left > 0 && left !== lastTick) { lastTick = left; if (window._tt !== st.step.id + '|' + st.endsAt) { window._tt = st.step.id + '|' + st.endsAt; S.sfx('tictac'); } ov.querySelectorAll('.bigcount').forEach(x => x.remove()); ov.insertAdjacentHTML('beforeend', `<div class="bigcount"><b>${left}</b></div>`); setTimeout(() => ov.querySelectorAll('.bigcount').forEach(x => x.remove()), 950); }
   if (left === 0 && lastTick === 1) { lastTick = 0; S.sfx('tiempo'); }
   const d = st.d, t = st.step.type;
   const set = (id, v) => { const e = $('#' + id); if (e) e.textContent = v; };
@@ -525,7 +533,8 @@ function fcarTick() {
   if (!L.length) { els.forEach(e => { if (!e.dataset.k) { e.dataset.k = 'none'; e.innerHTML = '<div class="fh">💡 ¿Sabías que…?</div><div class="ft">Llena tu dato curioso en el registro y aparece aquí 😏</div>'; } }); return; }
   const CY = 11000, n = Math.floor(S.now() / CY), ph = (S.now() % CY) > 7000 ? 1 : 0, [id, t] = L[(n * 7) % L.length], key = id + ph;
   els.forEach(e => { if (e.dataset.k === key) return; e.dataset.k = key;
-    e.innerHTML = `<div class="fh">💡 ¿Sabías que…?</div><div class="ft">“${esc(t)}”</div>${ph ? `<div class="fw pop">${F(id, 'f80')}<b>${esc(nm(id))}</b><span>${esc(P(id).company || '')}</span></div>` : '<div class="fq">¿De quién será? 🤔</div>'}`; });
+    const fz = e.classList.contains('big') ? (t.length > 200 ? 28 : t.length > 120 ? 33 : 40) : (t.length > 160 ? 22 : t.length > 100 ? 26 : 30);
+    e.innerHTML = `<div class="fh">💡 ¿Sabías que…?</div><div class="ft" style="font-size:${fz}px">“${esc(t)}”</div>${ph ? `<div class="fw pop">${F(id, 'f80')}<b>${esc(nm(id))}</b><span>${esc(P(id).company || '')}</span></div>` : '<div class="fq">¿De quién será? 🤔</div>'}`; });
 }
 let CU = null;
 function countUp(el, to) {
@@ -540,8 +549,9 @@ function sounds() {
   const t = st.step.type, id = st.step.id;
   if (id !== lastStep) {
     lastStep = id; S.sfxStop(4);
-    const SND = { dato: 'pop', pedos: 'redoble', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'mx100', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
+    const SND = { r1read: 'whoosh', dato: 'pop', pedos: 'redoble', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'mx100', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'pop' };
     if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
+    if (t === 'dato') setTimeout(() => { if (lastStep === id) S.sfx('perturbador'); }, 1600);
     const hasJ = t === 'title' && roleFiles(st.step.round).length;
     let snd = SND[t];
     if (t === 'r4q' && st.d.prod && st.d.prod.id === 'lavadora') snd = 'colchones';   // 😂
@@ -609,7 +619,7 @@ function overlays() {
     setTimeout(() => ov.querySelectorAll('.salud,.confetti').forEach(x => x.remove()), 4000);
   }
   let p = ov.querySelector('.pausa');
-  if (st.paused && !p) ov.insertAdjacentHTML('beforeend', `<div class="overlay pausa" style="background:rgba(5,3,11,.88)"><div><img src="/assets/logo.webp" style="width:440px" class="float"><div class="t-title neontxt">Intermedio</div><div class="sub">Ahorita regresamos 🍻</div><div class="fcar big" id="fcarp" style="margin:30px auto 0"></div></div></div>`);
+  if (st.paused && !p) ov.insertAdjacentHTML('beforeend', `<div class="overlay pausa" style="background:rgba(5,3,11,.88)"><div style="display:flex;flex-direction:column;align-items:center;max-height:1040px"><img src="/assets/logo.webp" style="width:300px" class="float"><div class="t-title neontxt" style="font-size:96px">Intermedio</div><div class="sub">Ahorita regresamos 🍻</div><div class="fcar big" id="fcarp" style="margin:24px auto 0"></div></div></div>`);
   if (!st.paused && p) p.remove();
 }
 </script>
