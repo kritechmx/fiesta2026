@@ -72,7 +72,7 @@
   let ac = null, master = null, sfxBus = null, musBus = null, duckUntil = 0;
   const BUF = {}, LOADING = {};
   // nombre: cuántas versiones hay (se turnan: nombre, nombre2, nombre3…)
-  S.VAR = { cielito: 1, perdiste: 1, desgraciado: 1, mx100: 1, mxtriunfo: 1, precio: 1, colchones: 1, aplausos: 1, aplauso: 1, fanfarria: 1, ganador: 2, atino: 1, celebra: 1, correcto: 2, incorrecto: 1, tache: 1, redoble: 2, suspenso: 1, revelar: 1, whoosh: 1, pop: 1, ruleta: 1, salud: 1, confeti: 1, fuegos: 1, caja: 2, tictac: 1, tick: 1, tiempo: 1, cuenta: 1, boom: 1, campana: 1, corneta: 2, trombon: 1, grillos: 2, entrada: 2, intro: 1, noticias: 1, anuncio: 1, risas: 2, abucheo: 1, ohhh: 2 };
+  S.VAR = { mariachi: 1, cielito: 1, perdiste: 1, desgraciado: 1, mx100: 1, mxtriunfo: 1, precio: 1, colchones: 1, aplausos: 1, aplauso: 1, fanfarria: 1, ganador: 2, atino: 1, celebra: 1, correcto: 2, incorrecto: 1, tache: 1, redoble: 2, suspenso: 1, revelar: 1, whoosh: 1, pop: 1, ruleta: 1, salud: 1, confeti: 1, fuegos: 1, caja: 2, tictac: 1, tick: 1, tiempo: 1, cuenta: 1, boom: 1, campana: 1, corneta: 2, trombon: 1, grillos: 2, entrada: 2, intro: 1, noticias: 1, anuncio: 1, risas: 2, abucheo: 1, ohhh: 2 };
   S.SFX = [].concat(...Object.entries(S.VAR).map(([k, n]) => Array.from({ length: n }, (_, i) => i ? k + (i + 1) : k)));
   const TURN = {};
   const pickVar = n => { const c = S.VAR[n]; if (!c || c < 2) return n; TURN[n] = ((TURN[n] || 0) + 1) % c; return TURN[n] ? n + (TURN[n] + 1) : n; };
