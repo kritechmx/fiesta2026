@@ -64,6 +64,7 @@ const RULES = {
 let lastKey = '', me = null, st = null, pickerOpen = false, guideIdx = 0, flashAt = 0, lastHalf = false;
 
 S.connect(() => ({ role: 'player', token }), onState, r => {
+  if (r && r.ok && r.pid) try { localStorage.setItem('f26-pid', r.pid); } catch (e) { }
   if (r && r.ok === false) { localStorage.removeItem('f26-token'); location.replace('/'); }
 });
 
@@ -142,8 +143,8 @@ function render() {
       break;
     case 'rank': case 'podio':
       h = panel(`<div class="center"><h2 class="display">${t === 'podio' ? 'Resultado final' : 'Así vas'}</h2>${face(me.id, 'xl')}
-        <div class="big-n neontxt" style="margin-top:10px">#${me.rank || '-'}</div><p class="muted">de ${me.of}</p>
-        <div class="me-rank"><span class="pill">⭐ ${me.pts.toLocaleString("es-MX")} puntos</span><span class="pill" style="--acc:var(--pink)"><img src="/assets/ic-boleto.webp">${Math.min(5, 1 + Math.floor(me.pts / 4000))} boletos</span></div></div>`, 't-violet'); break;
+        ${P(me.id).nc ? '<div class="big-n neontxt" style="margin-top:10px;font-size:40px">🎤 Fuera de concurso</div><p class="muted">Juegas y sumas para tu equipo, pero no compites en el ranking</p>' : `<div class="big-n neontxt" style="margin-top:10px">#${me.rank || '-'}</div><p class="muted">de ${me.of}</p>`}
+        <div class="me-rank"><span class="pill">⭐ ${me.pts.toLocaleString("es-MX")} puntos</span><span class="pill" style="--acc:var(--pink)"><img src="/assets/ic-boleto.webp">${P(me.id).nc ? 1 : Math.min(5, 1 + Math.floor(me.pts / 4000))} boleto${P(me.id).nc ? '' : 's'}</span></div></div>`, 't-violet'); break;
     case 'r2pair': {
       if (!me.pair) { h = panel(`<p class="center">Esta ronda la ves desde afuera 🙌</p>`); break; }
       h = `<div class="pair-bg" style="background:radial-gradient(circle at 50% 30%,${me.pair.color}cc,#05030b 75%)"></div>` + panel(`<div class="pair-emoji">${S.pairImg(me.pair.emoji, 'height:130px')}</div>

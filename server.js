@@ -39,7 +39,7 @@ const clean = (s, max) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim()
 const cleanLong = (s, max) => String(s == null ? '' : s).trim().slice(0, max);
 
 function publicPerson(p) {
-  return { id: p.id, name: p.name, nick: p.nick, company: p.company, photo: p.photoV ? `/photos/${p.id}.jpg?v=${p.photoV}` : null };
+  return { id: p.id, name: p.name, nick: p.nick, company: p.company, photo: p.photoV ? `/photos/${p.id}.jpg?v=${p.photoV}` : null, nc: p.noComp ? 1 : 0 };
 }
 function ownPerson(p) {
   return Object.assign(publicPerson(p), { slug: p.slug, anecdotes: p.anecdotes, consent: p.consent, fact: p.fact, survey: p.survey, token: p.token, complete: isComplete(p) });

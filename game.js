@@ -121,7 +121,7 @@ module.exports = function attachGame(io, ctx) {
     g.scores[pid] = (g.scores[pid] || 0) + add * PTS;
   }
   function ranking() {
-    return people().filter(p => g.checkin[p.id]).map(p => ({ id: p.id, pts: g.scores[p.id] || 0 }))
+    return people().filter(p => g.checkin[p.id] && !p.noComp).map(p => ({ id: p.id, pts: g.scores[p.id] || 0 }))
       .sort((a, b) => b.pts - a.pts || (P(a.id).name || '').localeCompare(P(b.id).name || ''));
   }
   const tickets = pts => Math.min(5, 1 + Math.floor(pts / (4 * PTS)));
@@ -346,7 +346,7 @@ module.exports = function attachGame(io, ctx) {
   // ------------------------------------------------------------- rifa
   function makeTickets() {
     const ids = people().filter(p => g.checkin[p.id] && !g.gone[p.id]).map(p => p.id);
-    let all = []; ids.forEach(id => { for (let k = 0; k < tickets(g.scores[id] || 0); k++) all.push(id); });
+    let all = []; ids.forEach(id => { const n = P(id).noComp ? 1 : tickets(g.scores[id] || 0); for (let k = 0; k < n; k++) all.push(id); });
     all = shuffle(all);
     const t = {}; all.forEach((id, k) => (t[id] = t[id] || []).push(k + 1));
     Object.values(t).forEach(a => a.sort((x, y) => x - y));
@@ -805,6 +805,7 @@ module.exports = function attachGame(io, ctx) {
             return done();
           }
           case 'prizeNext': if (st.type === 'raffle') g.raffle.next = String(a.v || '').slice(0, 80); return done();
+          case 'nocomp': if (isAdmin && P(a.pid)) { P(a.pid).noComp = !!a.v; save(); if (ctx.onPeopleChange) ctx.onPeopleChange(); } return done();
           case 'undraw': if (isAdmin) { g.raffle.drawn.pop(); g.raffle.spin = null; } return done();
           // ------- solo admin
           case 'score': if (isAdmin && P(a.pid)) award(a.round || 'admin', a.pid, +a.v || 0); return done();

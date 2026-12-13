@@ -66,6 +66,9 @@ details summary{font-family:var(--display);color:#c4cdff;font-size:16px;cursor:p
 .pstep{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:17px;color:#fff;background:#0c1d8c;border:2px solid rgba(140,165,255,.35);border-radius:12px;padding:11px 12px;margin:5px 0}
 .pstep span{flex:0 0 38px;font-family:var(--display);color:#8f9ad6;font-size:15px}.pstep.past{opacity:.55}.pstep.cur{background:var(--gold);color:#3a1a00;border-color:#fff}.pstep.cur span{color:#3a1a00}.pstep b{margin-left:auto}
 .r3help{font-size:15px;color:#c4cdff;text-align:center;margin:-4px 0 12px;line-height:1.3}
+.mygame{position:fixed;inset:0;z-index:300;background:#03051e;display:flex;flex-direction:column}.mygame iframe{flex:1;border:0;width:100%}
+.mgbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0c1d8c}.mgbar .btn{margin-left:auto;width:auto;flex:0 0 auto;padding:8px 12px}
+.mychip{margin:8px 0;padding:8px 12px;border-radius:12px;background:rgba(255,62,165,.18);border:2px solid var(--pink);font-size:15px;cursor:pointer}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -211,6 +214,24 @@ const HOWTO = {
   fin: ['Cierre', ['Votación de premios en el cel, luego se revela cada premio con redoble.', 'Podio con los 3 primeros y al final la rifa: pica 🎟️ Sacar boleto por cada premio.', 'Solo participan en la rifa los que jugaron y siguen en la fiesta.']],
   tomas: ['¡A tomar! (castigos)', ['Los que pierden eligen en su cel: trago, reto o vaso de agua en 10 seg (si no eligen, toman).', 'Abajo te sale el orden: 🍻 Ronda de tragos → 💧 Ronda de agua.', 'Los del reto se juntan y pasan al final de la ronda a girar la ruleta 🎯 (se vale 1 cambio).']],
 };
+// el presentador también juega: su vista de jugador dentro del control
+(() => { try { const t = localStorage.getItem('f26-token'); if (t && !localStorage.getItem('f26-pid')) fetch('/api/me', { headers: { 'x-token': t } }).then(r => r.ok ? r.json() : null).then(p => { if (p && p.id) { localStorage.setItem('f26-pid', p.id); lastKey = ''; render(); } }); } catch (e) { } })();
+function myGame() {
+  let tok = null; try { tok = localStorage.getItem('f26-token'); } catch (e) { }
+  const el = document.createElement('div'); el.className = 'mygame';
+  el.innerHTML = `<div class="mgbar"><b>🎮 Tu juego</b><span class="muted small">(sigues en el control)</span><button class="btn ghost" id="mgx">✕ Volver al control</button></div><iframe src="${tok ? '/play' : '/eljefe'}" allow="vibrate"></iframe>`;
+  el.querySelector('#mgx').onclick = () => el.remove();
+  document.body.appendChild(el);
+}
+function myChip() {
+  let pid = null; try { pid = localStorage.getItem('f26-pid'); } catch (e) { }
+  if (!pid || !st || !st.d) return '';
+  const d = st.d; let txt = '';
+  if (Array.isArray(d.teams)) { const T = d.teams.find(t => t && (t.ids || []).includes(pid)); if (T) { const r = T.roles && T.roles[pid] && (d.roles || []).find(x => x.id === T.roles[pid]); txt = `Tu equipo: <b>${esc(T.name || '')}</b>${r ? ' · ' + esc(r.name) : T.roles && T.roles[pid] === 'porra' ? ' · porra' : ''}`; } }
+  if (Array.isArray(d.pairs)) { const p2 = d.pairs.find(x => (x.ids || []).includes(pid)); if (p2) txt = `Tu pareja: <b>${p2.ids.filter(i => i !== pid).map(i => esc(P(i).name)).join(' y ')}</b>`; }
+  if (d.duel && (d.duel.ids || []).includes(pid)) txt = '⚔️ ¡Te toca el duelo!';
+  return txt ? `<div class="mychip" id="mychip2">🎮 ${txt} <u>abrir</u></div>` : '';
+}
 function planList() {
   const el = document.createElement('div'); el.className = 'howto';
   let last = null, html = '';
@@ -304,6 +325,7 @@ function adminPanel() {
       <p class="small muted mt">Registro, contenido y PINs: <a href="/admin" style="color:var(--cyan)">/admin</a> · Pantalla: <a href="/pantalla" target="_blank" style="color:var(--cyan)">/pantalla</a></p></div>
     <div class="sec"><h3>Personas (${people.length})</h3><input class="in" id="pq" placeholder="Buscar…" value="${esc(window._pq || '')}"><div class="plist mt" id="plist">${people.filter(p => !window._pq || (p.name + ' ' + (p.nick || '')).toLowerCase().includes(window._pq.toLowerCase())).map(p => `<div class="prow">${face(p.id)}<div class="nmx">${esc(p.name)}<br><span class="muted">${esc(p.company)}</span></div>
       <button class="sbtn" data-a='${esc(JSON.stringify({ t: 'score', pid: p.id, v: 1 }))}'>+1,000</button><button class="sbtn" data-a='${esc(JSON.stringify({ t: 'score', pid: p.id, v: -1 }))}'>−1,000</button>
+      <button class="sbtn" style="--c:${p.nc ? 'var(--gold)' : '#3a4590'}" data-a='${esc(JSON.stringify({ t: 'nocomp', pid: p.id, v: !p.nc }))}'>${p.nc ? '🎤 Fuera de concurso ✓' : '🎤 Fuera de concurso'}</button>
       ${(st.gone || []).includes(p.id) ? `<button class="sbtn" style="--c:var(--lime)" data-a='${esc(JSON.stringify({ t: 'gone', pid: p.id, v: false }))}'>🔴 Se fue · regresar</button>` : `<button class="sbtn" style="--c:var(--red)" data-a='${esc(JSON.stringify({ t: 'gone', pid: p.id, v: true }))}'>🟢 Está · marcar que se fue</button>`}</div>`).join('')}</div></div>`;
 }
 
@@ -311,14 +333,15 @@ function render() {
   if (!st || !role) return;
   const t = st.step.type, left = S.left(st.endsAt);
   const d = st.d;
-  const k = JSON.stringify([st.idx, st.paused, st.gone, !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media, d.phase, d.choice && Object.keys(d.choice).length, d.spin && d.spin.at, d.items && d.items.length, d.v && JSON.stringify(d.v)]);
+  const k = JSON.stringify([st.idx, st.paused, st.gone, Object.values(S.people).filter(p => p.nc).map(p => p.id).join(), !!st.endsAt, role, Object.keys(S.people).length, window._pq, d.match, d.spot, d.duel && d.duel.winner, d.duel && d.duel.ids, d.drawn && d.drawn.length, d.respins, d.spin && d.spin.idx, d.list && d.list.length, d.ids && d.ids.length, d.author, d.prod && d.prod.id, d.teams && d.teams.length, st.music, st.media, d.phase, d.choice && Object.keys(d.choice).length, d.spin && d.spin.at, d.items && d.items.length, d.v && JSON.stringify(d.v)]);
   if (k === lastKey) return tick(); lastKey = k;
   const focus = document.activeElement && document.activeElement.id;
   app.innerHTML = `
-    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><button class="sbtn" id="howbtn" style="--c:var(--gold);flex:0 0 auto;padding:8px 12px">📖 Cómo se juega</button><button class="sbtn" id="jumptop" style="--c:var(--cyan);flex:0 0 auto;padding:8px 12px">🗺️ Pasos</button><div class="kpi" style="justify-content:flex-end"><span class="pill">${ADM() ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span><span class="pill" style="--acc:var(--pink)">🍻 ${st.drinks}</span></div></div>
+    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><button class="sbtn" id="howbtn" style="--c:var(--gold);flex:0 0 auto;padding:8px 12px">📖 Cómo se juega</button><button class="sbtn" id="jumptop" style="--c:var(--cyan);flex:0 0 auto;padding:8px 12px">🗺️ Pasos</button><button class="sbtn" id="mygame" style="--c:var(--pink);flex:0 0 auto;padding:8px 12px">🎮 Mi juego</button><div class="kpi" style="justify-content:flex-end"><span class="pill">${ADM() ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span><span class="pill" style="--acc:var(--pink)">🍻 ${st.drinks}</span></div></div>
     <div class="sec ${({ r1: 't-pink', r2: 't-orange', r3: 't-blue', r4: 't-yellow', r5: 't-cyan', r6: 't-red', fin: 't-violet' })[st.step.round] || 't-pink'}" style="border-color:var(--acc)">
       <div class="muted small">${st.idx + 1}/${st.total} · ${esc(RN(st.step.round))}</div><div class="stepname">${esc(label(st.step))}</div>
       ${st.endsAt ? `<div class="tbar"><i id="tb"></i></div>` : ''}<div class="row small" style="margin-top:4px"><span id="tl" class="muted"></span></div>
+      ${myChip()}
       ${script() ? `<div class="script mt">${script()}</div>` : ''}<div class="small mt" id="livec" style="color:var(--yellow);font-family:var(--display)"></div>
     </div>
     ${ctx() ? `<div class="sec">${ctx()}</div>` : ''}
@@ -359,6 +382,8 @@ function bind() {
   const ad = $('#r3adj'); if (ad) ad.ontoggle = () => window._adj = ad.open;
   const jb = $('#jumpbtn'); if (jb) jb.onclick = planList;
   const jt = $('#jumptop'); if (jt) jt.onclick = planList;
+  const mg = $('#mygame'); if (mg) mg.onclick = myGame;
+  const mc = $('#mychip2'); if (mc) mc.onclick = myGame;
   const pq = $('#pq'); if (pq) pq.oninput = () => { window._pq = pq.value; lastKey = ''; render(); };
   const r1 = $('#regen1'); if (r1) r1.onclick = () => confirm('¿Regenerar las preguntas de la Ronda 1 al azar con las anécdotas?') && send({ t: 'regen', v: 'r1' });
   const r3 = $('#regen3'); if (r3) r3.onclick = () => confirm('¿Regenerar los tableros de la Ronda 3 con la encuesta? OJO: borra lo que hayan editado a mano en el admin.') && send({ t: 'regen', v: 'r3' });
