@@ -595,7 +595,7 @@ function director() {
   const left = S.left(st.endsAt), susp = roleFiles('suspenso');
   // Shark Tank: suspenso TODO el tiempo (si hay varias canciones de suspenso, se turnan)
   if (susp.length && r === 'r5' && R5S.has(t)) { const f = susp[sIdx % susp.length]; return S.mplay(f, { resume: true, loop: susp.length === 1, onend: susp.length > 1 ? () => { sIdx++; director(); } : null }); }
-  if (susp.length && left > 0 && SUSP.has(t) && !(t === 'toma' && st.d.phase)) return S.mplay(susp[0], { loop: true });
+  if (susp.length && left > 0 && SUSP.has(t) && !(t === 'toma' && st.d.phase)) { const h = [...String(st.step.id)].reduce((a, c) => a + c.charCodeAt(0), 0); return S.mplay(susp[h % susp.length], { loop: true }); }
   let fondo = roleFiles('fondo'); if (!fondo.length) fondo = list.filter(f => !roles[f] && !/jingle|tema|suspenso/i.test(f));
   if (!fondo.length) return S.mstop();
   if (M.skip && M.skip !== lastSkip) { lastSkip = M.skip; fIdx++; }
