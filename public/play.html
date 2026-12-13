@@ -89,7 +89,7 @@ function onState(s) {
 function keyOf() {
   const m = me, d = st.d;
   return [st.step.id, m.ans, m.inToma, m.choice, m.reto, m.found, m.pair && m.pair.k, m.spotMe, d.spot && d.spot.ok, m.team, m.guess, m.canGift, m.vote, m.role, m.bet,
-    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, d.spin && d.spin.at, d.phase, d.items && d.items.length, d.match && [d.match.control, d.match.buzz && d.match.buzz.pid, Object.values(d.match.reps || {}).join()].join(), st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
+    d.duel && d.duel.winner, d.duel && d.duel.ids.join(), d.duel && (d.duel.out || []).join(), JSON.stringify(m.aw || {}), (m.tickets || []).join(), m.won, d.spin && d.spin.num, d.spin && d.spin.at, d.phase, d.items && d.items.length, d.match && [d.match.control, d.match.buzz && d.match.buzz.pid, Object.values(d.match.reps || {}).join()].join(), st.paused, !!st.endsAt, d.author, d.gift && d.gift.to].join('|');
 }
 
 function render() {
@@ -229,7 +229,7 @@ function render() {
     }
     case 'r6pick': case 'r6bet': case 'r6play': case 'r6res': {
       const D = d.duel; if (!D) break;
-      if (me.inDuel) { h = panel(`<div class="center"><img src="/assets/ic-trofeo.webp" style="width:100px" class="pop"><h2 class="display">${t === 'r6res' ? (D.winner === me.id ? '¡GANASTE! +3,000' : 'Buen intento 💪') : '¡Pasa al frente!'}</h2><p><b>${esc(D.ch ? D.ch.name : '')}</b><br>${esc(D.ch ? D.ch.desc : '')}</p></div>`, 't-red'); break; }
+      if (me.inDuel) { h = panel(`<div class="center"><img src="/assets/ic-trofeo.webp" style="width:100px" class="pop"><h2 class="display">${t === 'r6res' || D.winner ? (D.winner === me.id ? '¡GANASTE! +3,000' : 'Buen intento 💪') : (D.out || []).includes(me.id) ? '❌ Quedaste fuera' : '¡Pasa al frente!'}</h2><p><b>${esc(D.ch ? D.ch.name : '')}</b><br>${esc(D.ch ? D.ch.desc : '')}</p></div>`, 't-red'); break; }
       if (t === 'r6bet' || t === 'r6pick') {
         h = panel(`<h2 class="display center">${t === 'r6pick' ? 'Prepárate para apostar' : '¿Quién gana?'}</h2><p class="center"><b>${esc(D.ch ? D.ch.name : '')}</b> · ${esc(D.ch ? D.ch.desc : '')}</p>${t === 'r6bet' ? timerBar() : ''}
           ${D.ids.map(o => `<button class="opt ${me.bet === o ? 'sel' : me.bet ? 'dim' : ''}" data-b="${esc(o)}" ${t === 'r6pick' ? 'disabled' : ''}>${face(o)}<span>${esc(P(o).name)}<small>${esc(P(o).company)}</small></span></button>`).join('')}`, 't-red');

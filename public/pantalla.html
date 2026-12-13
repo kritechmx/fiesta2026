@@ -64,9 +64,9 @@ html,body{height:100%;overflow:hidden}
 .wheel img.ar{position:absolute;top:-58px;left:50%;width:110px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 6px 10px #000)}
 .reto-card{font-family:var(--display);font-size:54px;line-height:1.15;text-align:center;max-width:900px}
 .board{width:1100px}
-.ans{display:flex;align-items:center;height:78px;margin:9px 0;border-radius:20px;background:linear-gradient(180deg,#1a3cff,#0a1a8a);border:5px solid #ffc400;box-shadow:0 6px 0 rgba(5,7,46,.85),inset 0 3px 0 rgba(255,255,255,.3);font-family:var(--display);font-size:42px;color:#fff;text-shadow:0 3px 0 #0a1270;overflow:hidden}
+.ans{display:flex;align-items:stretch;min-height:78px;margin:9px 0;border-radius:20px;background:linear-gradient(180deg,#1a3cff,#0a1a8a);border:5px solid #ffc400;box-shadow:0 6px 0 rgba(5,7,46,.85),inset 0 3px 0 rgba(255,255,255,.3);font-family:var(--display);font-size:42px;color:#fff;text-shadow:0 3px 0 #0a1270;overflow:hidden}
 .ans .k{width:80px;height:100%;display:grid;place-items:center;background:linear-gradient(180deg,#fff08a,#ffc400 50%,#ff9500);color:#fff;text-shadow:0 3px 0 #9a4a00}
-.ans .a{flex:1;padding:0 26px}
+.ans .a{flex:1;padding:4px 26px;line-height:1.02;overflow-wrap:anywhere;display:flex;align-items:center}
 .ans .n{width:120px;height:100%;display:grid;place-items:center;background:rgba(0,0,40,.4);color:#ffd21f;text-shadow:0 3px 0 #9a4a00}
 .ans.hid .a{color:transparent}
 .ans.on{animation:flip .6s}
@@ -160,7 +160,7 @@ body.idle{cursor:none}
 .rbanner{margin-top:4px;padding:6px 50px 4px;border-radius:26px;background:linear-gradient(180deg,rgba(20,26,110,.95),rgba(5,7,46,.95));border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9),0 14px 26px rgba(0,0,0,.5),inset 0 3px 0 rgba(255,255,255,.2);animation:slam .7s cubic-bezier(.2,1.5,.4,1) .15s both}
 .rbanner .neontxt{display:inline-block;font-family:var(--display);font-size:84px;line-height:1.1}
 .bgrid.two{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);column-gap:20px}
-.bgrid.two .ans{font-size:36px}.bgrid.two .ans .a{padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bgrid.two .ans .n{width:96px}
+.bgrid.two .ans{font-size:36px}.bgrid.two .ans .a{padding:4px 16px}.bgrid.two .ans .n{width:96px}
 .fcar{width:640px;min-height:250px;padding:20px 26px;border-radius:30px;background:linear-gradient(180deg,rgba(20,40,190,.95),rgba(8,16,100,.95));border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9),0 16px 30px rgba(0,0,0,.45);text-align:left}
 .fcar .fh{font-family:var(--display);font-size:30px;color:#5fe3ff;text-shadow:0 3px 0 #0a3a8a}
 .fcar .ft{font-size:30px;line-height:1.25;font-weight:700;margin:8px 0 10px;animation:fade .5s}
@@ -184,6 +184,8 @@ body.idle{cursor:none}
 .r3flag.steal{background:linear-gradient(180deg,#ff5a6a,#c40020);text-shadow:0 5px 0 #70000f}.r3flag.win{background:linear-gradient(180deg,#ffe56b,#ffb800 55%,#ff8a00);color:#fff;text-shadow:0 5px 0 #9a4a00}
 .prizebox{font-family:var(--display);font-size:64px;padding:14px 44px;border-radius:28px;background:linear-gradient(180deg,rgba(20,40,190,.96),rgba(8,16,100,.96));border:6px solid var(--gold);box-shadow:0 0 0 6px rgba(5,7,46,.9),0 18px 34px rgba(0,0,0,.5)}.prizebox b{color:#ffd21f}
 .allin{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:40;font-family:var(--display);font-size:46px;padding:12px 40px;border-radius:24px;background:linear-gradient(180deg,#7be03a,#2e9a12);border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9);text-shadow:0 4px 0 #1b5a08;white-space:nowrap}
+.duel .c{position:relative}.duel .c.outd>*:not(.xout){opacity:.35;filter:grayscale(1)}.xout{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:150px;z-index:3;filter:drop-shadow(0 6px 0 rgba(0,0,0,.6));animation:stampin2 .4s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampin2{from{transform:translateX(-50%) scale(3);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -257,7 +259,7 @@ function keyOf() {
   if (t === 'r4rev') k += JSON.stringify(d.gift);
   if (t.startsWith('r5')) k += JSON.stringify(d.res || '') + (d.teams ? 1 : 0);
   if (t.startsWith('r6')) k += JSON.stringify(d.duel || '');
-  if (t === 'r6bet' || t === 'r6play' || t === 'r6res') k += '';
+  if (t === 'r6bet' || t === 'r6play' || t === 'r6res') k += d.duel ? (d.duel.out || []).join() + '|' + d.duel.winner : '';
   if (t === 'raffle') k += JSON.stringify(d.spin) + d.drawn.length + '|' + d.next;
   return k;
 }
@@ -330,7 +332,7 @@ function render() {
     }
     case 'toma': {
       const ch = d.choice, n = Object.keys(ch).length, ph = d.phase || 0;
-      const who = c => d.list.filter(id => (ch[id] || 'trago') === c);
+      const who = c => d.list.filter(id => (ch[id] || 'reto') === c);
       const anyA = d.list.some(id => ch[id] === 'agua'), ret = d.list.filter(id => ch[id] === 'reto');
       const stepsB = d.list.length ? `<div class="tsteps">${[['1', 'Eligen castigo', 0], ['2', '🍻 Ronda de tragos', 1], ...(anyA || ph === 2 ? [['3', '💧 Ronda de agua', 2]] : []), ['🎯', 'Retos: al final de la ronda', 9]].map(([k, l, p]) => `<span class="${p === ph ? 'on' : p < ph ? 'done' : ''}"><b>${k}</b>${l}</span>`).join('')}</div>` : '';
       const chips = (ids, big) => `<div class="grid-faces" style="max-width:1750px;gap:${big ? 26 : 16}px;margin-top:22px">${ids.map(id => `<div class="chip" style="width:${big ? 170 : 130}px;font-size:${big ? 28 : 22}px">${F(id, big ? 'f150' : 'f110')}${esc(nm(id))}</div>`).join('')}</div>`;
@@ -413,7 +415,7 @@ function render() {
         break;
       }
       h = `<div class="row" style="width:100%;justify-content:center;gap:22px;margin:-30px 0 6px">${logoR('r3', 200)}<div class="qtext" style="flex:0 1 auto">${d.final ? '<span style="color:var(--yellow)">🏆 GRAN FINAL</span><br>' : ''}${esc(d.q || '')}</div></div>
-        <div class="row2" style="align-items:flex-start;gap:40px">${tm(A, M.a)}<div class="board"><div class="bgrid ${d.answers.length > 5 ? 'two' : ''}" style="--rows:${Math.ceil(d.answers.length / 2)}">${d.answers.map((x, k) => `<div class="ans ${x.a ? 'on' : 'hid'}"><div class="k">${k + 1}</div><div class="a">${esc(x.a || '·')}</div><div class="n">${x.n != null ? x.n : ''}</div></div>`).join('')}</div>
+        <div class="row2" style="align-items:flex-start;gap:40px">${tm(A, M.a)}<div class="board"><div class="bgrid ${d.answers.length > 5 ? 'two' : ''}" style="--rows:${Math.ceil(d.answers.length / 2)}">${d.answers.map((x, k) => `<div class="ans ${x.a ? 'on' : 'hid'}"><div class="k">${k + 1}</div><div class="a" style="${x.a && x.a.length > (d.answers.length > 5 ? 16 : 26) ? `font-size:${x.a.length > (d.answers.length > 5 ? 30 : 44) ? .62 : .78}em` : ''}">${esc(x.a || '·')}</div><div class="n">${x.n != null ? x.n : ''}</div></div>`).join('')}</div>
         <div class="strikes">${Array.from({ length: M.strikes }, () => '<img src="/assets/big-x.webp">').join('')}</div></div>${tm(B, M.b)}</div>
         ${M.phase === 'steal' ? `<div class="r3flag steal">🚨 ¡${esc(d.teams[M.control === M.a ? M.b : M.a].name)} pueden ROBAR!</div>` : M.phase === 'done' ? `<div class="r3flag win" style="--tc:${d.teams[M.winner].color}">🏆 ¡GANA ${esc(d.teams[M.winner].name)}!${M.steal === 'ok' ? ' (robaron 😎)' : ''}</div>` : ''}`;
       if (M.winner != null) ex = '<div class="confetti"></div>';
@@ -451,7 +453,7 @@ function render() {
     case 'r6pick': case 'r6bet': case 'r6play': case 'r6res': {
       const D = d.duel; if (!D) break; const tot = d.betTotal || 1, showW = t === 'r6play' || t === 'r6res';
       h = `<div class="row" style="justify-content:center;gap:24px;margin-top:-30px">${logoR('r6', 170)}<div style="flex:0 1 auto;max-width:1200px"><div class="row" style="gap:18px;justify-content:flex-start">${S.duelImg(D.ch, 'height:110px;font-size:80px;flex:none')}<div class="t-title neontxt t-red" style="font-size:64px;margin:0;text-align:left;flex:0 1 auto">${esc(D.ch ? D.ch.name : '')}</div></div><div class="sub" style="text-align:left;font-size:32px">${esc(D.ch ? D.ch.desc : '')}</div></div></div>
-        <div class="duel" style="margin-top:26px;align-items:flex-end">${D.ids.map(id => `<div class="c ${showW && D.winner ? (D.winner === id ? 'win' : 'lose') : ''}">${showW && D.winner === id ? '<img src="/assets/ic-corona.webp" style="height:80px" class="float"><br>' : ''}${showW && D.winner === id ? `<span class="bwrap"><span class="burst" style="--bs:640px"></span>${F(id, 'f220')}</span>` : F(id, 'f220')}<div class="nm">${esc(nm(id))}</div>${t !== 'r6pick' ? `<div class="bt" data-bet="${esc(id)}">${Math.round((d.bets[id] || 0) / tot * 100)}% apuesta</div>` : ''}</div>`).join('')}</div>`;
+        <div class="duel" style="margin-top:26px;align-items:flex-end">${D.ids.map(id => `<div class="c ${showW && D.winner ? (D.winner === id ? 'win' : 'lose') : ''} ${(D.out || []).includes(id) && !(showW && D.winner === id) ? 'outd' : ''}">${(D.out || []).includes(id) ? '<div class="xout">❌</div>' : ''}${showW && D.winner === id ? '<img src="/assets/ic-corona.webp" style="height:80px" class="float"><br>' : ''}${showW && D.winner === id ? `<span class="bwrap"><span class="burst" style="--bs:640px"></span>${F(id, 'f220')}</span>` : F(id, 'f220')}<div class="nm">${esc(nm(id))}</div>${t !== 'r6pick' ? `<div class="bt" data-bet="${esc(id)}">${Math.round((d.bets[id] || 0) / tot * 100)}% apuesta</div>` : ''}</div>`).join('')}</div>`;
       if (t === 'r6pick') ex = `<div class="counter" style="font-size:40px">¡Al frente! Duelo ${D.n + 1} de 4</div>`;
       if (t === 'r6bet') ex = `<div class="counter"><b id="bt">${d.betTotal}</b> ya apostaron</div>`;
       if (t === 'r6res' && D.winner) ex = '<div class="confetti"></div>';

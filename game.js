@@ -290,15 +290,16 @@ module.exports = function attachGame(io, ctx) {
     g.tomas[key] = { list, choice: {}, round: st.round, phase: 0 };
     return g.tomas[key];
   }
+  function tomaSeal(T) { T.list.forEach(id => { if (!T.choice[id]) T.choice[id] = 'reto'; }); }   // el que no eligió a tiempo… reto 🎯
   function tomaNext(T) {
     const ph = T.phase || 0;
-    const anyTrago = T.list.some(id => (T.choice[id] || 'trago') === 'trago'), anyAgua = T.list.some(id => T.choice[id] === 'agua');
+    const anyTrago = T.list.some(id => (T.choice[id] || 'reto') === 'trago'), anyAgua = T.list.some(id => T.choice[id] === 'agua');
     if (ph < 1 && anyTrago) return 1;
     if (ph < 2 && anyAgua) return 2;
     return 0;
   }
   function tomaPhase(T, ph) {
-    if (ph >= 1) T.list.forEach(id => { if (!T.choice[id]) { T.choice[id] = 'trago'; g.drinks++; } });   // el que no eligió… toma
+    tomaSeal(T);
     T.phase = ph;
     setTimer(ph === 2 ? 10 : 0);
     fx = { n: ph === 1 ? 'salud' : 'cuenta', at: Date.now() };
@@ -340,7 +341,7 @@ module.exports = function attachGame(io, ctx) {
     if (pool.length < 4) pool = pool.concat(shuffle(active().filter(id => !pool.includes(id) && !taken.has(id))));
     if (pool.length < 4) pool = pool.concat(shuffle(active().filter(id => !pool.includes(id))));
     const ch = C().r6[d] || C().r6[0];
-    g.r6.duels[d] = { ch: d, ids: pool.slice(0, 4), bets: {}, winner: null };
+    g.r6.duels[d] = { ch: d, ids: pool.slice(0, 4), bets: {}, winner: null, out: [] };
     return g.r6.duels[d];
   }
   // ------------------------------------------------------------- rifa
@@ -410,7 +411,7 @@ module.exports = function attachGame(io, ctx) {
         break;
       case 'r6pick': if (!g.r6.duels[st.i]) pickDuel(st.i); break;
       case 'r6bet': if (!g.r6.duels[st.i]) pickDuel(st.i); g.r6.duels[st.i].ids.forEach(id => g.r6.onstage[id] = true); setTimer(T.r6bet); break;
-      case 'r6play': { const D = g.r6.duels[st.i]; const ch = D && C().r6[D.ch]; if (ch && ch.secs && !D.winner) setTimer(ch.secs); break; }
+      case 'r6play': { if (!g.r6.duels[st.i]) pickDuel(st.i); const D = g.r6.duels[st.i]; const ch = D && C().r6[D.ch]; if (ch && ch.secs && !D.winner) setTimer(ch.secs); break; }
       case 'r6res': {
         const D = g.r6.duels[st.i];
         if (D && D.winner && !D.scored) { D.scored = true; award('r6', D.winner, 3); Object.entries(D.bets).forEach(([id, b]) => { if (b === D.winner) award('r6', id, 1); }); }
@@ -436,6 +437,7 @@ module.exports = function attachGame(io, ctx) {
     const st = step();
     if (!g.endsAt || g.timerFor !== st.id || Date.now() < g.endsAt || g.paused) return;
     g.endsAt = null;
+    if (st.type === 'toma') { const T = g.tomas[st.i]; if (T && !(T.phase > 0)) { tomaSeal(T); save(); return emit(); } }
     // pasos que avanzan solos al acabar el tiempo
     if (['r1q', 'r4q', 'r6bet', 'r5vote'].includes(st.type)) return go(g.stepIdx + 1);
     emit();
@@ -550,7 +552,7 @@ module.exports = function attachGame(io, ctx) {
       }
       case 'r6pick': case 'r6bet': case 'r6play': case 'r6res': {
         const D = g.r6.duels[st.i]; if (!D) break;
-        d.duel = { ids: D.ids, winner: D.winner, ch: C().r6[D.ch] || null, n: st.i };
+        d.duel = { ids: D.ids, winner: D.winner, ch: C().r6[D.ch] || null, n: st.i, out: D.out || [] };
         const counts = {}; D.ids.forEach(id => counts[id] = 0); Object.values(D.bets).forEach(b => { if (counts[b] != null) counts[b]++; });
         d.bets = counts; d.betTotal = Object.keys(D.bets).length;
         break;
@@ -693,12 +695,12 @@ module.exports = function attachGame(io, ctx) {
         switch (a && a.t) {
           case 'next': {
             // en "¡A tomar!" primero van las rondas: 1) los que toman, 2) los del vaso de agua
-            if (st.type === 'toma') { const T = g.tomas[st.i]; const nx = T && tomaNext(T); if (nx) { tomaPhase(T, nx); return done(); } }
+            if (st.type === 'toma') { const T = g.tomas[st.i]; if (T) tomaSeal(T); const nx = T && tomaNext(T); if (nx) { tomaPhase(T, nx); return done(); } }
             if (st.type === 'dato') { const D = g.datos[st.i]; if (D && D.show < D.ids.length) { D.show++; fx = { n: 'pop', at: Date.now() }; return done(); } }
             return go(g.stepIdx + 1), done();
           }
           case 'prev': {
-            if (st.type === 'toma') { const T = g.tomas[st.i]; if (T && T.phase > 0) { T.phase = T.phase === 2 && T.list.some(id => (T.choice[id] || 'trago') === 'trago') ? 1 : 0; setTimer(0); return done(); } }
+            if (st.type === 'toma') { const T = g.tomas[st.i]; if (T && T.phase > 0) { T.phase = T.phase === 2 && T.list.some(id => (T.choice[id] || 'reto') === 'trago') ? 1 : 0; setTimer(0); return done(); } }
             return go(g.stepIdx - 1, true), done();
           }
           case 'tomaPhase': { const T = g.tomas[st.i]; if (st.type === 'toma' && T && [1, 2].includes(a.v)) tomaPhase(T, a.v); return done(); }
@@ -785,7 +787,16 @@ module.exports = function attachGame(io, ctx) {
             return done();
           }
           case 'r5reteams': g.r5.teams = null; g.r5.votes = {}; g.r5.done = false; enter({ type: 'r5teams' }); return done();
-          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; setTimer(0); fx = { n: 'ganador', at: Date.now() }; } return done(); }
+          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; D.auto = false; setTimer(0); fx = { n: 'ganador', at: Date.now() }; } return done(); }
+          case 'r6out': {   // eliminatoria: el que repite / tarda / pierde queda fuera; el último en pie gana solo
+            const D = g.r6.duels[st.i]; if (!D || !D.ids.includes(a.v) || !['r6play', 'r6res'].includes(st.type)) return done();
+            D.out = D.out || []; const was = D.out.includes(a.v);
+            if (was) { D.out = D.out.filter(x => x !== a.v); if (D.auto) { D.winner = null; D.auto = false; } }
+            else { if (D.winner && !D.auto) return done(); D.out.push(a.v); fx = { n: 'incorrecto', at: Date.now() }; }
+            const rem = D.ids.filter(x => !D.out.includes(x));
+            if (rem.length === 1 && !D.winner) { D.winner = rem[0]; D.auto = true; setTimer(0); fx = { n: 'ganador', at: Date.now() }; }
+            return done();
+          }
           case 'pedo': { if (st.type === 'pedos' && P(a.id)) { g.pedos = g.pedos || { v: {} }; if (g.pedos.v[a.id] === a.v) delete g.pedos.v[a.id]; else { g.pedos.v[a.id] = a.v; fx = { n: a.v === 'si' ? 'ganador' : 'trombon', at: Date.now() }; } } return done(); }
           case 'r6swap': {
             const D = g.r6.duels[st.i]; if (!['r6pick', 'r6bet'].includes(st.type) || !D || !D.ids.includes(a.pid)) return done();
