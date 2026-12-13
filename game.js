@@ -239,7 +239,7 @@ module.exports = function attachGame(io, ctx) {
   const r3other = (M, t) => t === M.a ? M.b : M.a;
   function r3phase(M) { return M.winner != null ? 'done' : M.control == null ? (M.qShown ? 'fo' : 'q') : M.strikes >= 3 ? 'steal' : 'play'; }
   function r3pay(M, mi, sign) { if (mi !== 2 || M.winner == null) return; const o = r3other(M, M.winner); g.r3.teams[M.winner].ids.forEach(id => award('r3', id, 5 * sign)); g.r3.teams[o].ids.forEach(id => award('r3', id, 2 * sign)); }
-  function r3win(M, mi, team) { if (M.winner === team) return; r3pay(M, mi, -1); M.winner = team; fx = { n: 'ganador', at: Date.now(), then: 'perdiste' }; r3pay(M, mi, 1); }
+  function r3win(M, mi, team) { if (M.winner === team) return; r3pay(M, mi, -1); M.winner = team; fx = { n: 'mxtriunfo', at: Date.now(), then: 'perdiste' }; r3pay(M, mi, 1); }
   const R3SNAP = ['rev', 'by', 'strikes', 'control', 'steal', 'winner', 'fo', 'buzz', 'qShown'];
   function r3snap(M) { M.hist = M.hist || []; M.hist.push(JSON.stringify(R3SNAP.reduce((o, k) => (o[k] = M[k] === undefined ? null : M[k], o), {}))); if (M.hist.length > 30) M.hist.shift(); }
   function r3fit(M, n) { while (M.rev.length < n) { M.rev.push(false); M.by.push(null); } }

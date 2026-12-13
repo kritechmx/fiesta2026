@@ -531,7 +531,7 @@ let CU = null;
 function countUp(el, to) {
   if (!el) return; const sid = st.step.id;
   if (!CU || CU.sid !== sid) { CU = { sid, t0: performance.now(), done: false }; S.sfx('redoble'); }
-  const run = n => { const e = $('#pc'); if (!e || CU.sid !== sid) return; const k = Math.min(1, (n - CU.t0) / 3000); e.textContent = S.money(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(run); else if (!CU.done) { CU.done = true; S.sfx('caja'); e.classList.add('pop'); } };
+  const run = n => { const e = $('#pc'); if (!e || CU.sid !== sid) return; const k = Math.min(1, (n - CU.t0) / 3000); e.textContent = S.money(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(run); else if (!CU.done) { CU.done = true; S.sfx('caja'); e.classList.add('pop'); if (st.step.type === 'r4rev') setTimeout(() => { if (CU.sid === sid) S.sfx('precio'); }, 700); } };
   requestAnimationFrame(run);
 }
 function rollNums() { S.sfx('suspenso'); const el = () => $('#roll'); const iv = setInterval(() => { const e = el(); if (!e) return clearInterval(iv); e.textContent = String(1 + Math.floor(Math.random() * Math.max(9, st.d.total))).padStart(3, '0'); }, 70); }
@@ -540,10 +540,12 @@ function sounds() {
   const t = st.step.type, id = st.step.id;
   if (id !== lastStep) {
     lastStep = id; S.sfxStop(4);
-    const SND = { dato: 'pop', pedos: 'redoble', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'entrada', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
+    const SND = { dato: 'pop', pedos: 'redoble', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'mx100', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'whoosh' };
     if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
     const hasJ = t === 'title' && roleFiles(st.step.round).length;
-    if (SND[t] && !hasJ) S.sfx(SND[t]);
+    let snd = SND[t];
+    if (t === 'r4q' && st.d.prod && st.d.prod.id === 'lavadora') snd = 'colchones';   // 😂
+    if (snd && !hasJ) S.sfx(snd);
     if (t === 'title' && !roleFiles(st.step.round).length) setTimeout(() => S.sfx('fanfarria'), 700);
     if (t === 'podio') setTimeout(() => S.sfx('fuegos'), 900);
   }
