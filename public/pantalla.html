@@ -183,6 +183,7 @@ body.idle{cursor:none}
 .r3flag{margin-top:18px;font-family:var(--display);font-size:56px;padding:10px 40px;border-radius:24px;border:5px solid var(--gold);animation:slam .6s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 0 5px rgba(5,7,46,.9)}
 .r3flag.steal{background:linear-gradient(180deg,#ff5a6a,#c40020);text-shadow:0 5px 0 #70000f}.r3flag.win{background:linear-gradient(180deg,#ffe56b,#ffb800 55%,#ff8a00);color:#fff;text-shadow:0 5px 0 #9a4a00}
 .prizebox{font-family:var(--display);font-size:64px;padding:14px 44px;border-radius:28px;background:linear-gradient(180deg,rgba(20,40,190,.96),rgba(8,16,100,.96));border:6px solid var(--gold);box-shadow:0 0 0 6px rgba(5,7,46,.9),0 18px 34px rgba(0,0,0,.5)}.prizebox b{color:#ffd21f}
+.allin{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:40;font-family:var(--display);font-size:46px;padding:12px 40px;border-radius:24px;background:linear-gradient(180deg,#7be03a,#2e9a12);border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9);text-shadow:0 4px 0 #1b5a08;white-space:nowrap}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -613,6 +614,9 @@ function director() {
 }
 function overlays() {
   const o = st.overlay;
+  const ai = ov.querySelector('.allin');
+  if (st.allIn && !ai) ov.insertAdjacentHTML('beforeend', '<div class="allin pop">✅ ¡Ya contestaron todos!</div>');
+  if (!st.allIn && ai) ai.remove();
   if (o && o.t === 'salud' && o.at !== lastSalud && S.now() - o.at < 4000) {
     lastSalud = o.at; S.sfx('salud');
     ov.insertAdjacentHTML('beforeend', `<div class="overlay salud"><div><img src="/assets/ic-brindis.webp" style="height:300px" class="pop"><br><b class="neontxt t-yellow">¡SALUD!</b></div></div><div class="confetti"></div>`);

@@ -359,7 +359,7 @@ function tick() {
   if (!st) return; const left = S.left(st.endsAt), tb = $('#tb'), tl = $('#tl'); if (tb && st.timerSecs) tb.style.width = left / st.timerSecs * 100 + '%'; if (tl) tl.textContent = st.endsAt ? `⏱ ${S.fmt(left)}` : '';
   const d = st.d, t = st.step.type, lc = $('#livec'); if (!lc) return;
   let s = '';
-  if (t === 'r1q' || t === 'r4q' || false) s = `${d.answered} de ${d.total} ya contestaron`;
+  if (t === 'r1q' || t === 'r4q' || false) s = st.allIn ? '✅ Ya contestaron todos · quedan 5 segundos' : `${d.answered} de ${d.total} ya contestaron`;
   if (t === 'toma') s = `${Object.keys(d.choice || {}).length} de ${(d.list || []).length} ya eligieron`;
   if (t === 'r2pair') s = `${d.found} ya se encontraron`;
   if (t === 'r5vote' || t === 'awvote') s = `${d.voted} de ${d.total} ya votaron`;

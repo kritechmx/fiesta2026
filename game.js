@@ -354,7 +354,7 @@ module.exports = function attachGame(io, ctx) {
   }
 
   // ------------------------------------------------------------- timers
-  function setTimer(secs) { g.endsAt = secs ? Date.now() + secs * 1000 : null; g.timerFor = secs ? step().id : null; g.timerSecs = secs || 0; }
+  function setTimer(secs) { g.endsAt = secs ? Date.now() + secs * 1000 : null; g.timerFor = secs ? step().id : null; g.timerSecs = secs || 0; g.allIn = null; }
   function enter(st, fromBack) {
     g.overlay = null;
     setTimer(0);
@@ -443,17 +443,19 @@ module.exports = function attachGame(io, ctx) {
   setInterval(() => { try { onTimeout(); } catch (e) { console.error('timeout', e); } }, 250);
 
   // si ya contestaron todos los presentes, el tiempo se recorta a 2 s
+  // si ya contestaron TODOS los que están, el tiempo se acorta a 5 s (y se avisa en pantalla)
   function hurry() {
-    const st = step(); if (!g.endsAt || g.endsAt - Date.now() < 2500) return;
+    const st = step(); if (!g.endsAt || g.endsAt - Date.now() < 5500) return;
     const act = active(); if (!act.length) return;
-    let n = 0;
-    if (st.type === 'r1q') n = Object.keys(g.r1.ans[st.i] || {}).length;
-    else if (st.type === 'r4q') n = Object.keys(g.r4.ans[st.i] || {}).length;
-    else if (st.type === 'r5vote') n = Object.keys(g.r5.votes).length;
-    else if (st.type === 'r6bet') { const D = g.r6.duels[st.i]; n = D ? Object.keys(D.bets).length + D.ids.length : 0; }
-    else if (st.type === 'toma') { const t = g.tomas[st.i]; if (t && t.list.length && Object.keys(t.choice).length >= t.list.length) g.endsAt = Date.now() + 2000; return; }
+    const cnt = o => Object.keys(o || {}).filter(isActive).length;
+    let n = 0, need = act.length;
+    if (st.type === 'r1q') n = cnt(g.r1.ans[st.i]);
+    else if (st.type === 'r4q') n = cnt(g.r4.ans[st.i]);
+    else if (st.type === 'r5vote') n = cnt(g.r5.votes);
+    else if (st.type === 'r6bet') { const D = g.r6.duels[st.i]; n = D ? cnt(D.bets) + D.ids.filter(isActive).length : 0; }
+    else if (st.type === 'toma') { const t = g.tomas[st.i]; if (!t || !t.list.length) return; n = Object.keys(t.choice).length; need = t.list.length; }
     else return;
-    if (n >= act.length) g.endsAt = Date.now() + 2000;
+    if (n >= need) { g.endsAt = Date.now() + 5000; g.allIn = st.id; }
   }
 
   // ------------------------------------------------------------- bots de prueba
@@ -573,6 +575,7 @@ module.exports = function attachGame(io, ctx) {
       step: { id: st.id, type: st.type, round: st.round, i: st.i }, rounds: ROUNDS,
       endsAt: g.endsAt, timerSecs: g.timerSecs, paused: g.paused, overlay: g.overlay, drinks: g.drinks,
       fx, music: db.settings.music, media: db.settings.media,
+      allIn: g.allIn === step().id && !!g.endsAt,
       active: active().length, online: onlineCount(), chingones: db.settings.chingones || 45,
       gone: secret ? Object.keys(g.gone).filter(k => g.gone[k]) : undefined,
       d: stepData(st, secret),
