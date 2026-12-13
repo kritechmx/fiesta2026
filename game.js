@@ -239,7 +239,7 @@ module.exports = function attachGame(io, ctx) {
   const r3other = (M, t) => t === M.a ? M.b : M.a;
   function r3phase(M) { return M.winner != null ? 'done' : M.control == null ? (M.qShown ? 'fo' : 'q') : M.strikes >= 3 ? 'steal' : 'play'; }
   function r3pay(M, mi, sign) { if (mi !== 2 || M.winner == null) return; const o = r3other(M, M.winner); g.r3.teams[M.winner].ids.forEach(id => award('r3', id, 5 * sign)); g.r3.teams[o].ids.forEach(id => award('r3', id, 2 * sign)); }
-  function r3win(M, mi, team) { if (M.winner === team) return; r3pay(M, mi, -1); M.winner = team; fx = { n: 'ganador', at: Date.now() }; r3pay(M, mi, 1); }
+  function r3win(M, mi, team) { if (M.winner === team) return; r3pay(M, mi, -1); M.winner = team; fx = { n: 'ganador', at: Date.now(), then: 'perdiste' }; r3pay(M, mi, 1); }
   const R3SNAP = ['rev', 'by', 'strikes', 'control', 'steal', 'winner', 'fo', 'buzz', 'qShown'];
   function r3snap(M) { M.hist = M.hist || []; M.hist.push(JSON.stringify(R3SNAP.reduce((o, k) => (o[k] = M[k] === undefined ? null : M[k], o), {}))); if (M.hist.length > 30) M.hist.shift(); }
   function r3fit(M, n) { while (M.rev.length < n) { M.rev.push(false); M.by.push(null); } }
@@ -723,7 +723,7 @@ module.exports = function attachGame(io, ctx) {
             const nR = Math.min(9, C().retos.length); let idx = Math.floor(Math.random() * nR); if (R.spin && idx === R.spin.idx) idx = (idx + 1) % nR;
             R.spin = { idx, at: Date.now() }; return done();
           }
-          case 'r2ok': { const s = g.r2.spot[st.i]; if (st.type === 'r2spot' && s) { fx = { n: a.v === true ? 'atino' : 'trombon', at: Date.now() }; if (s.ok === true && a.v !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, -3)); if (a.v === true && s.ok !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, 3)); s.ok = a.v; } return done(); }
+          case 'r2ok': { const s = g.r2.spot[st.i]; if (st.type === 'r2spot' && s) { fx = { n: a.v === true ? 'atino' : 'perdiste', at: Date.now() }; if (s.ok === true && a.v !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, -3)); if (a.v === true && s.ok !== true) g.r2.pairs[s.pair].ids.forEach(id => award('r2', id, 3)); s.ok = a.v; } return done(); }
           case 'r2reroll': if (st.type === 'r2spot') pickSpot(st.i, true); return done();
           case 'r2repair': makePairs(); return done();
           case 'r3': {
@@ -780,7 +780,7 @@ module.exports = function attachGame(io, ctx) {
             return done();
           }
           case 'r5reteams': g.r5.teams = null; g.r5.votes = {}; g.r5.done = false; enter({ type: 'r5teams' }); return done();
-          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; setTimer(0); fx = { n: 'ganador', at: Date.now() }; } return done(); }
+          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; setTimer(0); fx = { n: 'ganador', at: Date.now(), then: 'perdiste' }; } return done(); }
           case 'pedo': { if (st.type === 'pedos' && P(a.id)) { g.pedos = g.pedos || { v: {} }; if (g.pedos.v[a.id] === a.v) delete g.pedos.v[a.id]; else { g.pedos.v[a.id] = a.v; fx = { n: a.v === 'si' ? 'ganador' : 'trombon', at: Date.now() }; } } return done(); }
           case 'r6swap': {
             const D = g.r6.duels[st.i]; if (!['r6pick', 'r6bet'].includes(st.type) || !D || !D.ids.includes(a.pid)) return done();

@@ -559,7 +559,7 @@ function sounds() {
 // efectos disparados desde el control + música de fondo
 function remote() {
   const f = st.fx;
-  if (f && f.at !== lastFxAt) { lastFxAt = f.at; if (S.now() - f.at < 4000) { S.sfx(f.n); if (f.n === 'confeti') extra.insertAdjacentHTML('beforeend', '<div class="confetti"></div>'); if (f.n === 'fuegos') FX.big && FX.big(); if (f.n === 'tache') { ov.insertAdjacentHTML('beforeend', '<div class="bigx"><img src="/assets/big-x.webp"></div>'); FX.shake(main); setTimeout(() => ov.querySelectorAll('.bigx').forEach(x => x.remove()), 1200); } } }
+  if (f && f.at !== lastFxAt) { lastFxAt = f.at; if (S.now() - f.at < 4000) { S.sfx(f.n); clearTimeout(window._thenT); if (f.then) { const at = f.at; window._thenT = setTimeout(() => { if (st.fx && st.fx.at === at) { S.sfxStop(.5); S.sfx(f.then); } }, 4300); } if (f.n === 'confeti') extra.insertAdjacentHTML('beforeend', '<div class="confetti"></div>'); if (f.n === 'fuegos') FX.big && FX.big(); if (f.n === 'tache') { ov.insertAdjacentHTML('beforeend', '<div class="bigx"><img src="/assets/big-x.webp"></div>'); FX.shake(main); setTimeout(() => ov.querySelectorAll('.bigx').forEach(x => x.remove()), 1200); } } }
   director();
 }
 // ---------- DJ automático: fondo / suspenso mientras contestan / jingle de cada ronda / tema en el podio ----------
