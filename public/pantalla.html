@@ -555,7 +555,7 @@ function sounds() {
   const t = st.step.type, id = st.step.id;
   if (id !== lastStep) {
     lastStep = id; S.sfxStop(4);
-    const SND = { r1read: 'whoosh', dato: 'pop', pedos: 'redoble', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'mx100', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'pop' };
+    const SND = { r1read: 'whoosh', dato: 'pop', pedos: 'jpedos', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'mx100', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'pop' };
     if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
     if (t === 'dato') setTimeout(() => { if (lastStep === id) S.sfx('perturbador'); }, 1600);
     const hasJ = t === 'title' && roleFiles(st.step.round).length;
