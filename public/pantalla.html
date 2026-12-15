@@ -565,6 +565,7 @@ function sounds() {
     lastStep = id; S.sfxStop(4);
     const SND = { r1read: 'whoosh', dato: 'pop', pedos: 'jpedos', title: 'entrada', r1rev: 'revelar', r1res: 'suspenso', toma: 'corneta', retos: 'intro', rank: 'noticias', podio: 'ganador', r2pair: 'pop', r2talk: 'cuenta', r2spot: 'whoosh', r3teams: 'intro', r3m: 'mx100', r4q: 'whoosh', r5teams: 'intro', r5pitch: 'entrada', r5res: 'celebra', r6pick: 'redoble', r6play: 'cuenta', r6res: 'aplausos', awvote: 'fanfarria', aw: 'redoble', raffle: 'anuncio', end: 'fuegos', r1q: 'pop' };
     if (t === 'r1rev') setTimeout(() => S.sfx('ohhh'), 900);
+    if (t === 'r5pitch') setTimeout(() => { if (lastStep === id) S.sfx('shark'); }, 300);
     if (t === 'dato') setTimeout(() => { if (lastStep === id) S.sfx('perturbador'); }, 1600);
     const hasJ = t === 'title' && roleFiles(st.step.round).length;
     let snd = SND[t];
@@ -620,7 +621,8 @@ function director() {
   const t = st.step.type, r = st.step.round, sid = st.step.id;
   const left = S.left(st.endsAt), susp = roleFiles('suspenso');
   // Shark Tank: suspenso TODO el tiempo (si hay varias canciones de suspenso, se turnan)
-  if (susp.length && r === 'r5' && R5S.has(t)) { const f = susp[sIdx % susp.length]; return S.mplay(f, { resume: true, loop: susp.length === 1, onend: susp.length > 1 ? () => { sIdx++; director(); } : null }); }
+  const sk = roleFiles('sharktank'), r5l = sk.length ? sk : susp;
+  if (r5l.length && r === 'r5' && R5S.has(t)) { const susp = r5l; const f = susp[sIdx % susp.length]; return S.mplay(f, { resume: true, loop: susp.length === 1, onend: susp.length > 1 ? () => { sIdx++; director(); } : null }); }
   if (susp.length && left > 0 && SUSP.has(t) && !(t === 'toma' && st.d.phase)) { const h = [...String(st.step.id)].reduce((a, c) => a + c.charCodeAt(0), 0); return S.mplay(susp[h % susp.length], { loop: true }); }
   let fondo = roleFiles('fondo'); if (!fondo.length) fondo = list.filter(f => !roles[f] && !/jingle|tema|suspenso/i.test(f));
   if (!fondo.length) return S.mstop();

@@ -69,7 +69,7 @@ module.exports = function attachGame(io, ctx) {
     add('lobby', null);
     add('intro', null);
     // R1
-    const nq = Math.max(C().r1.length, 6);
+    const nq = C().r1.length || 6;
     add('title', 'r1', 1);
     for (let i = 0; i < nq; i++) {
       add('r1read', 'r1', i); add('r1q', 'r1', i); add('r1res', 'r1', i); add('r1rev', 'r1', i);

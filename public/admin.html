@@ -52,6 +52,7 @@ input.filter{max-width:260px}
     <button class="btn yellow" id="bChing">N° chingones</button>
     <button class="btn lime" id="bLive">Juego en vivo…</button>
     <button class="btn" id="bContent">Contenido del juego</button>
+    <button class="btn pink" id="bR1">🗣️ Elegir chismes</button>
     <button class="btn red" id="bR3">🔴 Tableros de Chingones</button>
     <a class="btn pink" href="/control" style="text-decoration:none">Control del show</a>
     <a class="btn" href="/pantalla" target="_blank" style="text-decoration:none">Pantalla</a>
@@ -77,7 +78,7 @@ async function api(url, opts={}){
 }
 async function load(){ data = await api('/api/admin/people'); draw(); drawMedia(); }
 // ---------- música y efectos propios ----------
-const MROLES = [['', 'Fondo (sin asignar)'], ['fondo', '🎶 Fondo (todo el tiempo)'], ['suspenso', '⏳ Suspenso (mientras contestan)'], ['tema', '🎤 Tema principal (podio y cierre)'], ['r1', '🎺 Jingle R1 · Suelta el chisme'], ['r2', '🎺 Jingle R2 · ¿Y tú quién eres?'], ['r3', '🎺 Jingle R3 · Chingones dijeron'], ['r4', '🎺 Jingle R4 · Atínale al precio'], ['r5', '🎺 Jingle R5 · Shark Tank'], ['r6', '🎺 Jingle R6 · ¿A que no puedes?']];
+const MROLES = [['', 'Fondo (sin asignar)'], ['fondo', '🎶 Fondo (todo el tiempo)'], ['suspenso', '⏳ Suspenso (mientras contestan)'], ['sharktank', '🦈 Shark Tank (fondo de la ronda 5)'], ['tema', '🎤 Tema principal (podio y cierre)'], ['r1', '🎺 Jingle R1 · Suelta el chisme'], ['r2', '🎺 Jingle R2 · ¿Y tú quién eres?'], ['r3', '🎺 Jingle R3 · Chingones dijeron'], ['r4', '🎺 Jingle R4 · Atínale al precio'], ['r5', '🎺 Jingle R5 · Shark Tank'], ['r6', '🎺 Jingle R6 · ¿A que no puedes?']];
 function drawMedia(){
   const m = data.settings.media || { music:[], sfx:[] };
   const box = (kind, title, help) => `<div class="mbox"><h3>${title}</h3><p class="small muted" style="margin:0 0 6px">${help}</p>
@@ -207,6 +208,54 @@ $('#bContent').onclick = async () => {
   $('#dClose').onclick = () => dlg.close();
   $('#cs').onclick = async () => { try { const v = JSON.parse($('#cv').value); const r = await api('/api/admin/content', { method:'POST', body: JSON.stringify({ [$('#ck').value]: v }) }); Object.assign(c, r); toast('Guardado ✅'); } catch(e){ toast('JSON inválido: ' + e.message); } };
   $('#cg').onclick = async () => { const k = $('#ck').value === 'r3' ? 'r3' : 'r1'; if (!confirm('¿Generar ' + k.toUpperCase() + ' automáticamente? Reemplaza lo que hay.')) return; const r = await api('/api/admin/gen/' + k, { method:'POST' }); Object.assign(c, r); load(); toast('Generado ✅'); };
+};
+// ---------- elegir los chismes de la Ronda 1 ----------
+$('#bR1').onclick = async () => {
+  const c = await api('/api/admin/content');
+  const cur = (c.r1 || []).filter(q => q && q.author);
+  const items = [];
+  data.people.filter(p => !p.bot && p.anecdotes && p.anecdotes.length).forEach(p => p.anecdotes.forEach((a, i) => {
+    const q = cur.find(x => x.author === p.id && (x.src === i || (x.src == null && x.text === a)));
+    items.push({ pid: p.id, i, orig: a, text: q ? q.text : a, on: !!q, ord: q ? cur.indexOf(q) : 999 });
+  }));
+  // los que ya están elegidos van primero (en su orden)
+  items.sort((a, b) => (b.on - a.on) || (a.ord - b.ord));
+  const dlg = $('#dlg'); dlg.style.maxWidth = '860px';
+  const P = id => data.people.find(x => x.id === id) || {};
+  const draw = () => {
+    const n = items.filter(x => x.on).length;
+    dlg.innerHTML = `<h2 style="margin:0 0 6px">🗣️ Chismes de “Suelta el chisme”</h2>
+      <p class="small muted" style="margin:0 0 10px">Palomea los que quieres (recomendado: 8). Puedes recortar el texto para que se lea rápido. Las 4 opciones de cada pregunta se arman solas con gente de otras empresas.</p>
+      <div style="max-height:62vh;overflow:auto">${items.map((x, k) => { const pp = P(x.pid); return `<div class="mbox" style="margin:6px 0;${x.on ? 'border-color:#ff3ea5' : 'opacity:.75'}">
+        <label class="row" style="gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-k="${k}" ${x.on ? 'checked' : ''} style="width:22px;height:22px"><b>${esc(pp.name || '?')}</b><span class="small muted">${esc(pp.nick || '')} · ${esc(pp.company || '')}${pp.consent ? '' : ' · <span class="warn">no autorizó</span>'}</span></label>
+        <textarea class="in" data-t="${k}" rows="${Math.min(6, Math.ceil(x.text.length / 80) + 1)}" style="margin-top:6px;font-size:15px">${esc(x.text)}</textarea>
+        <div class="small muted">${x.text.length} letras${x.text !== x.orig ? ' · editado <button class="mini" data-o="' + k + '">↩️ original</button>' : ''}</div></div>`; }).join('')}</div>
+      <div class="row" style="margin-top:12px"><button class="btn pink" id="r1save">Guardar ${n} chismes</button><button class="btn ghost" id="dClose">Cerrar</button></div>`;
+    dlg.querySelectorAll('[data-k]').forEach(b => b.onchange = () => { items[+b.dataset.k].on = b.checked; draw(); });
+    dlg.querySelectorAll('[data-t]').forEach(b => b.oninput = () => { items[+b.dataset.t].text = b.value; });
+    dlg.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const x = items[+b.dataset.o]; x.text = x.orig; draw(); });
+    $('#dClose').onclick = () => dlg.close();
+    $('#r1save').onclick = async () => {
+      const sel = items.filter(x => x.on && x.text.trim());
+      if (!sel.length) return toast('Elige al menos uno');
+      const ppl = data.people.filter(p => !p.bot);
+      const shuf = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+      const r1 = sel.map(x => {
+        const au = P(x.pid), keep = cur.find(q => q.author === x.pid && Array.isArray(q.opts) && q.opts.length === 4);
+        let opts = keep ? keep.opts : null;
+        if (!opts) {
+          const others = shuf(ppl.filter(o => o.id !== x.pid));
+          const good = others.filter(o => o.company !== au.company && o.photoV), diff = others.filter(o => o.company !== au.company);
+          const pick = [...good, ...diff, ...others].filter((v, i, a) => a.indexOf(v) === i).slice(0, 3).map(o => o.id);
+          opts = shuf([x.pid, ...pick]);
+        }
+        return { text: x.text.trim(), author: x.pid, opts, src: x.i };
+      });
+      await api('/api/admin/content', { method: 'POST', body: JSON.stringify({ r1 }) });
+      toast(`Listo ✅ ${r1.length} chismes en la Ronda 1`); dlg.close();
+    };
+  };
+  draw(); dlg.showModal();
 };
 // ---------- editor de tableros de "Chingones dijeron" ----------
 $('#bR3').onclick = async () => {
