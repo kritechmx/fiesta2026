@@ -161,7 +161,7 @@ function script() {
     case 'r5res': return 'Resultados… el equipo ganador se lleva 5,000 puntos cada quien. Los 2 equipos con menos votos… ¡toman!';
     case 'r6pick': return d.duel ? `Al frente: <b>${d.duel.ids.map(x => esc(P(x).name)).join(', ')}</b>. Duelo: <b>${esc(d.duel.ch.name)}</b>. ${esc(d.duel.ch.desc)}` : '';
     case 'r6bet': return '¡Apuesten desde el cel quién gana! Tienen 25 segundos.';
-    case 'r6play': return d.duel && d.duel.ch && !d.duel.ch.secs ? '¡Arranca! Es eliminatoria: cada que alguien repita, tarde o pierda, márcalo con ❌. Cuando quede uno, gana solo 🏆' : '¡Arranca el duelo! Cuando termine, toca 🏆 al ganador.';
+    case 'r6play': return '¡Arranca el duelo! Cada que alguien pierda (repite, tarda, se le cae…), márcalo con ❌. Cuando quede uno, gana solo 🏆';
     case 'r6res': return 'Los que apostaron mal… ¡toman! 🍻';
     case 'awvote': return 'Voten en su cel por los premios de la noche.';
     case 'aw': return d.award ? `Y el premio a <b>${esc(d.award.name)}</b> es para…` : '';
@@ -195,7 +195,7 @@ function nextbar() {
     else if (ph === 'fo' || ph === 'play' || ph === 'steal') { const w = r3who(M, d); hint = w.ask ? w.hint : 'Toca arriba ☝️ la respuesta que dijo'; acts = w.ask ? [] : [A(ph === 'play' ? `❌ No está · tache ${M.strikes + 1}/3` : ph === 'steal' ? '❌ No está · no robaron' : '❌ No está en el tablero', { t: 'r3', v: ph === 'fo' ? 'fo' : 'miss', k: -1 }, 'red')]; skip = true; }
     else { hint = allRev ? '¡Listo! Pasen a lo que sigue' : '¿Enseñamos las que nadie dijo?'; acts = allRev ? [NEXT()] : [A('👀 Revelar las que faltaron', { t: 'r3', v: 'revealAll' }, 'cyan'), NEXT()]; }
   }
-  else if (t === 'r6play' && d.duel && !d.duel.winner) { const out = d.duel.out || [], rem = d.duel.ids.filter(x => !out.includes(x)); hint = (d.duel.ch && !d.duel.ch.secs) ? `Eliminatoria: quedan ${rem.length} · toca ❌ arriba al que pierda` : 'Toca 🏆 arriba al ganador (o ❌ a los que van perdiendo)'; acts = []; skip = true; }
+  else if (t === 'r6play' && d.duel && !d.duel.winner) { const out = d.duel.out || [], rem = d.duel.ids.filter(x => !out.includes(x)); hint = `Quedan ${rem.length} · toca ❌ arriba al que pierda`; acts = []; skip = true; }
   else if (t === 'r1read') { hint = 'Cuando terminen de leerlo…'; acts = [NEXT('🗳️ Abrir votación ›')]; }
   else if (t === 'raffle') { hint = d.drawn.length ? `${d.drawn.length} boleto(s) sacados` : ''; acts = [A('🎟️ Sacar boleto', { t: 'draw' }, 'yellow')]; skip = true; }
   else acts = [NEXT()];
@@ -206,7 +206,7 @@ function nextbar() {
 // ---------- instrucciones de cada juego para Elias ----------
 const HOWTO = {
   dato: ['Datos curiosos', ['Antes de cada ranking salen 3 datos curiosos del registro, uno por uno.', 'Léelos en voz alta y que la persona levante la mano 🙋. Sin votación ni puntos.', 'Siguiente = otro dato; después del 3° sigue el ranking.']],
-  pedos: ['Los más pedos', ['Al final sale el top 3 de quién tomó más shots (castigos + tragos regalados).', 'Pasan al frente, los pruebas y marcas 🥴 Sí está pedo o 😇 Se hace.']],
+  pedos: ['Los más pedos', ['Al final sale el top 3 de quién tomó más shots (castigos + tragos regalados).', 'Pasan al frente, los pruebas y marcas 🥴 ¡Despedido! (sí está pedo) o 😇 Se hace.']],
   r1: ['Suelta el chisme', ['En la pantalla sale un chisme real de alguien de aquí y 4 opciones.', 'Todos votan en su cel de quién es (20 seg).', 'Siguiente: se ven los votos. Siguiente: se revela quién fue → que cuente rápido la historia 🎤.', 'Son 6 chismes. Después del 3 y del 6, los que fallaron la mayoría toman.', 'Puntos: +1,000 por cada acierto.']],
   r2: ['¿Y tú quién eres?', ['A cada quien le toca una pareja de OTRA empresa (mismo color y emoji en el cel).', '1 min para encontrarse, luego 5 min de plática; a la mitad suena la campana y cambian.', 'Luego pasan 4 parejas al frente: uno dice 3 cosas que aprendió del otro.', 'Tú marcas ✅ Atinó o ❌ Falló (abajo). Si falla, la pareja toma.']],
   r3: ['Chingones dijeron (100 mexicanos)', ['4 equipos. Semifinal 1, Semifinal 2 y Gran final.', '1) Cara a cara: la app elige a uno de cada equipo (si no está, cámbialo con 🔄). Pasan al frente con su cel: les sale un botón rojo. Lees la pregunta (la pantalla todavía no la enseña) y el que apriete primero contesta primero. Luego pica 📢 Mostrar pregunta. El que diga la respuesta MÁS ALTA gana el control (márcalo abajo).', '2) El equipo con el control va contestando. Si le atinan a una del tablero, tócala para revelarla. Si no está, pica ❌ Tache.', '3) Con 3 taches, el OTRO equipo tiene UNA oportunidad de robar: si dicen una que esté en el tablero → ✅ Robó (se llevan todos los puntos). Si no → ❌ No robó (gana el que tenía el control).', '4) Si sacan todo el tablero sin 3 taches, gana el equipo con el control.', 'Los números del tablero = cuántas personas contestaron eso en la encuesta. Los que pierden las semis toman.']],
@@ -307,7 +307,7 @@ function ctx() {
     }
     case 'r5teams': return ADM() ? b('Rehacer equipos', { t: 'r5reteams' }, 'var(--orange)') : '';
     case 'pedos': return d.top.length ? `<h3>¿De verdad están pedos?</h3>${d.top.map((x, k) => { const v = d.v[x.id], sb = (txt, val, c) => `<button class="sbtn" style="--c:${c};flex:0 0 auto;padding:10px 12px;${v === val ? 'outline:3px solid #fff' : v ? 'opacity:.45' : ''}" data-a='${esc(JSON.stringify({ t: 'pedo', id: x.id, v: val }))}'>${txt}</button>`;
-      return `<div class="ansrow">${face(x.id, 'mini-face')}<span style="flex:1"><b>${k + 1}°</b> ${esc(P(x.id).name)} <span class="muted small">🥃 ${x.n}</span></span>${sb('🥴 Sí', 'si', 'var(--lime)')}${sb('😇 Se hace', 'no', 'var(--cyan)')}</div>`; }).join('')}` : '';
+      return `<div class="ansrow">${face(x.id, 'mini-face')}<span style="flex:1"><b>${k + 1}°</b> ${esc(P(x.id).name)} <span class="muted small">🥃 ${x.n}</span></span>${sb('🥴 ¡Despedido!', 'si', 'var(--lime)')}${sb('😇 Se hace', 'no', 'var(--cyan)')}</div>`; }).join('')}` : '';
     case 'r6pick': case 'r6bet': return d.duel ? `<h3>¿Alguien no puede o no está? Cámbialo</h3>${d.duel.ids.map(id => `<div class="ansrow">${face(id, 'mini-face')}<span style="flex:1">${esc(P(id).name)}</span><button class="sbtn" style="--c:var(--orange);flex:0 0 auto;padding:10px 14px" data-a='${esc(JSON.stringify({ t: 'r6swap', pid: id }))}'>🔄 Cambiar</button></div>`).join('')}<div class="mt">${b('🔀 Cambiar a los 4', { t: 'r6reroll' }, 'var(--cyan)')}</div>` : '';
     case 'r6play': case 'r6res': {
       if (!d.duel) return '';
@@ -316,8 +316,8 @@ function ctx() {
         ${D.ids.map(id => { const o = out.includes(id), w = D.winner === id;
           return `<div class="ansrow" style="${o ? 'opacity:.5' : ''}">${face(id, 'mini-face')}<span style="flex:1;font-weight:800">${w ? '🏆 ' : o ? '❌ ' : ''}${esc(nm(id))}</span>
             <button class="sbtn" style="--c:${o ? 'var(--orange)' : 'var(--red)'};flex:0 0 auto;padding:10px 12px" data-a='${esc(JSON.stringify({ t: 'r6out', v: id }))}'>${o ? '↩️ Regresar' : '❌ Fuera'}</button>
-            ${o ? '' : `<button class="sbtn ${w ? 'on' : ''}" style="--c:var(--lime);flex:0 0 auto;padding:10px 12px" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>🏆 Ganó</button>`}</div>`; }).join('')}
-        <p class="small muted mt">Si es eliminatoria (marcas, piedra-papel-tijera…), ve sacando con ❌ y el último gana solo. Si no, toca 🏆 directo al ganador.</p>`;
+            </div>`; }).join('')}
+        <p class="small muted mt">Ve sacando con ❌ a los que pierdan. El último que quede gana solo 🏆</p>`;
     }
     case 'raffle': return `<input class="in" id="prize" placeholder="¿Qué se rifa? (sale en la pantalla)" value="${esc(prize)}"><div class="g2 mt">${b('🎟️ Sacar boleto', { t: 'draw' }, 'var(--yellow)')}${ADM() ? b('↩️ Deshacer último', { t: 'undraw' }, 'var(--red)') : ''}</div>
       <div class="mt small">${d.drawn.map(x => `#${String(x.num).padStart(3, '0')} · ${esc(P(x.pid).name)}${x.prize ? ' · ' + esc(x.prize) : ''}`).join('<br>')}</div>`;

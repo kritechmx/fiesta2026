@@ -178,7 +178,7 @@ body.idle{cursor:none}
 .pblk{width:100%;border-radius:24px 24px 0 0;background:linear-gradient(180deg,#e2352f,#7c0f1d);border:5px solid var(--gold);display:flex;flex-direction:column;align-items:center;padding-top:14px}
 .pblk b{font-family:var(--display);font-size:80px;line-height:1;color:#ffd21f;text-shadow:0 5px 0 #5a0a10}.pblk span{font-size:34px;font-weight:800}
 .stamp{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-14deg);font-family:var(--display);font-size:40px;line-height:1.05;text-align:center;padding:10px 18px;border:7px solid;border-radius:16px;background:rgba(0,0,0,.55);animation:stampin .45s cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap}
-.stamp.si{color:#7dff4a;border-color:#7dff4a}.stamp.no{color:#5fe3ff;border-color:#5fe3ff}
+.stamp.si{color:#ff4255;border-color:#ff4255}.stamp.no{color:#5fe3ff;border-color:#5fe3ff}
 @keyframes stampin{from{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
 .r3flag{margin-top:18px;font-family:var(--display);font-size:56px;padding:10px 40px;border-radius:24px;border:5px solid var(--gold);animation:slam .6s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 0 5px rgba(5,7,46,.9)}
 .r3flag.steal{background:linear-gradient(180deg,#ff5a6a,#c40020);text-shadow:0 5px 0 #70000f}.r3flag.win{background:linear-gradient(180deg,#ffe56b,#ffb800 55%,#ff8a00);color:#fff;text-shadow:0 5px 0 #9a4a00}
@@ -305,7 +305,7 @@ function render() {
       h = `<div class="tbanner red" style="font-size:66px;margin:-40px 0 10px">🥴 LOS MÁS PEDOS DE LA NOCHE</div>
         <div class="sub subbox" style="margin-bottom:24px">Según los shots que les tocaron · ¡pasen al frente! 🫵</div>
         ${top.length ? `<div class="pedos">${ord.map(k => { const x = top[k], v = d.v[x.id];
-          return `<div class="pcol enter" style="--d:${(2 - k) * .6}s"><div class="pfwrap">${k === 0 ? `<span class="bwrap"><span class="burst" style="--bs:640px"></span>${F(x.id, 'f300')}</span>` : F(x.id, 'f220')}${v ? `<div class="stamp ${v}">${v === 'si' ? 'CERTIFICADO<br>PEDO 🥴' : 'SE HACE<br>😇'}</div>` : ''}</div>
+          return `<div class="pcol enter" style="--d:${(2 - k) * .6}s"><div class="pfwrap">${k === 0 ? `<span class="bwrap"><span class="burst" style="--bs:640px"></span>${F(x.id, 'f300')}</span>` : F(x.id, 'f220')}${v ? `<div class="stamp ${v}">${v === 'si' ? '¡ESTÁS<br>DESPEDIDO! 🥴' : 'SE HACE<br>😇'}</div>` : ''}</div>
             <div class="pnm">${esc(P(x.id).name)}</div><div class="pco">${esc(P(x.id).company)}</div>
             <div class="pblk" style="height:${H[k] - 250}px"><b>${k + 1}°</b><span>🥃 ${x.n} shot${x.n === 1 ? '' : 's'}</span></div></div>`; }).join('')}</div>`
         : '<div class="t-title neontxt">Nadie tomó… ¿qué pasó? 🤨</div>'}`;
