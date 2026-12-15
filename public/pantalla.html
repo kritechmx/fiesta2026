@@ -186,6 +186,9 @@ body.idle{cursor:none}
 .allin{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:40;font-family:var(--display);font-size:46px;padding:12px 40px;border-radius:24px;background:linear-gradient(180deg,#7be03a,#2e9a12);border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9);text-shadow:0 4px 0 #1b5a08;white-space:nowrap}
 .duel .c{position:relative}.duel .c.outd>*:not(.xout){opacity:.35;filter:grayscale(1)}.xout{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-size:150px;z-index:3;filter:drop-shadow(0 6px 0 rgba(0,0,0,.6));animation:stampin2 .4s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes stampin2{from{transform:translateX(-50%) scale(3);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.pfwrap.fired .face,.pfwrap.fired img.face,.pfwrap.fired .bwrap>*:not(.burst){filter:grayscale(.7) brightness(.55)}
+.sello{position:absolute;left:50%;top:52%;width:460px;max-width:none;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 8px 10px rgba(0,0,0,.6));animation:selloin .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes selloin{from{transform:translate(-50%,-50%) scale(3.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -305,7 +308,7 @@ function render() {
       h = `<div class="tbanner red" style="font-size:66px;margin:-40px 0 10px">🥴 LOS MÁS PEDOS DE LA NOCHE</div>
         <div class="sub subbox" style="margin-bottom:24px">Según los shots que les tocaron · ¡pasen al frente! 🫵</div>
         ${top.length ? `<div class="pedos">${ord.map(k => { const x = top[k], v = d.v[x.id];
-          return `<div class="pcol enter" style="--d:${(2 - k) * .6}s"><div class="pfwrap">${k === 0 ? `<span class="bwrap"><span class="burst" style="--bs:640px"></span>${F(x.id, 'f300')}</span>` : F(x.id, 'f220')}${v ? `<div class="stamp ${v}">${v === 'si' ? '¡ESTÁS<br>DESPEDIDO! 🥴' : 'SE HACE<br>😇'}</div>` : ''}</div>
+          return `<div class="pcol enter" style="--d:${(2 - k) * .6}s"><div class="pfwrap ${v === 'si' ? 'fired' : ''}">${k === 0 ? `<span class="bwrap"><span class="burst" style="--bs:640px"></span>${F(x.id, 'f300')}</span>` : F(x.id, 'f220')}${v === 'si' ? '<img class="sello" src="/assets/sello-despedido.webp" alt="¡Estás despedido!">' : v ? '<div class="stamp no">SE HACE<br>😇</div>' : ''}</div>
             <div class="pnm">${esc(P(x.id).name)}</div><div class="pco">${esc(P(x.id).company)}</div>
             <div class="pblk" style="height:${H[k] - 250}px"><b>${k + 1}°</b><span>🥃 ${x.n} shot${x.n === 1 ? '' : 's'}</span></div></div>`; }).join('')}</div>`
         : '<div class="t-title neontxt">Nadie tomó… ¿qué pasó? 🤨</div>'}`;

@@ -797,7 +797,7 @@ module.exports = function attachGame(io, ctx) {
             if (rem.length === 1 && !D.winner) { D.winner = rem[0]; D.auto = true; setTimer(0); fx = { n: 'ganador', at: Date.now() }; }
             return done();
           }
-          case 'pedo': { if (st.type === 'pedos' && P(a.id)) { g.pedos = g.pedos || { v: {} }; if (g.pedos.v[a.id] === a.v) delete g.pedos.v[a.id]; else { g.pedos.v[a.id] = a.v; fx = { n: a.v === 'si' ? 'ganador' : 'trombon', at: Date.now() }; } } return done(); }
+          case 'pedo': { if (st.type === 'pedos' && P(a.id)) { g.pedos = g.pedos || { v: {} }; if (g.pedos.v[a.id] === a.v) delete g.pedos.v[a.id]; else { g.pedos.v[a.id] = a.v; fx = { n: a.v === 'si' ? 'despedido' : 'trombon', at: Date.now() }; } } return done(); }
           case 'r6swap': {
             const D = g.r6.duels[st.i]; if (!['r6pick', 'r6bet'].includes(st.type) || !D || !D.ids.includes(a.pid)) return done();
             const taken = new Set(); g.r6.duels.forEach(x => x && x.ids.forEach(id => taken.add(id)));
