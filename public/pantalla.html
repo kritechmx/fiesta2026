@@ -189,6 +189,7 @@ body.idle{cursor:none}
 .pfwrap.fired .face,.pfwrap.fired img.face,.pfwrap.fired .bwrap>*:not(.burst){filter:grayscale(.7) brightness(.55)}
 .sello{position:absolute;left:50%;top:52%;width:460px;max-width:none;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 8px 10px rgba(0,0,0,.6));animation:selloin .45s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes selloin{from{transform:translate(-50%,-50%) scale(3.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.cointro{display:flex;gap:40px;justify-content:center;align-items:center;margin-top:30px}.cointro>div{width:250px;height:150px;display:grid;place-items:center;border-radius:28px;background:rgba(255,255,255,.95);border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9),0 16px 30px rgba(0,0,0,.45);padding:18px}.cointro img{max-width:100%;max-height:100%}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -295,6 +296,13 @@ function render() {
     }
     case 'title':
       h = `<div class="slam"><span class="bwrap"><span class="burst" style="--bs:1100px"></span>${logoR(r, 600)}</span></div><div class="rbanner"><span class="neontxt">RONDA ${st.rounds[r].n}</span></div><div class="sub subbox">${RULES[r]}</div>`; break;
+    case 'intro': {
+      const CO = [['kritech', 'KRITECH'], ['shipsei', 'Shipsei'], ['studioaroma', 'Studio Aroma'], ['pillobox', 'PilloBox'], ['mtlogistics', 'MT Logistics']];
+      h = `<img src="/assets/logo.webp" class="float enter" style="width:780px;margin-top:-40px">
+        <div class="cointro">${CO.map(([k, n], i) => `<div class="enter" style="--d:${1.2 + i * .9}s;animation-delay:${1.2 + i * .9}s"><img src="/assets/co-${k}.webp" alt="${n}"></div>`).join('')}</div>`;
+      ex = '<div class="confetti" data-k="small"></div>';
+      break;
+    }
     case 'dato': {
       if (d.missing) { h = '<div class="t-title neontxt">—</div>'; break; }
       const it = d.items, cur = it.length - 1;
@@ -490,7 +498,7 @@ function render() {
   const isNew = st.step.id !== lastScene; lastScene = st.step.id;
   main.innerHTML = `<div class="${isNew ? 'enter' : ''}" style="display:flex;flex-direction:column;align-items:center;width:100%">${h}</div>`;
   if (isNew && t === 'title') FX.shake && setTimeout(() => FX.shake(main), 420);
-  extra.innerHTML = ex + (st.endsAt ? `<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(0,0,0,.6)" stroke="rgba(255,255,255,.12)" stroke-width="8"/><circle id="tr" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" style="filter:drop-shadow(0 0 6px var(--acc))"/></svg><b id="tn"></b></div>` : '');
+  extra.innerHTML = ex + (st.endsAt && t !== 'intro' ? `<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(0,0,0,.6)" stroke="rgba(255,255,255,.12)" stroke-width="8"/><circle id="tr" cx="50" cy="50" r="44" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" style="filter:drop-shadow(0 0 6px var(--acc))"/></svg><b id="tn"></b></div>` : '');
 }
 
 function live() {
@@ -499,7 +507,7 @@ function live() {
   if (tn) { tn.textContent = left > 99 ? S.fmt(left) : left; tn.style.fontSize = left > 99 ? '44px' : ''; }
   if (tr && st.timerSecs) tr.style.strokeDashoffset = 276.5 * (1 - left / st.timerSecs);
   const tm = document.querySelector('.timer'); if (tm) tm.classList.toggle('urgent', left != null && left <= 5 && left > 0);
-  if (left != null && left <= 5 && left > 0 && left !== lastTick) { lastTick = left; if (window._tt !== st.step.id + '|' + st.endsAt) { window._tt = st.step.id + '|' + st.endsAt; S.sfx('tictac'); } ov.querySelectorAll('.bigcount').forEach(x => x.remove()); ov.insertAdjacentHTML('beforeend', `<div class="bigcount"><b>${left}</b></div>`); setTimeout(() => ov.querySelectorAll('.bigcount').forEach(x => x.remove()), 950); }
+  if (left != null && left <= 5 && left > 0 && left !== lastTick && st.step.type !== 'intro') { lastTick = left; if (window._tt !== st.step.id + '|' + st.endsAt) { window._tt = st.step.id + '|' + st.endsAt; S.sfx('tictac'); } ov.querySelectorAll('.bigcount').forEach(x => x.remove()); ov.insertAdjacentHTML('beforeend', `<div class="bigcount"><b>${left}</b></div>`); setTimeout(() => ov.querySelectorAll('.bigcount').forEach(x => x.remove()), 950); }
   if (left === 0 && lastTick === 1) { lastTick = 0; S.sfx('tiempo'); }
   const d = st.d, t = st.step.type;
   const set = (id, v) => { const e = $('#' + id); if (e) e.textContent = v; };
@@ -600,7 +608,9 @@ function director() {
   if (M.oneshot && M.oneshot.at !== lastOne) { lastOne = M.oneshot.at; if (S.now() - M.oneshot.at < 10000) { const f = list.includes(M.oneshot.file) ? M.oneshot.file : M.oneshot.role ? pickRole(M.oneshot.role) : null; if (f) return one(f); } }
   { const t = st.step.type, sid = st.step.id;
     if (t === 'title' && !jDone[sid]) { jDone[sid] = 1; const j = pickRole(st.step.round); if (j) return one(j); }
-    if ((t === 'podio' || t === 'end') && !jDone[sid]) { jDone[sid] = 1; const j = pickRole('tema'); if (j) return one(j); } }
+    const temas = roleFiles('tema'), v2 = temas.find(f => /v2/i.test(f)), t1 = temas.find(f => !/v2/i.test(f)) || temas[0];
+    if (t === 'intro' && !jDone[sid]) { jDone[sid] = 1; const j = v2 || t1; if (j) return one(j); }
+    if ((t === 'podio' || t === 'end') && !jDone[sid]) { jDone[sid] = 1; if (t1) return one(t1); } }
   if (oneOn) return;
   if (!M.on) return S.mstop();
   if (M.mode === 'manual') {

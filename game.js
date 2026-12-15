@@ -17,7 +17,7 @@ const ROUNDS = {
 };
 const CAP = { r1: 5, r4: 5 };          // tope de puntos por ronda (en unidades base)
 const PTS = 1000;                        // cada unidad base vale 1,000 puntos en pantalla
-const T = { r1q: 20, r2pair: 60, r2talk: 300, r4q: 25, r5prep: 300, r5pitch: 120, r5vote: 45, r6bet: 25, awvote: 90, toma: 30 };
+const T = { intro: 44, r1q: 20, r2pair: 60, r2talk: 300, r4q: 25, r5prep: 300, r5pitch: 120, r5vote: 45, r6bet: 25, awvote: 90, toma: 30 };
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
@@ -67,6 +67,7 @@ module.exports = function attachGame(io, ctx) {
     const s = [], add0 = (type, round, i, extra) => s.push(Object.assign({ id: type + (i != null ? ':' + i : ''), type, round, i }, extra || {}));
     const add = (type, round, i, extra) => { if (type === 'rank') add0('dato', round, i); add0(type, round, i, extra); };
     add('lobby', null);
+    add('intro', null);
     // R1
     const nq = Math.max(C().r1.length, 6);
     add('title', 'r1', 1);
@@ -369,6 +370,7 @@ module.exports = function attachGame(io, ctx) {
         break;
       }
       case 'toma': computeToma(st); setTimer(T.toma); break;
+      case 'intro': if (!fromBack) setTimer(T.intro); break;
       case 'dato': { const D = makeDato(st.i); if (D) D.show = Math.max(D.show || 0, 1); break; }
       case 'pedos': g.pedos = g.pedos || { v: {} }; break;
       case 'retos': g.retos[st.i] = g.retos[st.i] || { spin: null, respins: 0 }; break;
@@ -439,7 +441,7 @@ module.exports = function attachGame(io, ctx) {
     g.endsAt = null;
     if (st.type === 'toma') { const T = g.tomas[st.i]; if (T && !(T.phase > 0)) { tomaSeal(T); save(); return emit(); } }
     // pasos que avanzan solos al acabar el tiempo
-    if (['r1q', 'r4q', 'r6bet', 'r5vote'].includes(st.type)) return go(g.stepIdx + 1);
+    if (['intro', 'r1q', 'r4q', 'r6bet', 'r5vote'].includes(st.type)) return go(g.stepIdx + 1);
     emit();
   }
   setInterval(() => { try { onTimeout(); } catch (e) { console.error('timeout', e); } }, 250);

@@ -117,7 +117,7 @@ function soundPanel() {
 }
 const RN = r => st.rounds[r] ? `R${st.rounds[r].n} · ${st.rounds[r].name}` : r === 'fin' ? 'Cierre' : '';
 function label(s) {
-  const L = { lobby: 'Bienvenida / lobby', title: 'Presentación de la ronda', r1read: '📖 Leer el chisme', r1q: '🗳️ Votación', r1res: 'Resultados de la votación', r1rev: 'Revelar quién fue', toma: '¡A tomar!', retos: 'Ruleta de retos', rank: 'Ranking',
+  const L = { lobby: 'Bienvenida / lobby', intro: '🎬 Intro de la fiesta', title: 'Presentación de la ronda', r1read: '📖 Leer el chisme', r1q: '🗳️ Votación', r1res: 'Resultados de la votación', r1rev: 'Revelar quién fue', toma: '¡A tomar!', retos: 'Ruleta de retos', rank: 'Ranking',
     r2pair: 'Encontrar pareja', r2talk: 'Plática (5 min)', r2spot: 'Pareja al frente', r3teams: 'Formar equipos', r3m: 'Enfrentamiento', r4q: 'Producto', r4rev: 'Precio real', r5teams: 'Equipos y productos', r5prep: 'Preparación (5 min)', r5pitch: 'Pitch del equipo', r5vote: 'Votación', r5res: 'Resultados',
     dato: '💡 Datos curiosos', pedos: '🥴 Los más pedos', r6pick: 'Elegir competidores', r6bet: 'Apuestas', r6play: '¡Duelo!', r6res: 'Ganador del duelo', awvote: 'Votación de premios', aw: 'Premio', podio: 'Podio final', raffle: 'Rifa', end: 'Fin' };
   let n = L[s.type] || s.type;
@@ -138,6 +138,7 @@ function script() {
       r4: '<b>¡Atínale al precio!</b> Les enseño un producto y escriben en su cel cuánto creen que cuesta. El que más se acerque, gana.',
       r5: '<b>Shark Tank: el vendedor de humo.</b> Cada equipo tiene que vender un producto absurdo. 5 minutos para preparar, 2 para vender.',
       r6: '<b>¿A que no puedes?</b> Duelos en vivo. Los demás apuestan desde su cel quién gana. Si fallan… toman.' })[r];
+    case 'intro': return '🎬 Suena la canción de La Gran Peda (43 seg) con los logos de las 5 empresas. ¡Que griten cuando escuchen su empresa! Al terminar la canción pasa sola a <b>Suelta el chisme</b>.';
     case 'r1read': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lee el chisme en voz alta (sin prisa, no hay tiempo corriendo): <b>“${esc(d.text)}”</b><br><span class="muted small">Es de: ${esc(P(d.author).name)} · cuando terminen de leer, abre la votación.</span>`;
     case 'r1q': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lean el chisme en la pantalla. ¿De quién será? <b>Tienen 20 segundos.</b><br><span class="muted small">Respuesta: ${esc(P(d.author).name)}</span>`;
     case 'r1res': return 'Así votaron… ¿quién creen que sea? 🤔';
@@ -196,6 +197,7 @@ function nextbar() {
     else { hint = allRev ? '¡Listo! Pasen a lo que sigue' : '¿Enseñamos las que nadie dijo?'; acts = allRev ? [NEXT()] : [A('👀 Revelar las que faltaron', { t: 'r3', v: 'revealAll' }, 'cyan'), NEXT()]; }
   }
   else if (t === 'r6play' && d.duel && !d.duel.winner) { const out = d.duel.out || [], rem = d.duel.ids.filter(x => !out.includes(x)); hint = `Quedan ${rem.length} · toca ❌ arriba al que pierda`; acts = []; skip = true; }
+  else if (t === 'intro') { hint = 'Pasa solo cuando acabe la canción'; acts = []; skip = true; }
   else if (t === 'r1read') { hint = 'Cuando terminen de leerlo…'; acts = [NEXT('🗳️ Abrir votación ›')]; }
   else if (t === 'raffle') { hint = d.drawn.length ? `${d.drawn.length} boleto(s) sacados` : ''; acts = [A('🎟️ Sacar boleto', { t: 'draw' }, 'yellow')]; skip = true; }
   else acts = [NEXT()];
