@@ -230,14 +230,17 @@ $('#bR1').onclick = async () => {
         <label class="row" style="gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-k="${k}" ${x.on ? 'checked' : ''} style="width:22px;height:22px"><b>${esc(pp.name || '?')}</b><span class="small muted">${esc(pp.nick || '')} · ${esc(pp.company || '')}${pp.consent ? '' : ' · <span class="warn">no autorizó</span>'}</span></label>
         <textarea class="in" data-t="${k}" rows="${Math.min(6, Math.ceil(x.text.length / 80) + 1)}" style="margin-top:6px;font-size:15px">${esc(x.text)}</textarea>
         <div class="small muted">${x.text.length} letras${x.text !== x.orig ? ' · editado <button class="mini" data-o="' + k + '">↩️ original</button>' : ''}</div></div>`; }).join('')}</div>
+      <label class="row small" style="gap:6px;margin-top:10px;align-items:center"><input type="checkbox" id="r1mix" checked style="width:18px;height:18px"> Mezclar el orden (si no, salen en el orden de la lista)</label>
+      <p class="small muted" style="margin:4px 0 0">No tienen que salir todos: después de cada chisme la gente vota y Elias decide si sigue otro o pasan al siguiente juego.</p>
       <div class="row" style="margin-top:12px"><button class="btn pink" id="r1save">Guardar ${n} chismes</button><button class="btn ghost" id="dClose">Cerrar</button></div>`;
     dlg.querySelectorAll('[data-k]').forEach(b => b.onchange = () => { items[+b.dataset.k].on = b.checked; draw(); });
     dlg.querySelectorAll('[data-t]').forEach(b => b.oninput = () => { items[+b.dataset.t].text = b.value; });
     dlg.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const x = items[+b.dataset.o]; x.text = x.orig; draw(); });
     $('#dClose').onclick = () => dlg.close();
     $('#r1save').onclick = async () => {
-      const sel = items.filter(x => x.on && x.text.trim());
+      let sel = items.filter(x => x.on && x.text.trim());
       if (!sel.length) return toast('Elige al menos uno');
+      if ($('#r1mix') && $('#r1mix').checked) sel = sel.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
       const ppl = data.people.filter(p => !p.bot);
       const shuf = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
       const r1 = sel.map(x => {

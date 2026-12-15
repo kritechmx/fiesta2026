@@ -267,9 +267,9 @@ module.exports = function attachGame(io, ctx) {
     if (st.round === 'r1') {
       for (const id of act) {
         let wrong = 0;
-        for (let q = st.from; q <= st.to; q++) { const Q = r1q(q); if (!Q) continue; if ((g.r1.ans[q] || {})[id] !== Q.author) wrong++; }
-        const n = st.to - st.from + 1;
-        if (wrong >= Math.ceil(n * 2 / 3)) list.push(id);
+        let n = 0;
+        for (let q = st.from; q <= st.to; q++) { const Q = r1q(q); if (!Q || !g.r1.scored[q]) continue; n++; if ((g.r1.ans[q] || {})[id] !== Q.author) wrong++; }
+        if (n && wrong >= Math.ceil(n * 2 / 3)) list.push(id);
       }
     } else if (st.round === 'r2') {
       g.r2.spot.forEach(s => { if (s && s.ok === false) list.push(...g.r2.pairs[s.pair].ids); });
@@ -310,7 +310,6 @@ module.exports = function attachGame(io, ctx) {
   function makeDato(key) {
     if (g.datos[key]) return g.datos[key];
     const used = new Set(); Object.values(g.datos).forEach(x => (x.ids || []).forEach(id => used.add(id)));
-    (C().r1 || []).forEach(q => q && q.author && used.add(q.author));
     let pool = shuffle(factPeople().filter(p => !used.has(p.id)));
     pool = pool.filter(p => isActive(p.id)).concat(pool.filter(p => !isActive(p.id)));
     if (!pool.length) return null;
@@ -426,10 +425,19 @@ module.exports = function attachGame(io, ctx) {
   function leave(st) {
     if (st.type === 'rank') g.rankSnap = ranking().map(r => r.id);
   }
+  // R1 flexible: si Elias decide pasar al siguiente juego, los chismes que faltan se brincan
+  function r1skip(s) {
+    if (!s || s.round !== 'r1') return false;
+    if (/^r1(read|q|res|rev)$/.test(s.type)) return g.r1.stop != null && s.i >= g.r1.stop;
+    if (s.type === 'toma') { if (g.tomas[s.i] && g.tomas[s.i].list) return false; for (let q = s.from; q <= s.to; q++) if (g.r1.scored[q]) return false; return g.r1.stop != null && s.from >= g.r1.stop; }
+    return false;
+  }
   function go(idx, fromBack) {
     idx = Math.max(0, Math.min(plan.length - 1, idx));
     if (idx === g.stepIdx && !fromBack) return;
     leave(step());
+    const dir = fromBack ? -1 : 1; let guard = 0;
+    while (r1skip(plan[idx]) && guard++ < 300 && idx + dir >= 0 && idx + dir < plan.length) idx += dir;
     g.stepIdx = idx; g.paused = false;
     enter(step(), fromBack);
     if (step().type === 'dato' && !g.datos[step().i]) { const nx = idx + (fromBack ? -1 : 1); if (nx >= 0 && nx < plan.length) { g.stepIdx = nx; enter(step(), fromBack); } }
@@ -513,6 +521,7 @@ module.exports = function attachGame(io, ctx) {
         d.answered = Object.keys(ans).length; d.total = active().length;
         if (st.type !== 'r1q') { d.counts = {}; Q.opts.forEach(o => d.counts[o] = 0); Object.values(ans).forEach(a => { if (d.counts[a] != null) d.counts[a]++; }); }
         if (st.type === 'r1rev' || secret) d.author = Q.author;
+        if (st.type === 'r1rev') { const mv = (g.r1.more || {})[st.i] || {}; d.more = { mas: 0, sig: 0 }; Object.values(mv).forEach(v => d.more[v] != null && d.more[v]++); d.last = st.i >= C().r1.length - 1; }
         break;
       }
       case 'toma': { const t = g.tomas[st.i] || { list: [], choice: {} }; d.list = t.list; d.choice = t.choice; d.phase = t.phase || 0; break; }
@@ -592,7 +601,7 @@ module.exports = function attachGame(io, ctx) {
     const pend = Object.entries(g.tomas).find(([k, t]) => t.list.includes(pid) && !t.choice[pid]);
     if (pend) m.toma = pend[0];
     if (st.type === 'toma') { const t = g.tomas[st.i]; if (t) { m.inToma = t.list.includes(pid); m.choice = t.choice[pid] || null; } }
-    if (st.type.startsWith('r1')) m.ans = (g.r1.ans[st.i] || {})[pid] || null;
+    if (st.type.startsWith('r1')) { m.ans = (g.r1.ans[st.i] || {})[pid] || null; m.more = ((g.r1.more || {})[st.i] || {})[pid] || null; }
     if (st.type === 'retos') m.reto = retoList(st.i).includes(pid);
     if (st.type.startsWith('r2')) {
       const k = pairOf(pid); if (k >= 0) { const pr = g.r2.pairs[k]; m.pair = { k, others: pr.ids.filter(x => x !== pid), color: pr.color, emoji: pr.emoji }; }
@@ -663,6 +672,7 @@ module.exports = function attachGame(io, ctx) {
           if (st.type === 'r1q' && st.i === a.i && open) { const Q = r1q(st.i); if (Q && Q.opts.includes(a.v)) { (g.r1.ans[st.i] = g.r1.ans[st.i] || {})[pid] = a.v; } }
           break;
         case 'found': if (st.type === 'r2pair') g.r2.found[pid] = true; break;
+        case 'more': if (st.type === 'r1rev' && (a.v === 'mas' || a.v === 'sig')) { g.r1.more = g.r1.more || {}; (g.r1.more[st.i] = g.r1.more[st.i] || {})[pid] = a.v; } break;
         case 'buzz': {
           const M = st.type === 'r3m' && g.r3.m[st.i];
           if (M && !M.buzz && M.control == null && M.reps) { const team = [M.a, M.b].find(k => M.reps[k] === pid); if (team != null) { M.buzz = { pid, team, at: Date.now() }; fx = { n: 'correcto', at: Date.now() }; } }
@@ -800,6 +810,8 @@ module.exports = function attachGame(io, ctx) {
             return done();
           }
           case 'pedo': { if (st.type === 'pedos' && P(a.id)) { g.pedos = g.pedos || { v: {} }; if (g.pedos.v[a.id] === a.v) delete g.pedos.v[a.id]; else { g.pedos.v[a.id] = a.v; fx = { n: a.v === 'si' ? 'despedido' : 'trombon', at: Date.now() }; } } return done(); }
+          case 'r1stop': { if (st.round === 'r1' && /^r1/.test(st.type)) { g.r1.stop = st.i + 1; go(g.stepIdx + 1); return done(); } return done(); }
+          case 'r1go': { g.r1.stop = null; return done(); }
           case 'r6swap': {
             const D = g.r6.duels[st.i]; if (!['r6pick', 'r6bet'].includes(st.type) || !D || !D.ids.includes(a.pid)) return done();
             const taken = new Set(); g.r6.duels.forEach(x => x && x.ids.forEach(id => taken.add(id)));
