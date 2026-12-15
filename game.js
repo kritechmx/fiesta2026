@@ -31,14 +31,14 @@ module.exports = function attachGame(io, ctx) {
   if ((db.content._v || 0) < 3) { const D = {}; DEFAULTS.r4.forEach(p => D[p.id] = p); (db.content.r4 || []).forEach(p => { if (D[p.id]) Object.assign(p, { name: D[p.id].name, desc: D[p.id].desc, price: D[p.id].price }); }); db.content._v = 3; }
   if ((db.content._v || 0) < 4) { if ((db.content.roles || []).length <= 5) db.content.roles = DEFAULTS.roles; db.content._v = 4; }
   // tableros de "Chingones dijeron" con las respuestas reales de la encuesta ya agrupadas (+ algunas de relleno)
-  if ((db.content._v || 0) < 5) {
+  if ((db.content._v || 0) < 6) {
     db.content.r3 = [
-      { q: '¿Qué objeto nunca puede faltar en una oficina?', answers: [{ a: 'Computadora / laptop', n: 14 }, { a: 'Pluma', n: 10 }, { a: 'Café', n: 4 }, { a: 'Internet', n: 2 }, { a: 'Libreta / hojas', n: 2 }, { a: 'Bocina', n: 2 }, { a: 'Engrapadora', n: 2 }, { a: 'El jefe malhumorado', n: 1 }] },
-      { q: '¿Qué es lo primero que haces cuando llega la quincena?', answers: [{ a: 'Pagar deudas', n: 19 }, { a: 'Gastármela', n: 5 }, { a: 'Echar chelas / irme de peda', n: 5 }, { a: 'Ahorrar', n: 4 }, { a: 'Comida / carne asada', n: 3 }, { a: 'Despedirme de ella', n: 2 }, { a: 'Ponerme contento', n: 2 }, { a: 'Fingir estabilidad económica', n: 1 }] },
-      { q: '¿Cuál es la excusa más utilizada para llegar tarde al trabajo?', answers: [{ a: 'El tráfico', n: 24 }, { a: 'Me quedé dormido', n: 5 }, { a: 'No pasaba el camión / el metro', n: 5 }, { a: 'Se ponchó la llanta', n: 2 }, { a: 'Ninguna, siempre llego temprano', n: 2 }, { a: 'Se murió la abuelita', n: 2 }, { a: 'Manifestación', n: 1 }, { a: 'Un familiar se sintió mal', n: 1 }] },
+      { q: '¿Qué objeto nunca puede faltar en una oficina?', answers: [{ a: 'Computadora / laptop', n: 14 }, { a: 'Pluma', n: 10 }, { a: 'Café', n: 4 }, { a: 'Internet', n: 2 }, { a: 'Libreta / hojas', n: 2 }, { a: 'Cajas 😂', n: 2 }, { a: 'Impresora', n: 2 }, { a: 'Audífonos', n: 1 }] },
+      { q: '¿Qué es lo primero que haces cuando llega la quincena?', answers: [{ a: 'Pagar deudas', n: 19 }, { a: 'Gastármela', n: 5 }, { a: 'Irme de peda', n: 5 }, { a: 'Ahorrar', n: 4 }, { a: 'Comida', n: 3 }, { a: 'Darle a mi mamá', n: 2 }, { a: 'Ir al súper', n: 2 }, { a: 'Sacarla toda del cajero', n: 1 }] },
+      { q: '¿Cuál es la excusa más utilizada para llegar tarde al trabajo?', answers: [{ a: 'El tráfico', n: 24 }, { a: 'Me quedé dormido', n: 5 }, { a: 'Problemas con el transporte', n: 5 }, { a: 'Se ponchó la llanta', n: 3 }, { a: 'Tuve que llevar a mi hijo a la escuela', n: 2 }, { a: 'Ninguna, siempre llego temprano', n: 2 }, { a: 'Inventar que se murió un familiar', n: 2 }, { a: 'Manifestación', n: 1 }] },
       { q: '¿Qué no puede faltar en una buena fiesta?', answers: [{ a: 'Alcohol / chupe', n: 20 }, { a: 'Música', n: 13 }, { a: 'Bailar', n: 2 }, { a: 'Comida / carne asada', n: 2 }, { a: 'Hielo', n: 2 }, { a: 'Chisme del bueno', n: 1 }, { a: 'Los colados', n: 1 }, { a: 'Perder en la rifa', n: 1 }] },
     ];
-    db.content.r3auto = false; db.settings.chingones = 42; db.content._v = 5;
+    db.content.r3auto = false; db.settings.chingones = 40; db.content._v = 6;
   }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
