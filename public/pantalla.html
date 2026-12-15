@@ -570,7 +570,7 @@ function sounds() {
     if (t === 'r5vote') setTimeout(() => { if (lastStep === id) S.sfx('tiburones'); }, 300);
     if (t === 'r5pitch') setTimeout(() => { if (lastStep === id) S.sfx('shark'); }, 300);
     if (t === 'dato') setTimeout(() => { if (lastStep === id) S.sfx('perturbador'); }, 1600);
-    const hasJ = t === 'title' && roleFiles(st.step.round).length;
+    const hasJ = (t === 'title' && roleFiles(st.step.round).length) || (t === 'awvote' && roleFiles('premios').length) || (t === 'raffle' && roleFiles('rifa').length) || (t === 'intro');
     let snd = SND[t];
     if (t === 'r4q' && st.d.prod && st.d.prod.id === 'lavadora') snd = 'colchones';   // 😂
     if (snd && !hasJ) S.sfx(snd);
@@ -606,13 +606,14 @@ function director() {
   if (document.querySelector('#unlock')) return;
   S.mvol(M.vol ?? .5);
   if (S.muted || !list.length) { oneOn = false; return S.mstop(); }
-  S.mwarm(list.filter(f => /^(r\d|tema)$/.test(roles[f] || '')));
+  S.mwarm(list.filter(f => /^(r\d|tema|premios|rifa)$/.test(roles[f] || '')));
   // jingles y tema suenan SIEMPRE (aunque la música de fondo esté en pausa), más fuerte que el fondo
   const one = (f) => { oneOn = true; S.sfxStop(); S.mplay(f, { restart: true, noduck: true, vol: Math.min(1, Math.max(.85, (M.vol ?? .5) + .35)), onend: () => { oneOn = false; director(); } }); };
   if (M.oneshot && M.oneshot.at !== lastOne) { lastOne = M.oneshot.at; if (S.now() - M.oneshot.at < 10000) { const f = list.includes(M.oneshot.file) ? M.oneshot.file : M.oneshot.role ? pickRole(M.oneshot.role) : null; if (f) return one(f); } }
   { const t = st.step.type, sid = st.step.id;
     if (t === 'title' && !jDone[sid]) { jDone[sid] = 1; const j = pickRole(st.step.round); if (j) return one(j); }
     const temas = roleFiles('tema'), v2 = temas.find(f => /v2/i.test(f)), t1 = temas.find(f => !/v2/i.test(f)) || temas[0];
+    if ((t === 'awvote' || t === 'raffle') && !jDone[sid]) { jDone[sid] = 1; const j = pickRole(t === 'awvote' ? 'premios' : 'rifa'); if (j) return one(j); }
     if (t === 'intro' && !jDone[sid]) { jDone[sid] = 1; const j = v2 || t1; if (j) return one(j); }
     if ((t === 'podio' || t === 'end') && !jDone[sid]) { jDone[sid] = 1; if (t1) return one(t1); } }
   if (oneOn) return;

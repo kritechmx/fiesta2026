@@ -78,7 +78,7 @@ async function api(url, opts={}){
 }
 async function load(){ data = await api('/api/admin/people'); draw(); drawMedia(); }
 // ---------- música y efectos propios ----------
-const MROLES = [['', 'Fondo (sin asignar)'], ['fondo', '🎶 Fondo (todo el tiempo)'], ['suspenso', '⏳ Suspenso (mientras contestan)'], ['sharktank', '🦈 Shark Tank (fondo de la ronda 5)'], ['tema', '🎤 Tema principal (podio y cierre)'], ['r1', '🎺 Jingle R1 · Suelta el chisme'], ['r2', '🎺 Jingle R2 · ¿Y tú quién eres?'], ['r3', '🎺 Jingle R3 · Chingones dijeron'], ['r4', '🎺 Jingle R4 · Atínale al precio'], ['r5', '🎺 Jingle R5 · Shark Tank'], ['r6', '🎺 Jingle R6 · ¿A que no puedes?']];
+const MROLES = [['', 'Fondo (sin asignar)'], ['fondo', '🎶 Fondo (todo el tiempo)'], ['suspenso', '⏳ Suspenso (mientras contestan)'], ['sharktank', '🦈 Shark Tank (fondo de la ronda 5)'], ['premios', '🏆 Jingle de Premios'], ['rifa', '🎟️ Jingle de la Rifa'], ['tema', '🎤 Tema principal (podio y cierre)'], ['r1', '🎺 Jingle R1 · Suelta el chisme'], ['r2', '🎺 Jingle R2 · ¿Y tú quién eres?'], ['r3', '🎺 Jingle R3 · Chingones dijeron'], ['r4', '🎺 Jingle R4 · Atínale al precio'], ['r5', '🎺 Jingle R5 · Shark Tank'], ['r6', '🎺 Jingle R6 · ¿A que no puedes?']];
 function drawMedia(){
   const m = data.settings.media || { music:[], sfx:[] };
   const box = (kind, title, help) => `<div class="mbox"><h3>${title}</h3><p class="small muted" style="margin:0 0 6px">${help}</p>
