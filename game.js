@@ -31,6 +31,11 @@ module.exports = function attachGame(io, ctx) {
   if ((db.content._v || 0) < 3) { const D = {}; DEFAULTS.r4.forEach(p => D[p.id] = p); (db.content.r4 || []).forEach(p => { if (D[p.id]) Object.assign(p, { name: D[p.id].name, desc: D[p.id].desc, price: D[p.id].price }); }); db.content._v = 3; }
   if ((db.content._v || 0) < 4) { if ((db.content.roles || []).length <= 5) db.content.roles = DEFAULTS.roles; db.content._v = 4; }
   // tableros de "Chingones dijeron" con las respuestas reales de la encuesta ya agrupadas (+ algunas de relleno)
+  // premios de la rifa (el iPhone al final)
+  if ((db.content._v || 0) < 7) {
+    db.content.prizes = ['Llavero Bitty Box de Buzz Lightyear', 'Bocina Bitty Boomers de Grogu', 'Licuadora Brentwood de 12 velocidades', 'Bocina-peluche Bitty Boomers de Spider-Man', 'Cafetera Brentwood de 4 tazas', 'Bocina Bitty Boomers de Mickey', 'Batidora retro Brentwood de pedestal', 'Bocina-peluche Bitty Boomers de Deadpool', 'Licuadora Brentwood Multi Pro (20 piezas)', 'Bocina Bitty Boomers de Spider-Man', 'Bocina Bitty Boomers de Mickey de 8"', 'iPhone 18 Pro Max 256 GB'];
+    db.content._v = 7;
+  }
   if ((db.content._v || 0) < 6) {
     db.content.r3 = [
       { q: '¿Qué objeto nunca puede faltar en una oficina?', answers: [{ a: 'Computadora / laptop', n: 14 }, { a: 'Pluma', n: 10 }, { a: 'Café', n: 4 }, { a: 'Internet', n: 2 }, { a: 'Libreta / hojas', n: 2 }, { a: 'Cajas 😂', n: 2 }, { a: 'Impresora', n: 2 }, { a: 'Audífonos', n: 1 }] },
@@ -333,6 +338,8 @@ module.exports = function attachGame(io, ctx) {
     return n;
   }
   function pedosTop() { return active().map(id => ({ id, n: shotsOf(id) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)).slice(0, 3); }
+  // premios que faltan por rifar (en orden; el último es el gran premio)
+  function prizesLeft() { const out = (g.raffle.drawn || []).map(x => x.prize); const left = []; (C().prizes || []).forEach(p => { const k = out.indexOf(p); if (k >= 0) out.splice(k, 1); else left.push(p); }); return left; }
   function retoList(round) {
     const ids = [];
     Object.values(g.tomas).forEach(t => { if (t.round === round) Object.entries(t.choice).forEach(([id, c]) => { if (c === 'reto' && !ids.includes(id)) ids.push(id); }); });
@@ -587,7 +594,7 @@ module.exports = function attachGame(io, ctx) {
         } else { d.voted = Object.keys(Object.values(g.aw.votes).reduce((o, v) => Object.assign(o, v), {})).length; d.total = active().length; }
         break;
       }
-      case 'raffle': d.drawn = g.raffle.drawn; d.spin = g.raffle.spin; d.total = g.raffle.total || 0; d.next = g.raffle.next || ''; break;
+      case 'raffle': { d.drawn = g.raffle.drawn; d.spin = g.raffle.spin; d.total = g.raffle.total || 0; const pz = prizesLeft(); d.next = g.raffle.next || pz[0] || ''; d.left = pz; d.nPrizes = (C().prizes || []).length; d.grand = !!d.next && d.next === (C().prizes || []).slice(-1)[0]; break; }
     }
     return d;
   }
@@ -839,10 +846,10 @@ module.exports = function attachGame(io, ctx) {
             if (!pool.length) return done({ ok: false, msg: 'Ya no hay boletos' });
             const w = pool[Math.floor(Math.random() * pool.length)];
             g.raffle.spin = { num: w.n, pid: w.id, at: Date.now() };
-            g.raffle.drawn.push({ num: w.n, pid: w.id, at: Date.now(), prize: String(a.prize || g.raffle.next || '').slice(0, 80) }); g.raffle.next = '';
+            g.raffle.drawn.push({ num: w.n, pid: w.id, at: Date.now(), prize: String(a.prize || g.raffle.next || prizesLeft()[0] || '').slice(0, 80) }); g.raffle.next = '';
             return done();
           }
-          case 'prizeNext': if (st.type === 'raffle') g.raffle.next = String(a.v || '').slice(0, 80); return done();
+          case 'prizeNext': if (st.type === 'raffle') { g.raffle.next = String(a.v || '').slice(0, 80); if (g.raffle.next && g.raffle.spin && Date.now() - g.raffle.spin.at > 4000) g.raffle.spin = null; } return done();
           case 'nocomp': if (isAdmin && P(a.pid)) { P(a.pid).noComp = !!a.v; save(); if (ctx.onPeopleChange) ctx.onPeopleChange(); } return done();
           case 'undraw': if (isAdmin) { g.raffle.drawn.pop(); g.raffle.spin = null; } return done();
           // ------- solo admin
