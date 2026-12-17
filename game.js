@@ -39,6 +39,11 @@ module.exports = function attachGame(io, ctx) {
     if (db.content.r3 && db.content.r3[0]) db.content.r3[0] = JSON.parse(JSON.stringify(DEFAULTS.r3[0]));
     db.content._v = 10;
   }
+  if ((db.content._v || 0) < 11) {   // tableros 2-4 de Tzadikim (solo si siguen 'por definir')
+    const r3 = db.content.r3 || (db.content.r3 = []);
+    [1, 2, 3].forEach(i => { if (!r3[i] || /por definir/.test(r3[i].q || '')) r3[i] = JSON.parse(JSON.stringify(DEFAULTS.r3[i])); });
+    db.content._v = 11;
+  }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;

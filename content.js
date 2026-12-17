@@ -15,9 +15,9 @@ module.exports = {
   // Ronda 3 · tableros (se generan con la encuesta; 3 juegos + 1 de respaldo)
   r3: [
     { q: '¿Según Jaim, cuáles son los mejores restaurantes kosher de México?', answers: [{ a: 'La 26', n: 40 }, { a: 'Carboncito', n: 25 }, { a: 'Heritage', n: 15 }, { a: 'Shuki', n: 12 }, { a: 'Moshe Cube', n: 8 }] },
-    { q: 'Pregunta 2 (por definir)', answers: [{ a: 'Respuesta 1', n: 40 }, { a: 'Respuesta 2', n: 30 }, { a: 'Respuesta 3', n: 20 }, { a: 'Respuesta 4', n: 10 }] },
-    { q: 'Pregunta 3 (por definir)', answers: [{ a: 'Respuesta 1', n: 40 }, { a: 'Respuesta 2', n: 30 }, { a: 'Respuesta 3', n: 20 }, { a: 'Respuesta 4', n: 10 }] },
-    { q: 'Pregunta 4 (por definir)', answers: [{ a: 'Respuesta 1', n: 40 }, { a: 'Respuesta 2', n: 30 }, { a: 'Respuesta 3', n: 20 }, { a: 'Respuesta 4', n: 10 }] },
+    { q: 'Cosas que no pueden faltar en un kolel', answers: [{ a: 'Guemarot', n: 30 }, { a: 'Stender', n: 20 }, { a: 'Rabinos', n: 15 }, { a: 'Abrejim', n: 12 }, { a: 'Sombreros', n: 10 }, { a: 'Café', n: 8 }, { a: 'Sidurim', n: 5 }] },
+    { q: 'Señales de que ya cumpliste 30', answers: [{ a: 'Te duele la espalda', n: 30 }, { a: 'Te duermes antes de las 11', n: 20 }, { a: 'Haces ruido al pararte', n: 15 }, { a: 'Prefieres quedarte en casa', n: 15 }, { a: 'Te emociona un electrodoméstico', n: 12 }, { a: 'La desvelada te dura 3 días', n: 8 }] },
+    { q: 'Cosas que no pueden faltar en la mesa de Shabat', answers: [{ a: 'Jalá', n: 30 }, { a: 'Vino del kidush', n: 20 }, { a: 'Hamín / dafina', n: 15 }, { a: 'Kipe', n: 12 }, { a: 'Ensaladitas', n: 10 }, { a: 'Arroz', n: 8 }, { a: 'Postre', n: 5 }] },
   ],
   prizes: [],
   intro: false,
