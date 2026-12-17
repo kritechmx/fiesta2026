@@ -234,7 +234,7 @@ const RULES = {
 };
 let lastScene = '', lastFxAt = 0, st = null, lastKey = '', lastStep = '', lastFx = 0, lastSalud = 0, lastSpin = 0, lastTick = -1, lastRaffle = 0;
 const theme = r => THEME[r || 'lobby'];
-const logoR = (r, w = 560) => r === 'r3' ? `<span class="ching" style="width:${w}px"><img src="/assets/logo-r3.webp"><span class="n">${st.chingones}</span></span>` : `<img src="/assets/logo-${r}.webp" style="width:${w}px">`;
+const logoR = (r, w = 560) => `<img src="/assets/logo-${r}.webp" style="width:${w}px">`;   // gemelos: el logo de Abrejim ya trae el 40
 const prodImg = (p, cls = 'prod') => `<img class="${cls}" src="/assets/prod-${esc(p.id)}.webp" onerror="this.outerHTML='<div class=pe>${p.emoji || '🎁'}</div>'">`;
 const sharkImg = (p, cls = 'prod sq') => `<img class="${cls}" src="/assets/shark-${esc(p.id)}.webp" onerror="this.outerHTML='<div class=pe>${p.emoji || '💨'}</div>'">`;
 const fc = id => `style="--fc:${S.CO[P(id).company] || '#ff2bd6'}"`;
@@ -299,9 +299,8 @@ function render() {
     case 'title':
       h = `<div class="slam"><span class="bwrap"><span class="burst" style="--bs:1100px"></span>${logoR(r, 600)}</span></div><div class="rbanner"><span class="neontxt">RONDA ${st.rounds[r].n}</span></div><div class="sub subbox">${RULES[r]}</div>`; break;
     case 'intro': {
-      const CO = [['kritech', 'KRITECH'], ['shipsei', 'Shipsei'], ['studioaroma', 'Studio Aroma'], ['pillobox', 'PilloBox'], ['mtlogistics', 'MT Logistics']];
-      h = `<img src="/assets/logo.webp" class="float enter" style="width:780px;margin-top:-40px">
-        <div class="cointro">${CO.map(([k, n], i) => `<div class="enter" style="--d:${1.2 + i * .9}s;animation-delay:${1.2 + i * .9}s"><img src="/assets/co-${k}.webp" alt="${n}"></div>`).join('')}</div>`;
+      h = `<img src="/assets/logo.webp" class="float enter" style="width:900px;margin-top:-30px">
+        <div class="tbanner pink enter" style="font-size:72px;margin-top:10px;animation-delay:1.5s">🎂 ¡Feliz 30, Jaim y Yehuda! 🎂</div>`;
       ex = '<div class="confetti" data-k="small"></div>';
       break;
     }

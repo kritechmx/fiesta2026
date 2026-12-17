@@ -77,7 +77,7 @@ const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let companies = Object.keys(COMPANY_COLORS);
 let CHING = 45, LIVE = false;
-const chingLogo = (style='') => `<span class="ching" style="${style}"><img src="/assets/logo-r3.webp" alt="${CHING} chingones dijeron"><span class="n">${CHING}</span></span>`;
+const chingLogo = (style='') => `<span class="ching" style="${style}"><img src="/assets/logo-r3.webp" alt="40 Abrejim dijeron"></span>`;
 let me = null;            // perfil guardado
 let editing = false;
 let d = loadDraft();      // borrador del formulario

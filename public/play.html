@@ -70,7 +70,7 @@ S.connect(() => ({ role: 'player', token }), onState, r => {
 });
 
 function logoR(r) {
-  if (r === 'r3') return `<span class="ching rlogo"><img src="/assets/logo-r3.webp" alt=""><span class="n">${st.chingones}</span></span>`;
+  if (r === 'r3') return `<img class="rlogo" src="/assets/logo-r3.webp" alt="">`;
   return `<img class="rlogo" src="/assets/logo-${r}.webp" alt="">`;
 }
 function panel(inner, theme) { return `<div class="${theme || THEME[st.step.round || 'lobby']}"><div class="panel fade">${inner}</div></div>`; }

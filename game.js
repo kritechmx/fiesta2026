@@ -17,7 +17,7 @@ const ROUNDS = {
 };
 const CAP = { r1: 5, r4: 5 };          // tope de puntos por ronda (en unidades base)
 const PTS = 1000;                        // cada unidad base vale 1,000 puntos en pantalla
-const T = { intro: 44, r1q: 20, r2pair: 60, r2talk: 300, r4q: 25, r5prep: 300, r5pitch: 120, r5vote: 45, r6bet: 25, awvote: 90, toma: 30 };
+const T = { intro: 43, r1q: 20, r2pair: 60, r2talk: 300, r4q: 25, r5prep: 300, r5pitch: 120, r5vote: 45, r6bet: 25, awvote: 90, toma: 30 };
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
@@ -33,6 +33,7 @@ module.exports = function attachGame(io, ctx) {
   // Gemelos: arranca con su propio contenido (tableros predefinidos, sin premios de rifa)
   if ((db.content._v || 0) < 7) { db.content.r3auto = false; db.content.prizes = []; db.settings.chingones = 40; db.content._v = 7; }
   if ((db.content._v || 0) < 8) { db.content.r5 = JSON.parse(JSON.stringify(DEFAULTS.r5)); db.content._v = 8; }
+  if ((db.content._v || 0) < 9) { db.content.intro = true; db.content._v = 9; }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;
