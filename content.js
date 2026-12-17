@@ -17,7 +17,7 @@ module.exports = {
     { q: '¿Según Jaim, cuáles son los mejores restaurantes kosher de México?', answers: [{ a: 'La 26', n: 40 }, { a: 'Carboncito', n: 25 }, { a: 'Heritage', n: 15 }, { a: 'Shuki', n: 12 }, { a: 'Moshe Cube', n: 8 }] },
     { q: 'Cosas que no pueden faltar en un kolel', answers: [{ a: 'Guemarot', n: 30 }, { a: 'Stender', n: 20 }, { a: 'Rabinos', n: 15 }, { a: 'Abrejim', n: 12 }, { a: 'Sombreros', n: 10 }, { a: 'Café', n: 8 }, { a: 'Sidurim', n: 5 }] },
     { q: 'Señales de que ya cumpliste 30', answers: [{ a: 'Te duele la espalda', n: 30 }, { a: 'Te duermes antes de las 11', n: 20 }, { a: 'Haces ruido al pararte', n: 15 }, { a: 'Prefieres quedarte en casa', n: 15 }, { a: 'Te emociona un electrodoméstico', n: 12 }, { a: 'La desvelada te dura 3 días', n: 8 }] },
-    { q: 'Cosas que no pueden faltar en la mesa de Shabat', answers: [{ a: 'Jalá', n: 30 }, { a: 'Vino del kidush', n: 20 }, { a: 'Hamín / dafina', n: 15 }, { a: 'Kipe', n: 12 }, { a: 'Ensaladitas', n: 10 }, { a: 'Arroz', n: 8 }, { a: 'Postre', n: 5 }] },
+    { q: 'Cosas que no pueden faltar en la mesa de Shabat', answers: [{ a: 'Jala', n: 25 }, { a: 'Jugo de Uva', n: 18 }, { a: 'Jamin', n: 15 }, { a: 'Kipe', n: 12 }, { a: 'Botanas', n: 10 }, { a: 'Arroz', n: 8 }, { a: 'Postre', n: 7 }, { a: 'Chicharrones', n: 5 }] },
   ],
   prizes: [],
   intro: false,
@@ -45,7 +45,7 @@ module.exports = {
   // Ronda 5 · productos absurdos (los 5 primeros se usan; el resto es respaldo)
   r5: [
     { id: 'alexa', name: 'Alexa Grosera', desc: 'La bocina inteligente que te insulta cada vez que le pides algo.', emoji: '🔊' },
-    { id: 'gemelos', name: 'Detector de Gemelos', desc: 'La app que por fin te dice si estás hablando con Jaim o con Yehuda.', emoji: '👯' },
+    { id: 'gemelos', name: 'Detector de Gemelos', desc: 'Ideal para gemelos que sí se parecen, no como Jaim y Yehuda.', emoji: '👯' },
     { id: 'treintas', name: 'Crema Anti-Treintas', desc: 'Borra las canas, las ojeras y el dolor de espalda que llegan a los 30.', emoji: '🧴' },
     { id: 'shadjan', name: 'Shadjan Express', desc: 'Te consigue novia en 24 horas o te devolvemos tu dinero.', emoji: '💍' },
     { id: 'seguro', name: 'Seguro Anti-Oso', desc: 'Te protege de tus malas decisiones de fiesta.', emoji: '🛡️' },
@@ -68,7 +68,7 @@ module.exports = {
   // Ronda 6 · duelos (4 + respaldo)
   r6: [
     { id: 'torre', name: 'Torre de vasos', desc: '30 segundos para armar la torre más alta que se quede parada.', secs: 30, emoji: '🥤' },
-    { id: 'galleta', name: 'La galleta en la cara', desc: 'Galleta en la frente: llévala a la boca sin usar las manos. Gana el primero.', secs: 60, emoji: '🍪' },
+    { id: 'encestador', name: 'El encestador', desc: 'Encesta 3 pelotas de ping-pong en los vasos. Gana el primero.', secs: 60, emoji: '🏓' },
     { id: 'marcas', name: 'Marcas de coches', desc: 'Digan marcas por turnos. Pierde quien repita o tarde más de 3 segundos.', secs: 0, emoji: '🚗' },
     { id: 'aviones', name: 'Aviones de papel', desc: '30 segundos para armar el avión. Gana el que vuele más lejos.', secs: 30, emoji: '✈️' },
     { id: 'cuchara', name: 'Carrera de cuchara', desc: 'Pelota de ping-pong en una cuchara en la boca, ida y vuelta. Si se cae, regresas.', secs: 60, emoji: '🥄' },

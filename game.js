@@ -44,6 +44,13 @@ module.exports = function attachGame(io, ctx) {
     [1, 2, 3].forEach(i => { if (!r3[i] || /por definir/.test(r3[i].q || '')) r3[i] = JSON.parse(JSON.stringify(DEFAULTS.r3[i])); });
     db.content._v = 11;
   }
+  if ((db.content._v || 0) < 12) {   // Shabat con respuestas nuevas, regresa el encestador, chiste del detector
+    const r3 = db.content.r3 || [];
+    if (r3[3] && /Shabat/.test(r3[3].q || '')) r3[3] = JSON.parse(JSON.stringify(DEFAULTS.r3[3]));
+    db.content.r6 = JSON.parse(JSON.stringify(DEFAULTS.r6));
+    const gm = (db.content.r5 || []).find(x => x.id === 'gemelos'); if (gm) gm.desc = DEFAULTS.r5.find(x => x.id === 'gemelos').desc;
+    db.content._v = 12;
+  }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;
