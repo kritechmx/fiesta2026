@@ -819,7 +819,7 @@ module.exports = function attachGame(io, ctx) {
             return done();
           }
           case 'r5reteams': g.r5.teams = null; g.r5.votes = {}; g.r5.done = false; enter({ type: 'r5teams' }); return done();
-          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v)) { D.winner = a.v; D.auto = false; setTimer(0); fx = { n: 'ganador', at: Date.now() }; } return done(); }
+          case 'r6win': { const D = g.r6.duels[st.i]; if (D && D.ids.includes(a.v) && D.winner === a.v && !D.scored) { D.winner = null; D.auto = false; return done(); } if (D && D.ids.includes(a.v)) { D.winner = a.v; D.auto = false; setTimer(0); fx = { n: 'ganador', at: Date.now() }; } return done(); }
           case 'r6out': {   // eliminatoria: el que repite / tarda / pierde queda fuera; el último en pie gana solo
             const D = g.r6.duels[st.i]; if (!D || !D.ids.includes(a.v) || !['r6play', 'r6res'].includes(st.type)) return done();
             D.out = D.out || []; const was = D.out.includes(a.v);

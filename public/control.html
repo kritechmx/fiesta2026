@@ -130,6 +130,7 @@ function label(s) {
   if (s.type === 'r5pitch') n += ' ' + (s.i + 1) + ' de 5';
   return n;
 }
+const r6elim = d => !!(d && d.duel && d.duel.ch && (d.duel.ch.elim || d.duel.ch.id === 'marcas'));
 function script() {
   const t = st.step.type, d = st.d, r = st.step.round;
   switch (t) {
@@ -164,7 +165,7 @@ function script() {
     case 'r5res': return 'Resultados… el equipo ganador se lleva 5,000 puntos cada quien. Los 2 equipos con menos votos… ¡toman!';
     case 'r6pick': return d.duel ? `Al frente: <b>${d.duel.ids.map(x => esc(P(x).name)).join(', ')}</b>. Duelo: <b>${esc(d.duel.ch.name)}</b>. ${esc(d.duel.ch.desc)}` : '';
     case 'r6bet': return '¡Apuesten desde el cel quién gana! Tienen 25 segundos.';
-    case 'r6play': return '¡Arranca el duelo! Cada que alguien pierda (repite, tarda, se le cae…), márcalo con ❌. Cuando quede uno, gana solo 🏆';
+    case 'r6play': return r6elim(d) ? '¡Arranca el duelo! Cada que alguien pierda (repite o tarda), márcalo con ❌. El último que quede gana 🏆' : '¡Arranca el duelo! Cuando alguien termine primero, tócalo con 🏆 y listo.';
     case 'r6res': return 'Los que apostaron mal… ¡toman! 🍻';
     case 'awvote': return 'Voten en su cel por los premios de la noche.';
     case 'aw': return d.award ? `Y el premio a <b>${esc(d.award.name)}</b> es para…` : '';
@@ -198,7 +199,7 @@ function nextbar() {
     else if (ph === 'fo' || ph === 'play' || ph === 'steal') { const w = r3who(M, d); hint = w.ask ? w.hint : 'Toca arriba ☝️ la respuesta que dijo'; acts = w.ask ? [] : [A(ph === 'play' ? `❌ No está · tache ${M.strikes + 1}/3` : ph === 'steal' ? '❌ No está · no robaron' : '❌ No está en el tablero', { t: 'r3', v: ph === 'fo' ? 'fo' : 'miss', k: -1 }, 'red')]; skip = true; }
     else { hint = allRev ? '¡Listo! Pasen a lo que sigue' : '¿Enseñamos las que nadie dijo?'; acts = allRev ? [NEXT()] : [A('👀 Revelar las que faltaron', { t: 'r3', v: 'revealAll' }, 'cyan'), NEXT()]; }
   }
-  else if (t === 'r6play' && d.duel && !d.duel.winner) { const out = d.duel.out || [], rem = d.duel.ids.filter(x => !out.includes(x)); hint = `Quedan ${rem.length} · toca ❌ arriba al que pierda`; acts = []; skip = true; }
+  else if (t === 'r6play' && d.duel && !d.duel.winner) { const out = d.duel.out || [], rem = d.duel.ids.filter(x => !out.includes(x)); hint = r6elim(d) ? `Quedan ${rem.length} · toca ❌ arriba al que pierda` : 'Toca 🏆 arriba al que ganó'; acts = []; skip = true; }
   else if (t === 'intro') { hint = 'Pasa solo cuando acabe la canción'; acts = []; skip = true; }
   else if (t === 'r1rev' && d.more && !d.last) { hint = `La gente: 🗣️ ${d.more.mas} quieren otro · ⏭️ ${d.more.sig} siguiente juego`; acts = [`<button class="btn pink js-next">🗣️ Otro chisme</button>`, A('⏭️ Siguiente juego', { t: 'r1stop' }, 'yellow')]; }
   else if (t === 'r1read') { hint = 'Cuando terminen de leerlo…'; acts = [NEXT('🗳️ Abrir votación ›')]; }
@@ -317,6 +318,12 @@ function ctx() {
     case 'r6play': case 'r6res': {
       if (!d.duel) return '';
       const D = d.duel, out = D.out || [], rem = D.ids.filter(x => !out.includes(x));
+      if (!r6elim(d)) return `<h3>${D.winner ? `🏆 Ganó ${esc(nm(D.winner))}` : '¿Quién ganó?'}</h3>
+        ${D.ids.map(id => { const w = D.winner === id;
+          return `<div class="ansrow" style="${D.winner && !w ? 'opacity:.5' : ''}">${face(id, 'mini-face')}<span style="flex:1;font-weight:800">${w ? '🏆 ' : ''}${esc(nm(id))}</span>
+            <button class="sbtn" style="--c:${w ? 'var(--orange)' : 'var(--lime)'};flex:0 0 auto;padding:10px 12px" data-a='${esc(JSON.stringify({ t: 'r6win', v: id }))}'>${w ? '↩️ Quitar' : '🏆 Ganó'}</button>
+            </div>`; }).join('')}
+        <p class="small muted mt">Gana el primero que termine: tócalo con 🏆. Si te equivocas, toca ↩️ Quitar.</p>`;
       return `<h3>${D.winner ? `🏆 Ganó ${esc(nm(D.winner))}` : `Quedan ${rem.length} · toca ❌ al que va quedando fuera`}</h3>
         ${D.ids.map(id => { const o = out.includes(id), w = D.winner === id;
           return `<div class="ansrow" style="${o ? 'opacity:.5' : ''}">${face(id, 'mini-face')}<span style="flex:1;font-weight:800">${w ? '🏆 ' : o ? '❌ ' : ''}${esc(nm(id))}</span>
