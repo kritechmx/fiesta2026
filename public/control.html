@@ -147,7 +147,7 @@ function script() {
     case 'r1res': return 'Así votaron… ¿quién creen que sea? 🤔';
     case 'dato': return d.missing || !d.items.length ? 'No hay datos curiosos. Sigan.' : `Lee en voz alta: “${esc(d.items[d.items.length - 1].text)}” — es de <b>${esc(P(d.items[d.items.length - 1].id).name)}</b> (que levante la mano 🙋). Dato ${d.items.length} de ${d.n}.`;
     case 'pedos': return d.top.length ? 'Que pasen al frente los 3 que más shots tomaron. Pruébenlos (caminar en línea recta, decir "trabalenguas"…) y marca si de verdad están pedos.' : 'Nadie tomó shots 🤨';
-    case 'r1rev': return `¡Era <b>${esc(P(d.author).name)}</b>! ${esc(nm(d.author))}, cuéntanos rápido qué pasó 🎤${d.more && !d.last ? `<br><span class="muted small">Chisme ${st.step.i + 1} de ${d.n} · la gente está votando si quiere otro. Tú decides abajo 👇</span>` : ''}`;
+    case 'r1rev': return `¡Era <b>${esc(P(d.author).name)}</b>! ${esc(nm(d.author))}, cuéntanos rápido qué pasó 🎤${d.more && !d.last ? `<br><span class="muted small">Chisme ${st.step.i + 1} de ${d.n} · el botón verde de abajo pasa al <b>siguiente chisme</b>. Para terminar los chismes usa el botón rojo chiquito.</span>` : ''}`;
     case 'toma': return !d.list.length ? 'Nadie perdió esta vez 😎 Sigan.' : d.retoOnly ? `Estos ${d.list.length} perdieron: <b>¡les toca reto!</b> 🎯 Al final de la ronda giran la ruleta.` : d.phase === 1 ? '🍻 <b>¡Los de la pantalla, a tomar!</b> ¡Salud!' : d.phase === 2 ? '💧 <b>¡Vaso de agua en 10 segundos!</b> Los de la pantalla, ¡ya!' : 'Los que perdieron… <b>¡les toca!</b> En su cel eligen: trago, reto o vaso de agua en 10 segundos.';
     case 'retos': return d.ids.length ? 'Los que perdieron, <b>¡pasen al frente!</b> Giren la ruleta 🎯 (1 cambio permitido).' : 'Nadie eligió reto. Sigan.';
     case 'rank': return 'Así va la tabla… ¡cada punto es un boleto más para la rifa!';
@@ -201,11 +201,16 @@ function nextbar() {
   }
   else if (t === 'r6play' && d.duel && !d.duel.winner) { const out = d.duel.out || [], rem = d.duel.ids.filter(x => !out.includes(x)); hint = r6elim(d) ? `Quedan ${rem.length} · toca ❌ arriba al que pierda` : 'Toca 🏆 arriba al que ganó'; acts = []; skip = true; }
   else if (t === 'intro') { hint = 'Pasa solo cuando acabe la canción'; acts = []; skip = true; }
-  else if (t === 'r1rev' && d.more && !d.last) { hint = `La gente: 🗣️ ${d.more.mas} quieren otro · ⏭️ ${d.more.sig} siguiente juego`; acts = [`<button class="btn pink js-next">🗣️ Otro chisme</button>`, A('⏭️ Siguiente juego', { t: 'r1stop' }, 'yellow')]; }
+  else if (t === 'r1rev' && d.more && !d.last) {
+    const k = st.step.i + 1;
+    hint = `La gente: 🗣️ ${d.more.mas} quieren otro · ⏭️ ${d.more.sig} siguiente juego<br><button class="js-r1stop" style="margin-top:6px;color:#ffb3b3">⏹️ Terminar chismes e ir al siguiente juego</button>`;
+    acts = [NEXT(`🗣️ Siguiente chisme (${k + 1} de ${d.n})`)];
+  }
   else if (t === 'r1read') { hint = 'Cuando terminen de leerlo…'; acts = [NEXT('🗳️ Abrir votación ›')]; }
   else if (t === 'raffle') { hint = d.drawn.length ? `${d.drawn.length} boleto(s) sacados` : ''; acts = [A('🎟️ Sacar boleto', { t: 'draw' }, 'yellow')]; skip = true; }
   else acts = [NEXT()];
   const n = Math.min(acts.length, 2);
+  if (d.r1stopped != null && t !== 'r1rev') hint = (hint ? hint + '<br>' : '') + `<button data-a='${esc(JSON.stringify({ t: 'r1go' }))}' style="color:#9fffb0">↩️ ¿Te equivocaste? Regresar a los chismes</button>`;
   return `<div class="nextbar">${hint || skip ? `<div class="hint">${hint}${skip ? '<button class="js-next">saltar ›</button>' : ''}</div>` : ''}<div class="bar"><button class="btn ghost prev" id="prev">‹ Atrás</button><div class="acts" style="--n:${n}">${acts.join('')}</div></div></div>`;
 }
 
@@ -392,9 +397,24 @@ function tick() {
 }
 setInterval(tick, 300);
 
+function r1stopAsk() {
+  if (document.getElementById('r1stopM')) return;
+  const left = Math.max(0, (st.d.n || 0) - (st.step.i + 1));
+  const m = document.createElement('div'); m.id = 'r1stopM';
+  m.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(3,4,30,.88);display:flex;align-items:center;justify-content:center;padding:20px';
+  m.innerHTML = `<div style="background:#0b1060;border:3px solid var(--gold);border-radius:22px;padding:22px 18px;max-width:420px;width:100%;text-align:center">
+    <div style="font-family:var(--display);font-size:26px;color:var(--gold);margin-bottom:8px">¿Terminar los chismes?</div>
+    <p style="font-size:17px;margin:0 0 18px">Quedan <b>${left}</b> chisme${left === 1 ? '' : 's'} sin leer. Si terminas, se pasa al <b>siguiente juego</b>.</p>
+    <button class="btn lime" id="r1no" style="width:100%;min-height:64px;font-size:20px">🗣️ No, seguir con chismes</button>
+    <button class="btn red" id="r1si" style="width:100%;min-height:54px;font-size:17px;margin-top:12px">⏹️ Sí, terminar chismes</button></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#r1no').onclick = () => m.remove();
+  m.querySelector('#r1si').onclick = () => { m.remove(); send({ t: 'r1stop' }); };
+}
 async function send(a) { const r = await S.ctl(a); if (r && r.ok === false && r.msg) S.toast ? S.toast(r.msg) : alert(r.msg); S.vibe(20); }
 function bind() {
   app.querySelectorAll('.js-next').forEach(b => b.onclick = () => send({ t: 'next' }));
+  app.querySelectorAll('.js-r1stop').forEach(b => b.onclick = r1stopAsk);
   const hb = $('#howbtn'); if (hb) hb.onclick = () => howto(st.step.round || 'r1');
   $('#prev').onclick = () => send({ t: 'prev' });
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = JSON.parse(b.dataset.a); if (a.t === 'draw') { a.prize = ($('#prize') || {}).value || ''; prize = ''; const e = $('#prize'); if (e) e.value = ''; } send(a); });

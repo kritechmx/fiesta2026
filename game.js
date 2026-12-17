@@ -529,6 +529,7 @@ module.exports = function attachGame(io, ctx) {
   const pubPeople = () => people().map(publicPerson);
   function stepData(st, secret) {
     const d = {};
+    if (st.round === 'r1' && g.r1 && g.r1.stop != null && !/^r1(read|q|res)$/.test(st.type)) d.r1stopped = g.r1.stop;
     switch (st.type) {
       case 'lobby': d.ids = active(); break;
       case 'dato': { const D = g.datos[st.i]; if (!D) { d.missing = true; break; } d.items = D.ids.slice(0, D.show).map(id => ({ id, text: String((P(id) || {}).fact || '').trim() })); d.n = D.ids.length; break; }
@@ -831,7 +832,7 @@ module.exports = function attachGame(io, ctx) {
           }
           case 'pedo': { if (st.type === 'pedos' && P(a.id)) { g.pedos = g.pedos || { v: {} }; if (g.pedos.v[a.id] === a.v) delete g.pedos.v[a.id]; else { g.pedos.v[a.id] = a.v; fx = { n: a.v === 'si' ? 'despedido' : 'trombon', at: Date.now() }; } } return done(); }
           case 'r1stop': { if (st.round === 'r1' && /^r1/.test(st.type)) { g.r1.stop = st.i + 1; go(g.stepIdx + 1); return done(); } return done(); }
-          case 'r1go': { g.r1.stop = null; return done(); }
+          case 'r1go': { const k = g.r1.stop; g.r1.stop = null; if (k != null) { const ix = plan.findIndex(s => s.type === 'r1read' && s.i === k); if (ix >= 0) go(ix); } return done(); }
           case 'r6swap': {
             const D = g.r6.duels[st.i]; if (!['r6pick', 'r6bet'].includes(st.type) || !D || !D.ids.includes(a.pid)) return done();
             const taken = new Set(); g.r6.duels.forEach(x => x && x.ids.forEach(id => taken.add(id)));
