@@ -32,6 +32,7 @@ module.exports = function attachGame(io, ctx) {
   if ((db.content._v || 0) < 4) { if ((db.content.roles || []).length <= 5) db.content.roles = DEFAULTS.roles; db.content._v = 4; }
   // Gemelos: arranca con su propio contenido (tableros predefinidos, sin premios de rifa)
   if ((db.content._v || 0) < 7) { db.content.r3auto = false; db.content.prizes = []; db.settings.chingones = 40; db.content._v = 7; }
+  if ((db.content._v || 0) < 8) { db.content.r5 = JSON.parse(JSON.stringify(DEFAULTS.r5)); db.content._v = 8; }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;
@@ -100,8 +101,7 @@ module.exports = function attachGame(io, ctx) {
     add('toma', 'r1', 'r1b', { from: 3, to: nq - 1 });
     add('retos', 'r1', 'r1'); add('rank', 'r1', 'r1');
     // Cierre
-    add('awvote', 'fin'); for (let k = 0; k < C().awards.length; k++) add('aw', 'fin', k);
-    add('podio', 'fin'); if ((C().prizes || []).length) add('raffle', 'fin'); add('end', 'fin');
+    add('podio', 'fin'); add('end', 'fin');   // gemelos: sin premios de la noche ni rifa
     // conservar la posición actual por id
     const cur = plan[g.stepIdx] && plan[g.stepIdx].id;
     plan = s;

@@ -37,12 +37,12 @@ module.exports = {
   // Ronda 5 · productos absurdos (los 5 primeros se usan; el resto es respaldo)
   r5: [
     { id: 'alexa', name: 'Alexa Grosera', desc: 'La bocina inteligente que te insulta cada vez que le pides algo.', emoji: '🔊' },
-    { id: 'billete', name: 'Aroma a Billete', desc: 'Difusor que hace que tu casa huela a dinero.', emoji: '💸' },
-    { id: 'almohada', name: 'La Almohada Regañona', desc: 'Te reclama cada vez que no duermes tus 8 horas.', emoji: '😤' },
-    { id: 'problemas', name: 'Problemas Express', desc: 'La logística que entrega tus problemas a otra persona.', emoji: '🚚' },
+    { id: 'gemelos', name: 'Detector de Gemelos', desc: 'La app que por fin te dice si estás hablando con Jaim o con Yehuda.', emoji: '👯' },
+    { id: 'treintas', name: 'Crema Anti-Treintas', desc: 'Borra las canas, las ojeras y el dolor de espalda que llegan a los 30.', emoji: '🧴' },
+    { id: 'shadjan', name: 'Shadjan Express', desc: 'Te consigue novia en 24 horas o te devolvemos tu dinero.', emoji: '💍' },
+    { id: 'tuppers', name: 'GPS de Tuppers', desc: 'Encuentra todos los tuppers que tu mamá prestó y nunca regresaron.', emoji: '🥡' },
     { id: 'seguro', name: 'Seguro Anti-Oso', desc: 'Te protege de tus malas decisiones de fiesta.', emoji: '🛡️' },
     { id: 'chanclas', name: 'Chanclas Bluetooth', desc: 'Camina con tu música… literalmente.', emoji: '🩴' },
-    { id: 'detector', name: 'Detector de Mentiras para Citas', desc: 'Para saber si tu primera cita de verdad “ama viajar”.', emoji: '💘' },
   ],
   roles: [
     { id: 'presentador', name: 'El presentador', task: 'Presenta el producto y su nombre comercial.' },
