@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#07040f">
-<title>La Gran Peda Corporativa 2026</title>
+<title>Los Gemelos Treintones: Game Night</title>
 <link rel="stylesheet" href="/show.css">
 <link rel="stylesheet" href="/game.css">
 <style>
@@ -131,6 +131,7 @@ function render() {
           <button class="btn cyan mvote ${me.more === 'sig' ? 'sel' : me.more ? 'dim' : ''}" data-more="sig" style="flex:1">⏭️ Siguiente juego</button></div></div>` : ''}`, ok ? 't-lime' : 't-red'); break;
     }
     case 'toma':
+      if (d.retoOnly) { h = me.inToma ? panel(`<div class="center"><img class="result-ico slam" src="/assets/ic-diana.webp" style="width:130px"><h2 class="display">¡Te toca reto! 🎯</h2><p>Al final de la ronda pasas al frente a girar la ruleta.</p></div>`, 't-pink') : panel(`<div class="center"><div class="prod-emoji">😎</div><h2 class="display">¡Te salvaste!</h2><p>Esta vez no te toca. Disfruta el show.</p></div>`, 't-lime'); break; }
       if (me.inToma && d.phase && ((d.phase === 1 && me.choice === 'trago') || (d.phase === 2 && me.choice === 'agua'))) {
         h = panel(`<div class="center"><img class="result-ico slam" src="/assets/ic-${d.phase === 1 ? 'cerveza' : 'agua'}.webp" style="width:150px"><h2 class="display" style="font-size:40px">¡AHORA!</h2><p style="font-size:22px">${d.phase === 1 ? 'Tómate tu trago 🍻' : 'Tómate tu vaso de agua en 10 segundos 💧'}</p></div>`, d.phase === 1 ? 't-yellow' : 't-cyan');
         if (window._tomaNow !== st.step.id + d.phase) { window._tomaNow = st.step.id + d.phase; S.vibe([200, 80, 200]); }

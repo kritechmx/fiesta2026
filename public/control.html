@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#07040f">
-<title>Control · La Gran Peda</title>
+<title>Control · Gemelos Treintones</title>
 <link rel="stylesheet" href="/show.css">
 <link rel="stylesheet" href="/game.css">
 <style>
@@ -133,7 +133,7 @@ function label(s) {
 function script() {
   const t = st.step.type, d = st.d, r = st.step.round;
   switch (t) {
-    case 'lobby': return `¡Bienvenidos a <b>La Gran Peda Corporativa 2026</b>! Saquen su cel y entren a <b>fiesta.kritech.mx</b> (o a su link). Cuando estén todos, arrancamos.`;
+    case 'lobby': return `¡Bienvenidos a <b>Los Gemelos Treintones: Game Night</b>! Saquen su cel y entren a <b>${location.host}</b> (o a su link). Cuando estén todos, arrancamos.`;
     case 'title': return ({ r1: '<b>Suelta el chisme.</b> Vamos a leer anécdotas reales de gente de aquí. Adivinen desde su cel de quién es. Los que fallen… toman 🍻',
       r2: '<b>¿Y tú quién eres?</b> A cada quien le toca una pareja de otra empresa. Búsquenla con el color y emoji de su cel y platiquen 5 minutos.',
       r3: '<b>' + st.chingones + ' chingones dijeron.</b> 4 equipos. Adivinen lo que más contestaron en la encuesta. Semifinales y gran final.',
@@ -147,8 +147,8 @@ function script() {
     case 'dato': return d.missing || !d.items.length ? 'No hay datos curiosos. Sigan.' : `Lee en voz alta: “${esc(d.items[d.items.length - 1].text)}” — es de <b>${esc(P(d.items[d.items.length - 1].id).name)}</b> (que levante la mano 🙋). Dato ${d.items.length} de ${d.n}.`;
     case 'pedos': return d.top.length ? 'Que pasen al frente los 3 que más shots tomaron. Pruébenlos (caminar en línea recta, decir "trabalenguas"…) y marca si de verdad están pedos.' : 'Nadie tomó shots 🤨';
     case 'r1rev': return `¡Era <b>${esc(P(d.author).name)}</b>! ${esc(nm(d.author))}, cuéntanos rápido qué pasó 🎤${d.more && !d.last ? `<br><span class="muted small">Chisme ${st.step.i + 1} de ${d.n} · la gente está votando si quiere otro. Tú decides abajo 👇</span>` : ''}`;
-    case 'toma': return !d.list.length ? 'Nadie perdió esta vez 😎 Sigan.' : d.phase === 1 ? '🍻 <b>¡Los de la pantalla, a tomar!</b> ¡Salud!' : d.phase === 2 ? '💧 <b>¡Vaso de agua en 10 segundos!</b> Los de la pantalla, ¡ya!' : 'Los que perdieron… <b>¡les toca!</b> En su cel eligen: trago, reto o vaso de agua en 10 segundos.';
-    case 'retos': return d.ids.length ? 'Los que eligieron reto, <b>¡pasen al frente!</b> Giren la ruleta 🎯 (1 cambio permitido).' : 'Nadie eligió reto. Sigan.';
+    case 'toma': return !d.list.length ? 'Nadie perdió esta vez 😎 Sigan.' : d.retoOnly ? `Estos ${d.list.length} perdieron: <b>¡les toca reto!</b> 🎯 Al final de la ronda giran la ruleta.` : d.phase === 1 ? '🍻 <b>¡Los de la pantalla, a tomar!</b> ¡Salud!' : d.phase === 2 ? '💧 <b>¡Vaso de agua en 10 segundos!</b> Los de la pantalla, ¡ya!' : 'Los que perdieron… <b>¡les toca!</b> En su cel eligen: trago, reto o vaso de agua en 10 segundos.';
+    case 'retos': return d.ids.length ? 'Los que perdieron, <b>¡pasen al frente!</b> Giren la ruleta 🎯 (1 cambio permitido).' : 'Nadie eligió reto. Sigan.';
     case 'rank': return 'Así va la tabla… ¡cada punto es un boleto más para la rifa!';
     case 'r2pair': return 'Cada quien tiene una pareja con el mismo <b>color y emoji</b> en su cel. ¡Levanten el cel y encuéntrense! Tienen 1 minuto.';
     case 'r2talk': return 'Tienen <b>5 minutos</b>. Cuando suene a la mitad, cambian y habla el otro. En su cel hay ideas de qué preguntar.';
@@ -353,7 +353,7 @@ function render() {
   if (k === lastKey) return tick(); lastKey = k;
   const focus = document.activeElement && document.activeElement.id;
   app.innerHTML = `
-    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><button class="sbtn" id="howbtn" style="--c:var(--gold);flex:0 0 auto;padding:8px 12px">📖 Cómo se juega</button><button class="sbtn" id="jumptop" style="--c:var(--cyan);flex:0 0 auto;padding:8px 12px">🗺️ Pasos</button><button class="sbtn" id="mygame" style="--c:var(--pink);flex:0 0 auto;padding:8px 12px">🎮 Mi juego</button><div class="kpi" style="justify-content:flex-end"><span class="pill">${ADM() ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span><span class="pill" style="--acc:var(--pink)">🍻 ${st.drinks}</span></div></div>
+    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><img src="/assets/logo-mini.webp" style="height:40px;flex:0 0 auto"><button class="sbtn" id="howbtn" style="--c:var(--gold);flex:0 0 auto;padding:8px 12px">📖 Cómo se juega</button><button class="sbtn" id="jumptop" style="--c:var(--cyan);flex:0 0 auto;padding:8px 12px">🗺️ Pasos</button><button class="sbtn" id="mygame" style="--c:var(--pink);flex:0 0 auto;padding:8px 12px">🎮 Mi juego</button><div class="kpi" style="justify-content:flex-end"><span class="pill">${ADM() ? '🛠 Admin' : '🎤 Presentador'}</span><span class="pill" style="--acc:var(--cyan)">👥 ${st.active} · 📶 ${st.online}</span></div></div>
     <div class="sec ${({ r1: 't-pink', r2: 't-orange', r3: 't-blue', r4: 't-yellow', r5: 't-cyan', r6: 't-red', fin: 't-violet' })[st.step.round] || 't-pink'}" style="border-color:var(--acc)">
       <div class="muted small">${st.idx + 1}/${st.total} · ${esc(RN(st.step.round))}</div><div class="stepname">${esc(label(st.step))}</div>
       ${st.endsAt ? `<div class="tbar"><i id="tb"></i></div>` : ''}<div class="row small" style="margin-top:4px"><span id="tl" class="muted"></span></div>
@@ -376,7 +376,7 @@ function tick() {
   const d = st.d, t = st.step.type, lc = $('#livec'); if (!lc) return;
   let s = '';
   if (t === 'r1q' || t === 'r4q' || false) s = st.allIn ? '✅ Ya contestaron todos · quedan 5 segundos' : `${d.answered} de ${d.total} ya contestaron`;
-  if (t === 'toma') s = `${Object.keys(d.choice || {}).length} de ${(d.list || []).length} ya eligieron`;
+  if (t === 'toma') s = d.retoOnly ? `${(d.list || []).length} con reto` : `${Object.keys(d.choice || {}).length} de ${(d.list || []).length} ya eligieron`;
   if (t === 'r2pair') s = `${d.found} ya se encontraron`;
   if (t === 'r5vote' || t === 'awvote') s = `${d.voted} de ${d.total} ya votaron`;
   if (t === 'r6bet') s = `${d.betTotal} ya apostaron`;

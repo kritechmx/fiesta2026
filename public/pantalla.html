@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pantalla · La Gran Peda Corporativa 2026</title>
+<title>Pantalla · Los Gemelos Treintones: Game Night</title>
 <link rel="stylesheet" href="/show.css">
 <link rel="stylesheet" href="/game.css">
 <style>
@@ -191,6 +191,7 @@ body.idle{cursor:none}
 @keyframes selloin{from{transform:translate(-50%,-50%) scale(3.2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .cointro{display:flex;gap:40px;justify-content:center;align-items:center;margin-top:30px}.cointro>div{width:250px;height:150px;display:grid;place-items:center;border-radius:28px;background:rgba(255,255,255,.95);border:5px solid var(--gold);box-shadow:0 0 0 5px rgba(5,7,46,.9),0 16px 30px rgba(0,0,0,.45);padding:18px}.cointro img{max-width:100%;max-height:100%}
 .morebar{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:30;font-family:var(--display);font-size:34px;padding:10px 34px;border-radius:22px;background:rgba(5,7,46,.88);border:4px solid var(--gold);white-space:nowrap}.morebar b{color:#ffd21f}
+.clab{font-family:var(--display);font-size:34px;text-shadow:0 3px 0 rgba(0,0,0,.6);margin-bottom:6px;white-space:nowrap}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 </head>
@@ -199,7 +200,7 @@ body.idle{cursor:none}
 <button id="fsbtn">⛶ Pantalla completa</button>
 <div id="stage">
   <div class="beams"><i></i><i></i><i></i></div>
-  <div class="hdr"><img class="mini glowpulse" src="/assets/logo-mini.webp" alt=""><div class="row" style="flex:0 0 auto;gap:16px"><span class="pill" id="drinks"><img src="/assets/ic-cerveza.webp">0 tragos</span><span class="pill" id="online" style="--acc:var(--cyan)"><img src="/assets/ic-personas.webp">0</span></div></div>
+  <div class="hdr"><img class="mini glowpulse" src="/assets/logo-mini.webp" alt=""><div class="row" style="flex:0 0 auto;gap:16px"><span class="pill" id="drinks" style="display:none"><img src="/assets/ic-cerveza.webp">0 tragos</span><span class="pill" id="online" style="--acc:var(--cyan)"><img src="/assets/ic-personas.webp">0</span></div></div>
   <div class="main" id="main"></div>
   <div id="extra"></div>
 </div>
@@ -225,11 +226,11 @@ document.addEventListener('fullscreenchange', () => $('#fsbtn').textContent = do
 const THEME = { lobby: 't-pink', r1: 't-pink', r2: 't-orange', r3: 't-blue', r4: 't-yellow', r5: 't-cyan', r6: 't-red', fin: 't-violet' };
 const RULES = {
   r1: 'Leemos un chisme real de alguien de aquí. Adivina de quién es desde tu cel.',
-  r2: 'Te toca una pareja de otra empresa. Encuéntrense y cuéntense su vida en 5 minutos.',
-  r3: '4 equipos. Adivinen las respuestas más populares de la encuesta.',
+  r2: '',
+  r3: '4 equipos. Adivinen las respuestas del tablero… ¡como los abrejim!',
   r4: '¿Cuánto cuesta? Escribe tu precio en el cel. El que más se acerque, gana.',
   r5: 'Cada equipo vende un producto absurdo. El público vota por el mejor pitch.',
-  r6: 'Duelos en vivo. Apuesta quién gana: si fallas, tomas.',
+  r6: 'Duelos en vivo. Apuesta quién gana: si fallas, te toca reto.',
 };
 let lastScene = '', lastFxAt = 0, st = null, lastKey = '', lastStep = '', lastFx = 0, lastSalud = 0, lastSpin = 0, lastTick = -1, lastRaffle = 0;
 const theme = r => THEME[r || 'lobby'];
@@ -287,12 +288,12 @@ function render() {
   stage.className = theme(r);
   switch (t) {
     case 'lobby': {
-      const by = {}; Object.keys(S.COLOGO).forEach(c => by[c] = []);
+      const by = {}; Object.keys(S.CO).forEach(c => by[c] = []);
       d.ids.forEach(id => (by[P(id).company] = by[P(id).company] || []).push(id));
       h = `<div class="row2" style="margin-top:-70px;gap:30px"><img src="/assets/logo.webp" class="float" style="width:340px">
         <div class="box center" style="--acc:var(--cyan);display:flex;align-items:center;gap:30px;padding:0 10px"><img class="qr" src="/qr.svg?u=${encodeURIComponent(location.origin)}" style="width:250px;height:250px"><div style="text-align:left"><div class="t-title neontxt t-cyan" style="font-size:52px;margin:0 0 6px;text-align:left">Entra desde<br>tu cel</div><div class="sub" style="font-size:34px;text-align:left">${esc(location.host)}</div></div></div>
         <div class="fcar" id="fcar"></div></div>
-        <div class="wall" style="margin-top:18px">${Object.entries(by).map(([c, ids]) => `<div class="wcol" style="flex:${Math.max(ids.length, 3)} 1 0"><img class="clogo" src="/assets/co-${S.COLOGO[c] || 'kritech'}.webp"><div class="faces" data-co="${esc(c)}">${ids.map(id => F(id, '').replace('class="face', `data-id="${esc(id)}" class="face`)).join('')}</div></div>`).join('')}</div>`;
+        <div class="wall" style="margin-top:18px">${Object.entries(by).map(([c, ids]) => `<div class="wcol" style="flex:${Math.max(ids.length, 3)} 1 0"><div class="clab" style="color:${S.CO[c] || '#fff'}">${esc(c)}</div><div class="faces" data-co="${esc(c)}">${ids.map(id => F(id, '').replace('class="face', `data-id="${esc(id)}" class="face`)).join('')}</div></div>`).join('')}</div>`;
       break;
     }
     case 'title':
@@ -342,7 +343,12 @@ function render() {
       if (t === 'r1rev') ex = `<div class="confetti"></div>${d.more && !d.last ? '<div class="morebar" id="morebar"></div>' : ''}`;
       break;
     }
-    case 'toma': {
+    case 'toma': if (d.retoOnly) {
+      h = d.list.length ? `<div class="tbanner pink"><img src="/assets/ic-diana.webp">¡LES TOCA RETO!</div><div class="sub" style="font-size:40px;margin-top:10px">Al final de la ronda giran la ruleta 🎯</div>
+        <div class="grid-faces" style="max-width:1750px;gap:${d.list.length <= 10 ? 26 : 16}px;margin-top:22px">${d.list.map(id => `<div class="chip" style="width:${d.list.length <= 10 ? 170 : 130}px;font-size:${d.list.length <= 10 ? 28 : 22}px">${F(id, d.list.length <= 10 ? 'f150' : 'f110')}${esc(nm(id))}</div>`).join('')}</div>`
+        : `<div class="t-title neontxt">¡Nadie perdió! 😎</div>`;
+      break;
+    } else {
       const ch = d.choice, n = Object.keys(ch).length, ph = d.phase || 0;
       const who = c => d.list.filter(id => (ch[id] || 'reto') === c);
       const anyA = d.list.some(id => ch[id] === 'agua'), ret = d.list.filter(id => ch[id] === 'reto');

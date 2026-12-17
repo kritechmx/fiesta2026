@@ -1,5 +1,5 @@
 // =====================================================================
-//  Motor del juego · La Gran Peda Corporativa 2026
+//  Motor del juego · Los Gemelos Treintones: Game Night
 //  El servidor es la única fuente de verdad. Cada pantalla (jugadores,
 //  pantalla gigante, Elias, admin) recibe el estado por socket.io.
 //  Todo queda guardado en db.game, así que si el servidor se reinicia
@@ -8,12 +8,12 @@
 const DEFAULTS = require('./content');
 
 const ROUNDS = {
-  r1: { n: 1, name: 'Suelta el chisme', logo: 'logo-r1' },
-  r2: { n: 2, name: '¿Y tú quién eres?', logo: 'logo-r2' },
-  r3: { n: 3, name: 'Chingones dijeron', logo: 'logo-r3' },
-  r4: { n: 4, name: '¡Atínale al precio!', logo: 'logo-r4' },
-  r5: { n: 5, name: 'Shark Tank · El vendedor de humo', logo: 'logo-r5' },
-  r6: { n: 6, name: '¿A que no puedes?', logo: 'logo-r6' },
+  r1: { n: 5, name: 'Suelta el chisme', logo: 'logo-r1' },
+  r2: { n: 0, name: '¿Y tú quién eres?', logo: 'logo-r2' },
+  r3: { n: 1, name: 'Abrejim dijeron', logo: 'logo-r3' },
+  r4: { n: 2, name: '¡Atínale al precio!', logo: 'logo-r4' },
+  r5: { n: 3, name: 'Shark Tank · El vendedor de humo', logo: 'logo-r5' },
+  r6: { n: 4, name: '¿A que no puedes?', logo: 'logo-r6' },
 };
 const CAP = { r1: 5, r4: 5 };          // tope de puntos por ronda (en unidades base)
 const PTS = 1000;                        // cada unidad base vale 1,000 puntos en pantalla
@@ -30,21 +30,8 @@ module.exports = function attachGame(io, ctx) {
   // productos de Atínale: nombres/precios finales (v3) — solo si el contenido es el de fábrica
   if ((db.content._v || 0) < 3) { const D = {}; DEFAULTS.r4.forEach(p => D[p.id] = p); (db.content.r4 || []).forEach(p => { if (D[p.id]) Object.assign(p, { name: D[p.id].name, desc: D[p.id].desc, price: D[p.id].price }); }); db.content._v = 3; }
   if ((db.content._v || 0) < 4) { if ((db.content.roles || []).length <= 5) db.content.roles = DEFAULTS.roles; db.content._v = 4; }
-  // tableros de "Chingones dijeron" con las respuestas reales de la encuesta ya agrupadas (+ algunas de relleno)
-  // premios de la rifa (el iPhone al final)
-  if ((db.content._v || 0) < 7) {
-    db.content.prizes = ['Llavero Bitty Box de Buzz Lightyear', 'Bocina Bitty Boomers de Grogu', 'Licuadora Brentwood de 12 velocidades', 'Bocina-peluche Bitty Boomers de Spider-Man', 'Cafetera Brentwood de 4 tazas', 'Bocina Bitty Boomers de Mickey', 'Batidora retro Brentwood de pedestal', 'Bocina-peluche Bitty Boomers de Deadpool', 'Licuadora Brentwood Multi Pro (20 piezas)', 'Bocina Bitty Boomers de Spider-Man', 'Bocina Bitty Boomers de Mickey de 8"', 'iPhone 18 Pro Max 256 GB'];
-    db.content._v = 7;
-  }
-  if ((db.content._v || 0) < 6) {
-    db.content.r3 = [
-      { q: '¿Qué objeto nunca puede faltar en una oficina?', answers: [{ a: 'Computadora / laptop', n: 14 }, { a: 'Pluma', n: 10 }, { a: 'Café', n: 4 }, { a: 'Internet', n: 2 }, { a: 'Libreta / hojas', n: 2 }, { a: 'Cajas 😂', n: 2 }, { a: 'Impresora', n: 2 }, { a: 'Audífonos', n: 1 }] },
-      { q: '¿Qué es lo primero que haces cuando llega la quincena?', answers: [{ a: 'Pagar deudas', n: 19 }, { a: 'Gastármela', n: 5 }, { a: 'Irme de peda', n: 5 }, { a: 'Ahorrar', n: 4 }, { a: 'Comida', n: 3 }, { a: 'Darle a mi mamá', n: 2 }, { a: 'Ir al súper', n: 2 }, { a: 'Sacarla toda del cajero', n: 1 }] },
-      { q: '¿Cuál es la excusa más utilizada para llegar tarde al trabajo?', answers: [{ a: 'El tráfico', n: 24 }, { a: 'Me quedé dormido', n: 5 }, { a: 'Problemas con el transporte', n: 5 }, { a: 'Se ponchó la llanta', n: 3 }, { a: 'Tuve que llevar a mi hijo a la escuela', n: 2 }, { a: 'Ninguna, siempre llego temprano', n: 2 }, { a: 'Inventar que se murió un familiar', n: 2 }, { a: 'Manifestación', n: 1 }] },
-      { q: '¿Qué no puede faltar en una buena fiesta?', answers: [{ a: 'Alcohol / chupe', n: 20 }, { a: 'Música', n: 13 }, { a: 'Bailar', n: 2 }, { a: 'Comida / carne asada', n: 2 }, { a: 'Hielo', n: 2 }, { a: 'Chisme del bueno', n: 1 }, { a: 'Los colados', n: 1 }, { a: 'Perder en la rifa', n: 1 }] },
-    ];
-    db.content.r3auto = false; db.settings.chingones = 40; db.content._v = 6;
-  }
+  // Gemelos: arranca con su propio contenido (tableros predefinidos, sin premios de rifa)
+  if ((db.content._v || 0) < 7) { db.content.r3auto = false; db.content.prizes = []; db.settings.chingones = 40; db.content._v = 7; }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;
@@ -82,8 +69,28 @@ module.exports = function attachGame(io, ctx) {
     const s = [], add0 = (type, round, i, extra) => s.push(Object.assign({ id: type + (i != null ? ':' + i : ''), type, round, i }, extra || {}));
     const add = (type, round, i, extra) => { if (type === 'rank') add0('dato', round, i); add0(type, round, i, extra); };
     add('lobby', null);
-    add('intro', null);
-    // R1
+    if (C().intro) add('intro', null);
+    // R3 · Abrejim dijeron
+    add('title', 'r3', 3); add('r3teams', 'r3');
+    for (let m = 0; m < 3; m++) add('r3m', 'r3', m);
+    add('toma', 'r3', 'r3'); add('retos', 'r3', 'r3'); add('rank', 'r3', 'r3');
+    // R4 · Atínale al precio
+    const np = C().r4.length;
+    add('title', 'r4', 4);
+    for (let i = 0; i < np; i++) {
+      add('r4q', 'r4', i); add('r4rev', 'r4', i);
+      if (i % 4 === 3 || i === np - 1) add('toma', 'r4', 'r4' + 'abcdefgh'[Math.floor(i / 4)], { from: Math.floor(i / 4) * 4, to: i });
+    }
+    add('retos', 'r4', 'r4'); add('rank', 'r4', 'r4');
+    // R5 · Shark Tank
+    add('title', 'r5', 5); add('r5teams', 'r5'); add('r5prep', 'r5');
+    for (let t = 0; t < 5; t++) add('r5pitch', 'r5', t);
+    add('r5vote', 'r5'); add('r5res', 'r5'); add('toma', 'r5', 'r5'); add('retos', 'r5', 'r5'); add('rank', 'r5', 'r5');
+    // R6 · ¿A que no puedes?
+    add('title', 'r6', 6);
+    for (let d = 0; d < 4; d++) { add('r6pick', 'r6', d); add('r6bet', 'r6', d); add('r6play', 'r6', d); add('r6res', 'r6', d); add('toma', 'r6', 'r6' + d, { duel: d }); }
+    add('retos', 'r6', 'r6'); add('rank', 'r6', 'r6');
+    // R1 · Suelta el chisme (la última)
     const nq = C().r1.length || 6;
     add('title', 'r1', 1);
     for (let i = 0; i < nq; i++) {
@@ -92,33 +99,9 @@ module.exports = function attachGame(io, ctx) {
     }
     add('toma', 'r1', 'r1b', { from: 3, to: nq - 1 });
     add('retos', 'r1', 'r1'); add('rank', 'r1', 'r1');
-    // R2
-    add('title', 'r2', 2); add('r2pair', 'r2'); add('r2talk', 'r2');
-    for (let k = 0; k < 4; k++) add('r2spot', 'r2', k);
-    add('toma', 'r2', 'r2'); add('retos', 'r2', 'r2'); add('rank', 'r2', 'r2');
-    // R3
-    add('title', 'r3', 3); add('r3teams', 'r3');
-    for (let m = 0; m < 3; m++) add('r3m', 'r3', m);
-    add('toma', 'r3', 'r3'); add('retos', 'r3', 'r3'); add('rank', 'r3', 'r3');
-    // R4
-    const np = C().r4.length;
-    add('title', 'r4', 4);
-    for (let i = 0; i < np; i++) {
-      add('r4q', 'r4', i); add('r4rev', 'r4', i);
-      if (i % 4 === 3 || i === np - 1) add('toma', 'r4', 'r4' + 'abcdefgh'[Math.floor(i / 4)], { from: Math.floor(i / 4) * 4, to: i });
-    }
-    add('retos', 'r4', 'r4'); add('rank', 'r4', 'r4');
-    // R5
-    add('title', 'r5', 5); add('r5teams', 'r5'); add('r5prep', 'r5');
-    for (let t = 0; t < 5; t++) add('r5pitch', 'r5', t);
-    add('r5vote', 'r5'); add('r5res', 'r5'); add('toma', 'r5', 'r5'); add('retos', 'r5', 'r5'); add('rank', 'r5', 'r5');
-    // R6
-    add('title', 'r6', 6);
-    for (let d = 0; d < 4; d++) { add('r6pick', 'r6', d); add('r6bet', 'r6', d); add('r6play', 'r6', d); add('r6res', 'r6', d); add('toma', 'r6', 'r6' + d, { duel: d }); }
-    add('retos', 'r6', 'r6'); add('rank', 'r6', 'r6');
     // Cierre
     add('awvote', 'fin'); for (let k = 0; k < C().awards.length; k++) add('aw', 'fin', k);
-    add('pedos', 'fin'); add('podio', 'fin'); add('raffle', 'fin'); add('end', 'fin');
+    add('podio', 'fin'); if ((C().prizes || []).length) add('raffle', 'fin'); add('end', 'fin');
     // conservar la posición actual por id
     const cur = plan[g.stepIdx] && plan[g.stepIdx].id;
     plan = s;
@@ -252,7 +235,7 @@ module.exports = function attachGame(io, ctx) {
   }
   function r3ensureReps(M) { M.reps = M.reps || {}; [M.a, M.b].forEach(k => { if (M.reps[k] == null || !isActive(M.reps[k])) M.reps[k] = r3rep(M, k); }); }
   const r3N = () => db.settings.chingones || 45;
-  const r3val = x => x && x.n != null ? Math.max(1, Math.round(x.n * 100 / r3N())) : null;
+  const r3val = x => x && x.n != null ? Math.max(1, Math.round(x.n)) : null;   // gemelos: tableros predefinidos, n = puntos
   const r3other = (M, t) => t === M.a ? M.b : M.a;
   function r3phase(M) { return M.winner != null ? 'done' : M.control == null ? (M.qShown ? 'fo' : 'q') : M.strikes >= 3 ? 'steal' : 'play'; }
   function r3pay(M, mi, sign) { if (mi !== 2 || M.winner == null) return; const o = r3other(M, M.winner); g.r3.teams[M.winner].ids.forEach(id => award('r3', id, 5 * sign)); g.r3.teams[o].ids.forEach(id => award('r3', id, 2 * sign)); }
@@ -303,7 +286,7 @@ module.exports = function attachGame(io, ctx) {
       if (D && D.winner) act.forEach(id => { if (!D.ids.includes(id) && D.bets[id] !== D.winner) list.push(id); });
     }
     list = [...new Set(list)].filter(isActive);
-    g.tomas[key] = { list, choice: {}, round: st.round, phase: 0 };
+    g.tomas[key] = { list, choice: Object.fromEntries(list.map(id => [id, 'reto'])), round: st.round, phase: 0, retoOnly: true };
     return g.tomas[key];
   }
   function tomaSeal(T) { T.list.forEach(id => { if (!T.choice[id]) T.choice[id] = 'reto'; }); }   // el que no eligió a tiempo… reto 🎯
@@ -386,7 +369,7 @@ module.exports = function attachGame(io, ctx) {
         if (Q && !g.r1.scored[st.i]) { g.r1.scored[st.i] = true; Object.entries(g.r1.ans[st.i] || {}).forEach(([id, a]) => { if (a === Q.author) award('r1', id, 1); }); }
         break;
       }
-      case 'toma': computeToma(st); setTimer(T.toma); break;
+      case 'toma': computeToma(st); break;
       case 'intro': if (!fromBack) setTimer(T.intro); break;
       case 'dato': { const D = makeDato(st.i); if (D) D.show = Math.max(D.show || 0, 1); break; }
       case 'pedos': g.pedos = g.pedos || { v: {} }; break;
@@ -403,7 +386,7 @@ module.exports = function attachGame(io, ctx) {
           g.r4.scored[st.i] = true;
           const rk = r4rank(st.i).filter(r => r.guess > 0);
           rk.slice(0, 3).forEach(r => award('r4', r.id, 1));
-          if (rk[0]) g.gifts[st.i] = { from: rk[0].id, to: null };
+          // gemelos: sin regalar tragos
         }
         break;
       }
@@ -491,7 +474,7 @@ module.exports = function attachGame(io, ctx) {
   // ------------------------------------------------------------- bots de prueba
   const BOTN = ['Bot Pancho', 'Bot Lupita', 'Bot Chuy', 'Bot Mari', 'Bot Toño', 'Bot Conchita', 'Bot Beto', 'Bot Rosy', 'Bot Memo', 'Bot Paty', 'Bot Lalo', 'Bot Chela', 'Bot Pepe', 'Bot Nena', 'Bot Quique', 'Bot Tere', 'Bot Neto', 'Bot Vicky', 'Bot Fito', 'Bot Lola'];
   function addBots(n) {
-    const cos = ['KRITECH', 'Shipsei', 'Studio Aroma', 'PilloBox', 'MT Logistics'];
+    const cos = ['Amigos de Jaim', 'Amigos de Yehuda', 'Amigos de los dos'];
     for (let k = 0; k < n; k++) {
       const id = 'bot' + Math.random().toString(36).slice(2, 7);
       db.people[id] = { id, token: 'bot-' + id, name: BOTN[k % BOTN.length] + (k >= BOTN.length ? ' ' + k : ''), nick: '', company: cos[k % cos.length], bot: true, createdAt: Date.now(), updatedAt: Date.now(),
@@ -542,7 +525,7 @@ module.exports = function attachGame(io, ctx) {
         if (st.type === 'r1rev') { const mv = (g.r1.more || {})[st.i] || {}; d.more = { mas: 0, sig: 0 }; Object.values(mv).forEach(v => d.more[v] != null && d.more[v]++); d.last = st.i >= C().r1.length - 1; }
         break;
       }
-      case 'toma': { const t = g.tomas[st.i] || { list: [], choice: {} }; d.list = t.list; d.choice = t.choice; d.phase = t.phase || 0; break; }
+      case 'toma': { const t = g.tomas[st.i] || { list: [], choice: {} }; d.list = t.list; d.choice = t.choice; d.phase = t.phase || 0; d.retoOnly = true; break; }
       case 'retos': {
         const R = g.retos[st.i] || {}; d.ids = retoList(st.i); d.spin = R.spin; d.respins = R.respins || 0; d.retos = C().retos; d.retosCorto = C().retosCorto || []; break;
       }

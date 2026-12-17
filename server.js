@@ -15,7 +15,7 @@ const MEDIA = path.join(DATA, 'media');
 const DB_FILE = path.join(DATA, 'db.json');
 fs.mkdirSync(PHOTOS, { recursive: true });
 
-const COMPANIES = ['KRITECH', 'Shipsei', 'Studio Aroma', 'PilloBox', 'MT Logistics'];
+const COMPANIES = ['Amigos de Jaim', 'Amigos de Yehuda', 'Amigos de los dos'];
 
 // ---------- base de datos (JSON en disco, escritura atómica) ----------
 let db = { people: {}, settings: { registrationOpen: true, chingones: 45, live: false } };
@@ -148,7 +148,7 @@ app.get('/api/admin/people', admin, (req, res) => {
 });
 app.post('/api/admin/people', admin, (req, res) => {
   const b = req.body || {};
-  if (!clean(b.name, 60) || !COMPANIES.includes(b.company)) return res.status(400).json({ error: 'Nombre y empresa' });
+  if (!clean(b.name, 60) || !COMPANIES.includes(b.company)) return res.status(400).json({ error: 'Nombre y grupo' });
   const p = { id: rid(5), token: rid(12), createdAt: Date.now() };
   try { applyFields(p, b, true); } catch (e) { return res.status(400).json({ error: e.message }); }
   db.people[p.id] = p; ensureSlug(p); save(); changed(); res.json(ownPerson(p));
@@ -260,4 +260,4 @@ game = require('./game')(io, ctx);
   db.settings.seedMusic = V; db.settings.music.on = true; save();
 })();
 function changed() { if (ctx.onPeopleChange) ctx.onPeopleChange(); }
-server.listen(PORT, () => console.log('La Gran Peda en puerto ' + PORT));
+server.listen(PORT, () => console.log('Gemelos Treintones en puerto ' + PORT));
