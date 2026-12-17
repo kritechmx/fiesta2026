@@ -363,8 +363,9 @@ module.exports = function attachGame(io, ctx) {
   }
   // ------------------------------------------------------------- rifa
   function makeTickets() {
-    const ids = people().filter(p => g.checkin[p.id] && !g.gone[p.id]).map(p => p.id);
-    let all = []; ids.forEach(id => { const n = P(id).noComp ? 1 : tickets(g.scores[id] || 0); for (let k = 0; k < n; k++) all.push(id); });
+    const man = g.raffle.manual;   // boletos puestos a mano desde el admin (si existen, mandan)
+    const ids = man ? Object.keys(man).filter(id => P(id) && man[id] > 0) : people().filter(p => g.checkin[p.id] && !g.gone[p.id]).map(p => p.id);
+    let all = []; ids.forEach(id => { const n = man ? man[id] : P(id).noComp ? 1 : tickets(g.scores[id] || 0); for (let k = 0; k < n; k++) all.push(id); });
     all = shuffle(all);
     const t = {}; all.forEach((id, k) => (t[id] = t[id] || []).push(k + 1));
     Object.values(t).forEach(a => a.sort((x, y) => x - y));
@@ -614,6 +615,7 @@ module.exports = function attachGame(io, ctx) {
   function mine(pid) {
     const st = step(), m = { id: pid, pts: g.scores[pid] || 0, gone: !!g.gone[pid] };
     const rk = ranking(); m.rank = rk.findIndex(r => r.id === pid) + 1; m.of = rk.length;
+    m.tk = g.raffle.manual ? (g.raffle.manual[pid] || 0) : null;
     // toma pendiente de cualquier paso (la decisión se puede tomar aunque ya avanzó la pantalla)
     const pend = Object.entries(g.tomas).find(([k, t]) => t.list.includes(pid) && !t.choice[pid]);
     if (pend) m.toma = pend[0];
@@ -883,5 +885,12 @@ module.exports = function attachGame(io, ctx) {
     setContent(c) { Object.keys(c).forEach(k => { if (k in DEFAULTS) { db.content[k] = c[k]; if (k === 'r1') db.content.r1auto = false; if (k === 'r3') db.content.r3auto = false; } }); buildPlan(); save(); emit(); },
     genR1() { genR1(); buildPlan(); emit(); }, genR3() { genR3(); emit(); }, r3raw,
     state: () => pub(true), plan: () => plan, emit,
+    tickets: () => g.raffle.manual || null,
+    setTickets(map) {
+      const clean = {}; Object.entries(map || {}).forEach(([id, n]) => { n = Math.max(0, Math.min(99, parseInt(n) || 0)); if (P(id) && n) clean[id] = n; });
+      g.raffle.manual = Object.keys(clean).length ? clean : null;
+      if (g.raffle.tickets) { g.raffle.tickets = null; makeTickets(); }
+      save(); emit(); return g.raffle.manual;
+    },
   };
 };
