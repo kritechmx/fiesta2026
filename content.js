@@ -14,7 +14,7 @@ module.exports = {
 
   // Ronda 3 · tableros (se generan con la encuesta; 3 juegos + 1 de respaldo)
   r3: [
-    { q: '¿Según Jaim, cuáles son los mejores restaurantes kosher de México?', answers: [{ a: 'La 26', n: 40 }, { a: 'Carboncito', n: 30 }, { a: '(por definir)', n: 15 }, { a: '(por definir)', n: 10 }, { a: '(por definir)', n: 5 }] },
+    { q: '¿Según Jaim, cuáles son los mejores restaurantes kosher de México?', answers: [{ a: 'La 26', n: 40 }, { a: 'Carboncito', n: 25 }, { a: 'Heritage', n: 15 }, { a: 'Shuki', n: 12 }, { a: 'Moshe Cube', n: 8 }] },
     { q: 'Pregunta 2 (por definir)', answers: [{ a: 'Respuesta 1', n: 40 }, { a: 'Respuesta 2', n: 30 }, { a: 'Respuesta 3', n: 20 }, { a: 'Respuesta 4', n: 10 }] },
     { q: 'Pregunta 3 (por definir)', answers: [{ a: 'Respuesta 1', n: 40 }, { a: 'Respuesta 2', n: 30 }, { a: 'Respuesta 3', n: 20 }, { a: 'Respuesta 4', n: 10 }] },
     { q: 'Pregunta 4 (por definir)', answers: [{ a: 'Respuesta 1', n: 40 }, { a: 'Respuesta 2', n: 30 }, { a: 'Respuesta 3', n: 20 }, { a: 'Respuesta 4', n: 10 }] },
@@ -32,6 +32,14 @@ module.exports = {
     { id: 'af1', name: 'Tenis Nike Air Force 1', desc: 'Blancos, los de toda la vida', price: 2599, emoji: '👟' },
     { id: 'dobel', name: 'Tequila Maestro Dobel Diamante', desc: 'Botella de 750 ml', price: 725, emoji: '🥃' },
     { id: 'lavadora', name: 'Lavadora Whirlpool 22 kg', desc: 'Carga superior · tapa metálica', price: 10099, emoji: '🫧' },
+    { id: 'la26', name: 'Cena para dos en La 26', desc: 'Taquería de autor · con bebidas', price: 2200, emoji: '🌮' },
+    { id: 'avion', name: 'Boleto redondo CDMX – Tel Aviv', desc: 'Clase turista · con 1 escala', price: 21500, emoji: '✈️' },
+    { id: 'jala', name: 'Jalá grande de shabat', desc: 'De panadería kosher', price: 120, emoji: '🍞' },
+    { id: 'bluelabel', name: 'Johnnie Walker Blue Label', desc: 'Botella de 750 ml', price: 7599, emoji: '🥃' },
+    { id: 'pastrami', name: 'Pastrami Kurson', desc: 'Paquete rebanado', price: 164, emoji: '🥩' },
+    { id: 'ps5', name: 'PlayStation 5 Pro', desc: '2 TB · precio oficial en México', price: 19299, emoji: '🎮' },
+    { id: 'pastel', name: 'Pastel de cumpleaños Ajla', desc: 'De chocolate', price: 600, emoji: '🎂' },
+    { id: 'lego', name: 'LEGO Millennium Falcon', desc: 'Ultimate Collector Series · 7,541 piezas', price: 19999, emoji: '🚀' },
   ],
 
   // Ronda 5 · productos absurdos (los 5 primeros se usan; el resto es respaldo)
@@ -40,7 +48,6 @@ module.exports = {
     { id: 'gemelos', name: 'Detector de Gemelos', desc: 'La app que por fin te dice si estás hablando con Jaim o con Yehuda.', emoji: '👯' },
     { id: 'treintas', name: 'Crema Anti-Treintas', desc: 'Borra las canas, las ojeras y el dolor de espalda que llegan a los 30.', emoji: '🧴' },
     { id: 'shadjan', name: 'Shadjan Express', desc: 'Te consigue novia en 24 horas o te devolvemos tu dinero.', emoji: '💍' },
-    { id: 'tuppers', name: 'GPS de Tuppers', desc: 'Encuentra todos los tuppers que tu mamá prestó y nunca regresaron.', emoji: '🥡' },
     { id: 'seguro', name: 'Seguro Anti-Oso', desc: 'Te protege de tus malas decisiones de fiesta.', emoji: '🛡️' },
     { id: 'chanclas', name: 'Chanclas Bluetooth', desc: 'Camina con tu música… literalmente.', emoji: '🩴' },
   ],
@@ -61,7 +68,7 @@ module.exports = {
   // Ronda 6 · duelos (4 + respaldo)
   r6: [
     { id: 'torre', name: 'Torre de vasos', desc: '30 segundos para armar la torre más alta que se quede parada.', secs: 30, emoji: '🥤' },
-    { id: 'encestador', name: 'El encestador', desc: 'Encesta 3 pelotas de ping-pong en los vasos. Gana el primero.', secs: 60, emoji: '🏓' },
+    { id: 'galleta', name: 'La galleta en la cara', desc: 'Galleta en la frente: llévala a la boca sin usar las manos. Gana el primero.', secs: 60, emoji: '🍪' },
     { id: 'marcas', name: 'Marcas de coches', desc: 'Digan marcas por turnos. Pierde quien repita o tarde más de 3 segundos.', secs: 0, emoji: '🚗' },
     { id: 'aviones', name: 'Aviones de papel', desc: '30 segundos para armar el avión. Gana el que vuele más lejos.', secs: 30, emoji: '✈️' },
     { id: 'cuchara', name: 'Carrera de cuchara', desc: 'Pelota de ping-pong en una cuchara en la boca, ida y vuelta. Si se cae, regresas.', secs: 60, emoji: '🥄' },
@@ -92,7 +99,7 @@ module.exports = {
 
   teamNames3: [
     { name: 'Los Tequileros', color: '#ff2bd6' }, { name: 'Las Leyendas', color: '#22e6ff' },
-    { name: 'Los Cracks', color: '#ffd83d' }, { name: 'Los Chingones', color: '#7dff5a' },
+    { name: 'Los Cracks', color: '#ffd83d' }, { name: 'Los Fregones', color: '#7dff5a' },
   ],
   teamNames5: [
     { name: 'Tiburones', color: '#22e6ff' }, { name: 'Lobos de Wall Street', color: '#ffd83d' },

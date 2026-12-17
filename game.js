@@ -10,7 +10,7 @@ const DEFAULTS = require('./content');
 const ROUNDS = {
   r1: { n: 5, name: 'Suelta el chisme', logo: 'logo-r1' },
   r2: { n: 0, name: '¿Y tú quién eres?', logo: 'logo-r2' },
-  r3: { n: 1, name: 'Abrejim dijeron', logo: 'logo-r3' },
+  r3: { n: 1, name: 'Tzadikim dijeron', logo: 'logo-r3' },
   r4: { n: 2, name: '¡Atínale al precio!', logo: 'logo-r4' },
   r5: { n: 3, name: 'Shark Tank · El vendedor de humo', logo: 'logo-r5' },
   r6: { n: 4, name: '¿A que no puedes?', logo: 'logo-r6' },
@@ -34,6 +34,11 @@ module.exports = function attachGame(io, ctx) {
   if ((db.content._v || 0) < 7) { db.content.r3auto = false; db.content.prizes = []; db.settings.chingones = 40; db.content._v = 7; }
   if ((db.content._v || 0) < 8) { db.content.r5 = JSON.parse(JSON.stringify(DEFAULTS.r5)); db.content._v = 8; }
   if ((db.content._v || 0) < 9) { db.content.intro = true; db.content._v = 9; }
+  if ((db.content._v || 0) < 10) {   // productos nuevos, Los Fregones, restaurantes y el duelo nuevo
+    ['r4', 'teamNames3', 'r6', 'r5'].forEach(k => db.content[k] = JSON.parse(JSON.stringify(DEFAULTS[k])));
+    if (db.content.r3 && db.content.r3[0]) db.content.r3[0] = JSON.parse(JSON.stringify(DEFAULTS.r3[0]));
+    db.content._v = 10;
+  }
   if ((db.content.retos || []).length === 10 && db.content.retos[1] === '10 lagartijas') { db.content.retos = JSON.parse(JSON.stringify(DEFAULTS.retos)); db.content.retosCorto = JSON.parse(JSON.stringify(DEFAULTS.retosCorto)); }
   db.game = db.game || {};
   const g = db.game;

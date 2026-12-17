@@ -245,7 +245,7 @@ const ctx = { db, save, publicPerson, byToken, ADMIN_KEY, HOST_KEY };
 game = require('./game')(io, ctx);
 // música incluida (jingles y fondos de Yshai): se copia una vez al volumen con su uso asignado
 (function seedMusic() {
-  const SEED = path.join(__dirname, 'seed', 'music'), V = 11;
+  const SEED = path.join(__dirname, 'seed', 'music'), V = 12;
   if ((db.settings.seedMusic || 0) >= V || !fs.existsSync(SEED)) return;
   const role = f => /^Jingle R(\d)/.test(f) ? 'r' + f.match(/^Jingle R(\d)/)[1] : /^(La Gran Peda|Los Gemelos)/.test(f) ? 'tema' : /^Jingle Premios/.test(f) ? 'premios' : /^Jingle Rifa/.test(f) ? 'rifa' : /^Suspenso/.test(f) ? 'suspenso' : /^Shark Tank/.test(f) ? 'sharktank' : 'fondo';
   const M = db.settings.media;

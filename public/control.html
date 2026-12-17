@@ -140,7 +140,7 @@ function script() {
       r4: '<b>¡Atínale al precio!</b> Les enseño un producto y escriben en su cel cuánto creen que cuesta. El que más se acerque, gana.',
       r5: '<b>Shark Tank: el vendedor de humo.</b> Cada equipo tiene que vender un producto absurdo. 5 minutos para preparar, 2 para vender.',
       r6: '<b>¿A que no puedes?</b> Duelos en vivo. Los demás apuestan desde su cel quién gana. Si fallan… toman.' })[r];
-    case 'intro': return '🎬 Suena la canción de Los Gemelos Treintones (42 seg). Al terminar pasa sola a la <b>Ronda 1: Abrejim dijeron</b>.';
+    case 'intro': return '🎬 Suena la canción de Los Gemelos Treintones (42 seg). Al terminar pasa sola a la <b>Ronda 1: Tzadikim dijeron</b>.';
     case 'r1read': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lee el chisme en voz alta (sin prisa, no hay tiempo corriendo): <b>“${esc(d.text)}”</b><br><span class="muted small">Es de: ${esc(P(d.author).name)} · cuando terminen de leer, abre la votación.</span>`;
     case 'r1q': return d.missing ? 'Falta esta pregunta en Contenido (admin).' : `Lean el chisme en la pantalla. ¿De quién será? <b>Tienen 20 segundos.</b><br><span class="muted small">Respuesta: ${esc(P(d.author).name)}</span>`;
     case 'r1res': return 'Así votaron… ¿quién creen que sea? 🤔';
